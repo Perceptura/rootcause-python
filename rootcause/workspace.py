@@ -3,7 +3,7 @@
 import difflib
 import time
 from collections.abc import Callable, Iterator
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Generic, TypeVar
 
 from rootcause import _guard
 from rootcause._http import Transport, expect, poll_job
@@ -22,12 +22,15 @@ if TYPE_CHECKING:
     from rootcause._links import PlatformLink
 
 
-class _Collection:
+_T = TypeVar("_T")
+
+
+class _Collection(Generic[_T]):
     """Name-or-id addressable collection over a list endpoint, with live completions."""
 
     kind = "object"
 
-    def __init__(self, fetch: Callable[[], list[dict[str, Any]]], wrap: Callable[[dict[str, Any]], Any]) -> None:
+    def __init__(self, fetch: Callable[[], list[dict[str, Any]]], wrap: Callable[[dict[str, Any]], _T]) -> None:
         self._fetch = fetch
         self._wrap = wrap
 
@@ -43,13 +46,13 @@ class _Collection:
         ]
         return pd.DataFrame(rows, columns=["id", "name"])
 
-    def __iter__(self) -> Iterator[Any]:
+    def __iter__(self) -> Iterator[_T]:
         return (self._wrap(doc) for doc in self._docs())
 
     def __len__(self) -> int:
         return len(self._docs())
 
-    def __getitem__(self, needle: str) -> Any:
+    def __getitem__(self, needle: str) -> _T:
         docs = self._docs()
         for doc in docs:
             if needle in (doc.get("id"), doc.get("_id"), doc.get("name")):
@@ -61,7 +64,7 @@ class _Collection:
         names = [str(doc.get("name")) for doc in docs if doc.get("name")]
         raise NotFoundInWorkspaceError(self.kind, needle, difflib.get_close_matches(needle, names, n=5))
 
-    def get(self, needle: str, default: Any = None) -> Any:
+    def get(self, needle: str, default: _T | None = None) -> _T | None:
         try:
             return self[needle]
         except NotFoundInWorkspaceError:
@@ -561,25 +564,25 @@ class Workspace:
         return list(envelope.get("data", []))
 
     @property
-    def sources(self) -> _Collection:
+    def sources(self) -> _Collection[Source]:
         collection = _Collection(lambda: self._list("/sources"), lambda doc: Source(self._transport, self.id, doc))
         collection.kind = "source"
         return collection
 
     @property
-    def datasets(self) -> _Collection:
+    def datasets(self) -> _Collection[Dataset]:
         collection = _Collection(lambda: self._list("/datasets"), lambda doc: Dataset(self._transport, self.id, doc))
         collection.kind = "dataset"
         return collection
 
     @property
-    def twins(self) -> _Collection:
+    def twins(self) -> _Collection[Twin]:
         collection = _Collection(lambda: self._list("/digital-twins"), lambda doc: Twin(self._transport, self.id, doc))
         collection.kind = "twin"
         return collection
 
     @property
-    def connectors(self) -> _Collection:
+    def connectors(self) -> _Collection[Connector]:
         def fetch() -> list[dict[str, Any]]:
             envelope = self._transport.request("GET", "/api/v1/connectors")
             return list(envelope.get("data", []))

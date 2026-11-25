@@ -18,8 +18,7 @@ import sys
 from pathlib import Path
 
 import griffe
-
-REPO_ROOT = Path(__file__).resolve().parent.parent
+from sdk_source import load_package
 
 TITLE = "Python SDK: API Reference"
 INDEX_NAME = "sdk-api-reference.md"
@@ -58,7 +57,7 @@ EXCLUDE = {"compile_where", "compile_do"}
 # Names re-exported into `rootcause` but documented under their own module.
 TOP_LEVEL_ONLY_FUNCTIONS = [
     "login", "whoami", "workspaces", "workspace", "discover", "load_twin", "render_widget",
-    "auto_apps",
+    "auto_apps", "endpoint", "endpoints",
 ]
 
 
@@ -310,12 +309,7 @@ def tidy(lines: list[str]) -> str:
 
 def build() -> dict[str, str]:
     """The whole reference, as {relative path: markdown}."""
-    package = griffe.load(
-        "rootcause",
-        docstring_parser=griffe.Parser.google,
-        resolve_aliases=True,
-        search_paths=[str(REPO_ROOT)],
-    )
+    package = load_package()
     targets = anchor_map(package)
 
     index = [BANNER, "", f"# {TITLE}", ""]

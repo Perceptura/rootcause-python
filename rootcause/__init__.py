@@ -65,6 +65,7 @@ from rootcause.results import (
     SimulationResult,
     UpdateResult,
 )
+from rootcause.sandbox import endpoint, endpoints
 from rootcause.twin import Twin
 from rootcause.workspace import Connector, Dataset, Source, Workspace
 
@@ -303,6 +304,8 @@ __all__ = [
     "at",
     "auto_apps",
     "discover",
+    "endpoint",
+    "endpoints",
     "load_twin",
     "login",
     "mean_metrics",
@@ -315,6 +318,7 @@ __all__ = [
     "render_widget",
     "set",
     "target",
+    "whoami",
     "workspace",
     "workspaces",
 ]

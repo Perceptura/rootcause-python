@@ -1,0 +1,4398 @@
+{
+  "sdk_version": "0.0.0",
+  "functions": {
+    "add": {
+      "params": [
+        {
+          "name": "value",
+          "type": "float",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        }
+      ],
+      "returns": "dict[str, Any]",
+      "routes": [],
+      "mutates": false,
+      "long_running": false,
+      "sandbox_return": "value"
+    },
+    "adjust_prob": {
+      "params": [
+        {
+          "name": "category",
+          "type": "str | int | bool",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "delta",
+          "type": "float",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        }
+      ],
+      "returns": "dict[str, Any]",
+      "routes": [],
+      "mutates": false,
+      "long_running": false,
+      "sandbox_return": "value"
+    },
+    "at": {
+      "params": [
+        {
+          "name": "spec",
+          "type": "Any",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "timestamp",
+          "type": "int | None",
+          "default": "None",
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "persistent",
+          "type": "bool | None",
+          "default": "None",
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "duration_steps",
+          "type": "int | None",
+          "default": "None",
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        }
+      ],
+      "returns": "dict[str, Any]",
+      "routes": [],
+      "mutates": false,
+      "long_running": false,
+      "sandbox_return": "value"
+    },
+    "endpoint": {
+      "params": [
+        {
+          "name": "fn",
+          "type": "_F",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        }
+      ],
+      "returns": "_F",
+      "routes": [],
+      "mutates": false,
+      "long_running": false,
+      "sandbox_return": "value"
+    },
+    "mean_metrics": {
+      "params": [
+        {
+          "name": "outcomes",
+          "type": "list[str]",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        }
+      ],
+      "returns": "list[dict[str, Any]]",
+      "routes": [],
+      "mutates": false,
+      "long_running": false,
+      "sandbox_return": "value"
+    },
+    "members": {
+      "params": [
+        {
+          "name": "include",
+          "type": "list[str] | None",
+          "default": "None",
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "exclude",
+          "type": "list[str] | None",
+          "default": "None",
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "size",
+          "type": "int | None",
+          "default": "None",
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "replace",
+          "type": "bool",
+          "default": "False",
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        }
+      ],
+      "returns": "dict[str, Any]",
+      "routes": [],
+      "mutates": false,
+      "long_running": false,
+      "sandbox_return": "value"
+    },
+    "metric": {
+      "params": [
+        {
+          "name": "name",
+          "type": "str",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "sql",
+          "type": "str",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "unit",
+          "type": "str",
+          "default": "'count'",
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "higher_is_better",
+          "type": "bool",
+          "default": "True",
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        }
+      ],
+      "returns": "dict[str, Any]",
+      "routes": [],
+      "mutates": false,
+      "long_running": false,
+      "sandbox_return": "value"
+    },
+    "objective": {
+      "params": [
+        {
+          "name": "name",
+          "type": "str",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "sql",
+          "type": "str",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "direction",
+          "type": "str",
+          "default": "'maximise'",
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "unit",
+          "type": "str | None",
+          "default": "None",
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "weight",
+          "type": "float | None",
+          "default": "None",
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        }
+      ],
+      "returns": "dict[str, Any]",
+      "routes": [],
+      "mutates": false,
+      "long_running": false,
+      "sandbox_return": "value"
+    },
+    "pct": {
+      "params": [
+        {
+          "name": "value",
+          "type": "float",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        }
+      ],
+      "returns": "dict[str, Any]",
+      "routes": [],
+      "mutates": false,
+      "long_running": false,
+      "sandbox_return": "value"
+    },
+    "prob": {
+      "params": [
+        {
+          "name": "category",
+          "type": "str | int | bool | dict[Any, float]",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "probability",
+          "type": "float | None",
+          "default": "None",
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        }
+      ],
+      "returns": "dict[str, Any]",
+      "routes": [],
+      "mutates": false,
+      "long_running": false,
+      "sandbox_return": "value"
+    },
+    "range": {
+      "params": [
+        {
+          "name": "from_",
+          "type": "float | None",
+          "default": "None",
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "to",
+          "type": "float | None",
+          "default": "None",
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "steps",
+          "type": "int | None",
+          "default": "None",
+          "kind": "keyword_only",
+          "asset_id": false,
+          "egress": false
+        }
+      ],
+      "returns": "dict[str, Any]",
+      "routes": [],
+      "mutates": false,
+      "long_running": false,
+      "sandbox_return": "value"
+    },
+    "set": {
+      "params": [
+        {
+          "name": "value",
+          "type": "float | str | bool",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        }
+      ],
+      "returns": "dict[str, Any]",
+      "routes": [],
+      "mutates": false,
+      "long_running": false,
+      "sandbox_return": "value"
+    },
+    "target": {
+      "params": [
+        {
+          "name": "variable",
+          "type": "str",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "value",
+          "type": "Any",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "match",
+          "type": "str | None",
+          "default": "None",
+          "kind": "keyword_only",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "tolerance",
+          "type": "float | None",
+          "default": "None",
+          "kind": "keyword_only",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "tolerance_type",
+          "type": "str | None",
+          "default": "None",
+          "kind": "keyword_only",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "at",
+          "type": "int | None",
+          "default": "None",
+          "kind": "keyword_only",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "aggregation",
+          "type": "str",
+          "default": "'point'",
+          "kind": "keyword_only",
+          "asset_id": false,
+          "egress": false
+        },
+        {
+          "name": "mode",
+          "type": "str",
+          "default": "'absolute'",
+          "kind": "keyword_only",
+          "asset_id": false,
+          "egress": false
+        }
+      ],
+      "returns": "dict[str, Any]",
+      "routes": [],
+      "mutates": false,
+      "long_running": false,
+      "sandbox_return": "value"
+    },
+    "whoami": {
+      "params": [],
+      "returns": "dict[str, Any]",
+      "routes": [
+        [
+          "GET",
+          "/me"
+        ]
+      ],
+      "mutates": false,
+      "long_running": false,
+      "sandbox_return": "value"
+    },
+    "workspace": {
+      "params": [
+        {
+          "name": "needle",
+          "type": "str",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": true,
+          "egress": false
+        },
+        {
+          "name": "create",
+          "type": "bool",
+          "default": "False",
+          "kind": "keyword_only",
+          "asset_id": false,
+          "egress": false
+        }
+      ],
+      "returns": "Workspace",
+      "routes": [
+        [
+          "GET",
+          "/workspaces"
+        ],
+        [
+          "POST",
+          "/workspaces"
+        ]
+      ],
+      "mutates": true,
+      "long_running": false,
+      "sandbox_return": "handle"
+    },
+    "workspaces": {
+      "params": [],
+      "returns": "list[dict[str, Any]]",
+      "routes": [
+        [
+          "GET",
+          "/workspaces"
+        ]
+      ],
+      "mutates": false,
+      "long_running": false,
+      "sandbox_return": "records"
+    }
+  },
+  "classes": {
+    "AnchorSqlResult": {
+      "methods": {
+        "to_frame": {
+          "params": [
+            {
+              "name": "max_rows",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "list[dict[str, Any]]",
+          "routes": [
+            [
+              "POST",
+              "/workspaces/{workspace_id}/ontology/query"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "records"
+        }
+      },
+      "attributes": {
+        "columns": {
+          "type": "list[str]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "kind": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "next_start_key": {
+          "type": "Any",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "plan": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "row_count": {
+          "type": "Any",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "rows": {
+          "type": "list[dict[str, Any]]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "statement": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "total_row_count": {
+          "type": "Any",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "truncated": {
+          "type": "bool",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "units": {
+          "type": "dict[str, str]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "warnings": {
+          "type": "list[str]",
+          "sandbox_return": "value",
+          "routes": []
+        }
+      }
+    },
+    "Concept": {
+      "methods": {
+        "__getitem__": {
+          "params": [
+            {
+              "name": "key",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Any",
+          "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "get": {
+          "params": [
+            {
+              "name": "key",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "default",
+              "type": "Any",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Any",
+          "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "refresh": {
+          "params": [],
+          "returns": "Concept",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts/{concept_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        }
+      },
+      "attributes": {
+        "detected": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "doc": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "id": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "locks": {
+          "type": "list[dict[str, Any]]",
+          "sandbox_return": "records",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts/{concept_id}"
+            ]
+          ]
+        },
+        "metadata": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "name": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        }
+      }
+    },
+    "Connector": {
+      "methods": {
+        "browse": {
+          "params": [
+            {
+              "name": "level",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "context",
+              "type": "str",
+              "default": "{}",
+              "kind": "var_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Any",
+          "routes": [
+            [
+              "GET",
+              "/connectors/{connector_id}/browse"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "test": {
+          "params": [],
+          "returns": "dict[str, Any]",
+          "routes": [
+            [
+              "POST",
+              "/connectors/{connector_id}/test"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        }
+      },
+      "attributes": {
+        "doc": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "id": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "name": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        }
+      }
+    },
+    "Dataset": {
+      "methods": {
+        "link": {
+          "params": [],
+          "returns": "str",
+          "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "records": {
+          "params": [
+            {
+              "name": "limit",
+              "type": "int",
+              "default": "100",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "cursor",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "list[dict[str, Any]]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/datasets/{dataset_id}/records"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "to_frame": {
+          "params": [],
+          "returns": "list[dict[str, Any]]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/datasets/{dataset_id}/export/parquet"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "records"
+        }
+      },
+      "attributes": {
+        "doc": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "id": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "name": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "schema": {
+          "type": "list[dict[str, Any]]",
+          "sandbox_return": "records",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/datasets/{dataset_id}/schema"
+            ]
+          ]
+        }
+      }
+    },
+    "EnvSubset": {
+      "methods": {
+        "adjacency": {
+          "params": [
+            {
+              "name": "agreement_threshold",
+              "type": "float | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "list[dict[str, Any]]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments/resolve"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/graph/slice"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "records"
+        },
+        "anomalies": {
+          "params": [
+            {
+              "name": "samples",
+              "type": "list[dict[str, Any]] | dict[str, list[dict[str, Any]]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "start_step",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "end_step",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "target_fpr",
+              "type": "float",
+              "default": "0.005",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments/resolve"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "best_action": {
+          "params": [
+            {
+              "name": "targets",
+              "type": "list[dict[str, Any]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "max_changes",
+              "type": "int",
+              "default": "3",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "constraints",
+              "type": "dict[str, Any] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "horizon",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments/resolve"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "combos": {
+          "params": [],
+          "returns": "list[dict[str, str]]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments/resolve"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "explain": {
+          "params": [
+            {
+              "name": "cause",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "effect",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "mode",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments/resolve"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "forecast": {
+          "params": [
+            {
+              "name": "horizon",
+              "type": "int",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "targets",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "confidence",
+              "type": "float",
+              "default": "0.95",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "origin_timestamp",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "aggregate",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ForecastResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/variable-roles"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments/resolve"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "intervene": {
+          "params": [
+            {
+              "name": "do",
+              "type": "dict[str, Any]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "where",
+              "type": "Any",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "metrics",
+              "type": "list[dict[str, Any]] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "outcomes",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments/resolve"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "link": {
+          "params": [],
+          "returns": "Any",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "monitor": {
+          "params": [
+            {
+              "name": "samples",
+              "type": "list[dict[str, Any]] | dict[str, list[dict[str, Any]]] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "horizon",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "start_step",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "end_step",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "target_fpr",
+              "type": "float",
+              "default": "0.005",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "parent_tolerance_sigma",
+              "type": "float",
+              "default": "0.5",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "auto_rca",
+              "type": "bool",
+              "default": "True",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments/resolve"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "optimise": {
+          "params": [
+            {
+              "name": "objectives",
+              "type": "list[dict[str, Any]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "decision_vars",
+              "type": "list[str]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "horizon",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "variable_constraints",
+              "type": "list[dict[str, Any]] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "metric_constraints",
+              "type": "list[dict[str, Any]] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "max_changes",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments/resolve"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "root_cause": {
+          "params": [
+            {
+              "name": "target",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "samples",
+              "type": "list[dict[str, Any]] | dict[str, list[dict[str, Any]]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timestep",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "target_fpr",
+              "type": "float",
+              "default": "0.005",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments/resolve"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "sample": {
+          "params": [
+            {
+              "name": "n",
+              "type": "int",
+              "default": "1000",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "do",
+              "type": "dict[str, Any] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "where",
+              "type": "Any",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "seed",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SampleDraws",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments/resolve"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/sample"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        }
+      },
+      "attributes": {
+        "environments": {
+          "type": "list[dict[str, Any]]",
+          "sandbox_return": "records",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments/resolve"
+            ]
+          ]
+        },
+        "graph": {
+          "type": "list[dict[str, Any]]",
+          "sandbox_return": "records",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments/resolve"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/graph/slice"
+            ]
+          ]
+        },
+        "twin": {
+          "type": "Twin",
+          "sandbox_return": "handle",
+          "routes": []
+        }
+      }
+    },
+    "ForecastResult": {
+      "methods": {
+        "link": {
+          "params": [],
+          "returns": "Any",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "sweep": {
+          "params": [
+            {
+              "name": "metric",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SweepResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/sweep"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "to_frame": {
+          "params": [
+            {
+              "name": "path",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "list[dict[str, Any]]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/results"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "records"
+        }
+      },
+      "attributes": {
+        "environment_groups": {
+          "type": "list[dict[str, Any]]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "results": {
+          "type": "Any",
+          "sandbox_return": "value",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/results"
+            ]
+          ]
+        },
+        "run": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "run_id": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "scenario": {
+          "type": "dict[str, Any] | None",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "summary": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/summary"
+            ]
+          ]
+        },
+        "tables": {
+          "type": "list[str]",
+          "sandbox_return": "value",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/results"
+            ]
+          ]
+        }
+      }
+    },
+    "Graph": {
+      "methods": {
+        "adjacency": {
+          "params": [
+            {
+              "name": "values",
+              "type": "str",
+              "default": "'strength'",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "list[dict[str, Any]]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/graph"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "records"
+        },
+        "link": {
+          "params": [],
+          "returns": "Any",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "refresh": {
+          "params": [],
+          "returns": "Graph",
+          "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        }
+      },
+      "attributes": {
+        "edges": {
+          "type": "list[dict[str, Any]]",
+          "sandbox_return": "records",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/graph"
+            ]
+          ]
+        },
+        "nodes": {
+          "type": "list[str]",
+          "sandbox_return": "value",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/graph"
+            ]
+          ]
+        }
+      }
+    },
+    "Group": {
+      "methods": {
+        "adjacency": {
+          "params": [
+            {
+              "name": "agreement_threshold",
+              "type": "float | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "list[dict[str, Any]]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environment-groups/resolve"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/graph/slice"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "records"
+        },
+        "anomalies": {
+          "params": [
+            {
+              "name": "samples",
+              "type": "list[dict[str, Any]] | dict[str, list[dict[str, Any]]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "start_step",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "end_step",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "target_fpr",
+              "type": "float",
+              "default": "0.005",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "best_action": {
+          "params": [
+            {
+              "name": "targets",
+              "type": "list[dict[str, Any]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "max_changes",
+              "type": "int",
+              "default": "3",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "constraints",
+              "type": "dict[str, Any] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "horizon",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "combos": {
+          "params": [],
+          "returns": "list[dict[str, str]]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environment-groups/resolve"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "explain": {
+          "params": [
+            {
+              "name": "cause",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "effect",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "mode",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "forecast": {
+          "params": [
+            {
+              "name": "horizon",
+              "type": "int",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "targets",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "confidence",
+              "type": "float",
+              "default": "0.95",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "origin_timestamp",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "aggregate",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ForecastResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/variable-roles"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "intervene": {
+          "params": [
+            {
+              "name": "do",
+              "type": "dict[str, Any]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "where",
+              "type": "Any",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "metrics",
+              "type": "list[dict[str, Any]] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "outcomes",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "link": {
+          "params": [],
+          "returns": "Any",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "monitor": {
+          "params": [
+            {
+              "name": "samples",
+              "type": "list[dict[str, Any]] | dict[str, list[dict[str, Any]]] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "horizon",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "start_step",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "end_step",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "target_fpr",
+              "type": "float",
+              "default": "0.005",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "parent_tolerance_sigma",
+              "type": "float",
+              "default": "0.5",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "auto_rca",
+              "type": "bool",
+              "default": "True",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "optimise": {
+          "params": [
+            {
+              "name": "objectives",
+              "type": "list[dict[str, Any]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "decision_vars",
+              "type": "list[str]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "horizon",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "variable_constraints",
+              "type": "list[dict[str, Any]] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "metric_constraints",
+              "type": "list[dict[str, Any]] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "max_changes",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "root_cause": {
+          "params": [
+            {
+              "name": "target",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "samples",
+              "type": "list[dict[str, Any]] | dict[str, list[dict[str, Any]]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timestep",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "target_fpr",
+              "type": "float",
+              "default": "0.005",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "sample": {
+          "params": [
+            {
+              "name": "n",
+              "type": "int",
+              "default": "1000",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "do",
+              "type": "dict[str, Any] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "where",
+              "type": "Any",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "seed",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SampleDraws",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environment-groups/resolve"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/sample"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        }
+      },
+      "attributes": {
+        "definition": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "doc": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "environments": {
+          "type": "list[dict[str, Any]]",
+          "sandbox_return": "records",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environment-groups/resolve"
+            ]
+          ]
+        },
+        "graph": {
+          "type": "list[dict[str, Any]]",
+          "sandbox_return": "records",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environment-groups/resolve"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/graph/slice"
+            ]
+          ]
+        },
+        "id": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "name": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "twin": {
+          "type": "Twin",
+          "sandbox_return": "handle",
+          "routes": []
+        }
+      }
+    },
+    "Ontology": {
+      "methods": {
+        "__getitem__": {
+          "params": [
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Concept",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "concept": {
+          "params": [
+            {
+              "name": "needle",
+              "type": "str | Concept",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "Concept",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "link": {
+          "params": [],
+          "returns": "Any",
+          "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "locks": {
+          "params": [
+            {
+              "name": "concept",
+              "type": "str | Concept",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "list[dict[str, Any]]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts/{concept_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "records"
+        },
+        "matching": {
+          "params": [
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "list[Concept]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "sql": {
+          "params": [
+            {
+              "name": "statement",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "limit",
+              "type": "int",
+              "default": "1000",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "start_key",
+              "type": "int | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "projection_mode",
+              "type": "Literal['related', 'minimal']",
+              "default": "'related'",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "AnchorSqlResult",
+          "routes": [
+            [
+              "POST",
+              "/workspaces/{workspace_id}/ontology/query"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        }
+      },
+      "attributes": {
+        "concepts": {
+          "type": "list[dict[str, Any]]",
+          "sandbox_return": "records",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts"
+            ]
+          ]
+        }
+      }
+    },
+    "PredictionResult": {
+      "methods": {
+        "link": {
+          "params": [],
+          "returns": "Any",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "sweep": {
+          "params": [
+            {
+              "name": "metric",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SweepResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/sweep"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "to_frame": {
+          "params": [
+            {
+              "name": "path",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "list[dict[str, Any]]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/results"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "records"
+        }
+      },
+      "attributes": {
+        "environment_groups": {
+          "type": "list[dict[str, Any]]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "results": {
+          "type": "Any",
+          "sandbox_return": "value",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/results"
+            ]
+          ]
+        },
+        "run": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "run_id": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "scenario": {
+          "type": "dict[str, Any] | None",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "summary": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/summary"
+            ]
+          ]
+        },
+        "tables": {
+          "type": "list[str]",
+          "sandbox_return": "value",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/results"
+            ]
+          ]
+        }
+      }
+    },
+    "SampleDraws": {
+      "methods": {
+        "to_frame": {
+          "params": [],
+          "returns": "list[dict[str, Any]]",
+          "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "records"
+        }
+      },
+      "attributes": {
+        "environments": {
+          "type": "list[str]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "n": {
+          "type": "int",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "raw": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": []
+        }
+      }
+    },
+    "ScoreResult": {
+      "methods": {
+        "link": {
+          "params": [],
+          "returns": "Any",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "to_frame": {
+          "params": [
+            {
+              "name": "max_rows",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "list[dict[str, Any]]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/score"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "records"
+        }
+      },
+      "attributes": {
+        "digest": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/score"
+            ]
+          ]
+        },
+        "run_id": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        }
+      }
+    },
+    "SimulationResult": {
+      "methods": {
+        "link": {
+          "params": [],
+          "returns": "Any",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "sweep": {
+          "params": [
+            {
+              "name": "metric",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SweepResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/sweep"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "to_frame": {
+          "params": [
+            {
+              "name": "path",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "list[dict[str, Any]]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/results"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "records"
+        }
+      },
+      "attributes": {
+        "environment_groups": {
+          "type": "list[dict[str, Any]]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "results": {
+          "type": "Any",
+          "sandbox_return": "value",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/results"
+            ]
+          ]
+        },
+        "run": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "run_id": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "scenario": {
+          "type": "dict[str, Any] | None",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "summary": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/summary"
+            ]
+          ]
+        },
+        "tables": {
+          "type": "list[str]",
+          "sandbox_return": "value",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}/results"
+            ]
+          ]
+        }
+      }
+    },
+    "Source": {
+      "methods": {
+        "link": {
+          "params": [],
+          "returns": "str",
+          "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "to_frame": {
+          "params": [],
+          "returns": "list[dict[str, Any]]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/sources/{source_id}/export/parquet"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "records"
+        }
+      },
+      "attributes": {
+        "direct_query": {
+          "type": "dict[str, Any] | None",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "doc": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "dropped_columns": {
+          "type": "list[dict[str, str]]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "id": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "name": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "read_mode": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "schema": {
+          "type": "list[dict[str, Any]]",
+          "sandbox_return": "records",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/sources/{source_id}/schema"
+            ]
+          ]
+        }
+      }
+    },
+    "SweepResult": {
+      "methods": {
+        "__getitem__": {
+          "params": [
+            {
+              "name": "key",
+              "type": "Any",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Any",
+          "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "__len__": {
+          "params": [],
+          "returns": "int",
+          "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "to_frame": {
+          "params": [],
+          "returns": "list[dict[str, Any]]",
+          "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "records"
+        }
+      },
+      "attributes": {
+        "metric": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "swept_variable": {
+          "type": "str | None",
+          "sandbox_return": "value",
+          "routes": []
+        }
+      }
+    },
+    "Twin": {
+      "methods": {
+        "anomalies": {
+          "params": [
+            {
+              "name": "samples",
+              "type": "list[dict[str, Any]] | dict[str, list[dict[str, Any]]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "environments",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "start_step",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "end_step",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "target_fpr",
+              "type": "float",
+              "default": "0.005",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "ask": {
+          "params": [
+            {
+              "name": "query",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/scenario-from-query"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "at_version": {
+          "params": [
+            {
+              "name": "version_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "Twin",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "best_action": {
+          "params": [
+            {
+              "name": "targets",
+              "type": "list[dict[str, Any]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "rows",
+              "type": "list[dict[str, Any]] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "environments",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "max_changes",
+              "type": "int",
+              "default": "3",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "constraints",
+              "type": "dict[str, Any] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "horizon",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "env": {
+          "params": [
+            {
+              "name": "environments",
+              "type": "str | dict[str, str]",
+              "default": "()",
+              "kind": "var_positional",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "where",
+              "type": "list[tuple] | dict[str, Any] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "EnvSubset",
+          "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "evaluate": {
+          "params": [],
+          "returns": "dict[str, Any]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/evaluation"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "explain": {
+          "params": [
+            {
+              "name": "cause",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "effect",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "mode",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "environments",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "forecast": {
+          "params": [
+            {
+              "name": "horizon",
+              "type": "int",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "targets",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "environments",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "confidence",
+              "type": "float",
+              "default": "0.95",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "origin_timestamp",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "aggregate",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ForecastResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/variable-roles"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "group": {
+          "params": [
+            {
+              "name": "name_or_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "Group",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/environment-groups"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "intervene": {
+          "params": [
+            {
+              "name": "do",
+              "type": "dict[str, Any]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "where",
+              "type": "Any",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "metrics",
+              "type": "list[dict[str, Any]] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "outcomes",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "environments",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "link": {
+          "params": [],
+          "returns": "Any",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "monitor": {
+          "params": [
+            {
+              "name": "samples",
+              "type": "list[dict[str, Any]] | dict[str, list[dict[str, Any]]] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "environments",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "horizon",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "start_step",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "end_step",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "target_fpr",
+              "type": "float",
+              "default": "0.005",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "parent_tolerance_sigma",
+              "type": "float",
+              "default": "0.5",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "auto_rca",
+              "type": "bool",
+              "default": "True",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "optimise": {
+          "params": [
+            {
+              "name": "objectives",
+              "type": "list[dict[str, Any]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "decision_vars",
+              "type": "list[str]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "horizon",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "environments",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "variable_constraints",
+              "type": "list[dict[str, Any]] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "metric_constraints",
+              "type": "list[dict[str, Any]] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "max_changes",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "predict": {
+          "params": [
+            {
+              "name": "sample",
+              "type": "list[dict[str, Any]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "targets",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "confidence",
+              "type": "float",
+              "default": "0.95",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "PredictionResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/variable-roles"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "root_cause": {
+          "params": [
+            {
+              "name": "target",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "samples",
+              "type": "list[dict[str, Any]] | dict[str, list[dict[str, Any]]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "environments",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timestep",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "target_fpr",
+              "type": "float",
+              "default": "0.005",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "sample": {
+          "params": [
+            {
+              "name": "n",
+              "type": "int",
+              "default": "1000",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "do",
+              "type": "dict[str, Any] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "where",
+              "type": "Any",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "environments",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "seed",
+              "type": "int | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SampleDraws",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/sample"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "score": {
+          "params": [
+            {
+              "name": "rows",
+              "type": "list[dict[str, Any]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "targets",
+              "type": "list[dict[str, Any]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "max_changes",
+              "type": "int",
+              "default": "3",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "constraints",
+              "type": "dict[str, Any] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "webhook_url",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": true
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ScoreResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/score"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "handle"
+        }
+      },
+      "attributes": {
+        "doc": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "environments": {
+          "type": "list[dict[str, Any]]",
+          "sandbox_return": "records",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments"
+            ]
+          ]
+        },
+        "graph": {
+          "type": "Graph",
+          "sandbox_return": "handle",
+          "routes": []
+        },
+        "groups": {
+          "type": "list[Group]",
+          "sandbox_return": "handle",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/environment-groups"
+            ]
+          ]
+        },
+        "id": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "is_panel": {
+          "type": "bool",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "is_temporal": {
+          "type": "bool",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "kind": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "name": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "roles": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/variable-roles"
+            ]
+          ]
+        },
+        "source": {
+          "type": "Source | None",
+          "sandbox_return": "handle",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/sources/{source_id}"
+            ]
+          ]
+        },
+        "update_eligibility": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/update-eligibility"
+            ]
+          ]
+        },
+        "version": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ]
+          ]
+        },
+        "version_id": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ]
+          ]
+        },
+        "versions": {
+          "type": "list[dict[str, Any]]",
+          "sandbox_return": "value",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ]
+          ]
+        }
+      }
+    },
+    "Workspace": {
+      "methods": {
+        "dataset": {
+          "params": [
+            {
+              "name": "needle",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "Dataset",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/datasets"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "link": {
+          "params": [],
+          "returns": "str",
+          "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "source": {
+          "params": [
+            {
+              "name": "needle",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "Source",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/sources"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "twin": {
+          "params": [
+            {
+              "name": "needle",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "Twin",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        }
+      },
+      "attributes": {
+        "connectors": {
+          "type": "_Collection[Connector]",
+          "sandbox_return": "handle",
+          "routes": [
+            [
+              "GET",
+              "/connectors"
+            ]
+          ]
+        },
+        "datasets": {
+          "type": "_Collection[Dataset]",
+          "sandbox_return": "handle",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/datasets"
+            ]
+          ]
+        },
+        "doc": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "id": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "name": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "ontology": {
+          "type": "Ontology",
+          "sandbox_return": "handle",
+          "routes": []
+        },
+        "sources": {
+          "type": "_Collection[Source]",
+          "sandbox_return": "handle",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/sources"
+            ]
+          ]
+        },
+        "twins": {
+          "type": "_Collection[Twin]",
+          "sandbox_return": "handle",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins"
+            ]
+          ]
+        }
+      }
+    },
+    "_Collection": {
+      "methods": {
+        "__getitem__": {
+          "params": [
+            {
+              "name": "needle",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "_T",
+          "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "get": {
+          "params": [
+            {
+              "name": "needle",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "default",
+              "type": "_T | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "_T | None",
+          "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        }
+      },
+      "attributes": {
+        "kind": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        }
+      }
+    }
+  },
+  "excluded": {
+    "Concept.override": "changes data; scripts in this stage read and simulate only",
+    "Concept.revert": "changes data; scripts in this stage read and simulate only",
+    "Connector.create_direct_query_source": "changes data; scripts in this stage read and simulate only",
+    "Connector.direct_query_table": "changes data; scripts in this stage read and simulate only",
+    "Connector.import_query": "changes data; scripts in this stage read and simulate only",
+    "Connector.import_table": "changes data; scripts in this stage read and simulate only",
+    "Connector.query": "runs SQL against an external database, outside the platform's own data",
+    "Connector.run_import": "changes data; scripts in this stage read and simulate only",
+    "Dataset.delete": "changes data; scripts in this stage read and simulate only",
+    "EnvSubset.save": "changes data; scripts in this stage read and simulate only",
+    "ForecastResult.export": "returns raw bytes",
+    "Graph.forbid": "changes data; scripts in this stage read and simulate only",
+    "Graph.pin": "changes data; scripts in this stage read and simulate only",
+    "Graph.to_networkx": "has no return annotation, so nothing says how its result would cross",
+    "Graph.to_numpy": "has no return annotation, so nothing says how its result would cross",
+    "Graph.train": "changes data; scripts in this stage read and simulate only",
+    "Group.delete": "changes data; scripts in this stage read and simulate only",
+    "Group.rename": "changes data; scripts in this stage read and simulate only",
+    "Group.save": "changes data; scripts in this stage read and simulate only",
+    "Group.update": "changes data; scripts in this stage read and simulate only",
+    "Ontology.ask": "always raises; it only points old code at its replacement",
+    "Ontology.override": "changes data; scripts in this stage read and simulate only",
+    "Ontology.query": "always raises; it only points old code at its replacement",
+    "Ontology.revert": "changes data; scripts in this stage read and simulate only",
+    "PredictionResult.export": "returns raw bytes",
+    "SimulationResult.export": "returns raw bytes",
+    "Source.delete": "changes data; scripts in this stage read and simulate only",
+    "Source.extend": "takes a DataFrame, which a script cannot build",
+    "Twin.console": "a notebook view",
+    "Twin.delete": "changes data; scripts in this stage read and simulate only",
+    "Twin.discover": "changes data; scripts in this stage read and simulate only",
+    "Twin.new_version": "changes data; scripts in this stage read and simulate only",
+    "Twin.rename": "changes data; scripts in this stage read and simulate only",
+    "Twin.retrain": "changes data; scripts in this stage read and simulate only",
+    "Twin.review": "a notebook view",
+    "Twin.run_pipeline": "changes data; scripts in this stage read and simulate only",
+    "Twin.sankey": "a notebook view",
+    "Twin.save": "reads or writes local files, and a script has no filesystem",
+    "Twin.set_roles": "changes data; scripts in this stage read and simulate only",
+    "Twin.studio": "a notebook view",
+    "Twin.train": "changes data; scripts in this stage read and simulate only",
+    "Twin.update": "changes data; scripts in this stage read and simulate only",
+    "Workspace.add_connector": "changes data; scripts in this stage read and simulate only",
+    "Workspace.create_twin": "changes data; scripts in this stage read and simulate only",
+    "Workspace.upload": "takes a DataFrame, which a script cannot build",
+    "_Collection.__iter__": "lists every asset of its kind; a script names the assets it uses",
+    "_Collection.__len__": "lists every asset of its kind; a script names the assets it uses",
+    "_Collection.to_frame": "lists every asset of its kind; a script names the assets it uses",
+    "auto_apps": "a notebook display setting",
+    "discover": "takes a DataFrame, which a script cannot build",
+    "endpoints": "the host reads an app's endpoints from app.py; a script has no use for the registry",
+    "load_twin": "reads or writes local files, and a script has no filesystem",
+    "login": "credentials belong to the host; a script already runs as the person",
+    "render_widget": "renders notebook HTML; the page draws results with the platform's own views"
+  },
+  "notes": {
+    "workspace": "create=True is refused by the host: a script finds a workspace, it does not make one"
+  }
+}

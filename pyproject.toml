@@ -31,12 +31,13 @@ dependencies = [
 [project.optional-dependencies]
 graph = ["networkx>=3.0"]
 jupyter = ["anywidget>=0.9"]
-dev = ["pytest>=8.0", "pytest-httpx>=0.30"]
+# griffe: tests/test_sandbox.py rebuilds the sandbox surface to check it has not drifted.
+dev = ["pytest>=8.0", "pytest-httpx>=0.30", "griffe>=1.0"]
 docs = [
     "mkdocs>=1.6",
     "mkdocs-material>=9.5",
     "mkdocstrings[python]>=0.27",
-    "griffe>=1.0",  # used directly by scripts/generate_gitbook_reference.py
+    "griffe>=1.0",  # used directly by the scripts/generate_*.py generators
     "ruff",  # mkdocstrings uses it to format the separated signatures
 ]
 

@@ -76,6 +76,25 @@ twin2 = rc.load_twin("c8.rctwin")            # later, anywhere, same auth
 
 `rc.login()` resolves credentials in order: explicit `api_key="pk_…"` → `ROOTCAUSE_API_KEY` / `ROOTCAUSE_BASE_URL` env vars → cached OAuth token in `~/.rootcause/` → interactive browser login (PKCE; remote kernels get a paste-the-code fallback). Create API keys under **Organisation → API** on your platform.
 
+## Scripts in the sandbox
+
+An app is an `app.py` written against this SDK, run by the platform in Monty, a
+sandboxed Python subset, while the real SDK runs outside the sandbox as the
+person. `@rc.endpoint` marks the top-level functions the app's page can call.
+
+What a sandboxed script may call is generated from this package's annotations
+and ships in the wheel under `rootcause/sandbox/` (read it with
+`importlib.resources.files("rootcause.sandbox")`):
+
+- `surface.json`: each function, method and attribute with its parameters, the
+  REST routes it reaches, whether it changes data or waits on a job, and how its
+  result crosses (`handle`, `records` for a DataFrame, or `value`). What cannot
+  run in the sandbox is under `excluded`, with the reason.
+- `rootcause.pyi`: the stub a script is type-checked against.
+
+Both are generated, never edited: after changing the package, run
+`mise run sandbox:surface`. A test fails when the committed files drift.
+
 ## Releasing
 
 Publishing to PyPI is driven entirely by git tags. The tag is the version — `pyproject.toml`

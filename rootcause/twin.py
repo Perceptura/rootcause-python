@@ -20,6 +20,8 @@ from rootcause.results import (
 if TYPE_CHECKING:
     import pandas as pd
 
+    from rootcause.workspace import Source
+
 PANEL_KINDS = {"multi-environment-temporal", "multi-environment-static"}
 TEMPORAL_KINDS = {"temporal", "multi-environment-temporal"}
 PREDICT_KINDS = {"static", "multi-environment-static"}
@@ -136,7 +138,7 @@ class Twin:
         self._version_doc = envelope.get("data", envelope)
 
     @property
-    def source(self) -> "Any":
+    def source(self) -> "Source | None":
         """The raw source backing this version, or None when it trains off a dataset."""
         source_id = self.version.get("sourceId")
         if not source_id:

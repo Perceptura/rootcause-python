@@ -50,6 +50,10 @@ run = "uv run --extra docs mkdocs build --strict"
 description = "Build the GitBook markdown API reference into build/ for review"
 run = "uv run --extra docs python scripts/generate_gitbook_reference.py --output-dir build/reference"
 
+[tasks."sandbox:surface"]
+description = "Regenerate rootcause/sandbox/surface.json and rootcause.pyi from the package"
+run = "uv run --extra docs python scripts/generate_sandbox_surface.py"
+
 [tasks.build]
 description = "Build the sdist and wheel into dist/"
 run = "uv build"

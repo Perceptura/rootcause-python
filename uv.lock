@@ -1540,6 +1540,7 @@ dependencies = [
 
 [package.optional-dependencies]
 dev = [
+    { name = "griffe" },
     { name = "pytest" },
     { name = "pytest-httpx" },
 ]
@@ -1561,6 +1562,7 @@ jupyter = [
 [package.metadata]
 requires-dist = [
     { name = "anywidget", marker = "extra == 'jupyter'", specifier = ">=0.9" },
+    { name = "griffe", marker = "extra == 'dev'", specifier = ">=1.0" },
     { name = "griffe", marker = "extra == 'docs'", specifier = ">=1.0" },
     { name = "httpx", specifier = ">=0.27.0" },
     { name = "mkdocs", marker = "extra == 'docs'", specifier = ">=1.6" },
