@@ -65,6 +65,11 @@ EXCLUDED = {
 # Calls that change data but stay in the surface, because their ordinary use
 # reads. The host refuses the changing form; the note says which it is.
 KEPT_MUTATIONS = {
+    "Source.apply_reading": "The host asks for confirmation before changing the reading.",
+    "Source.redetect_reading": "The host asks for confirmation before redetecting and replacing rows.",
+    "Source.create_tables": "The host asks for confirmation before creating tables.",
+    "Workspace.documents_to_dataset": "The host asks for confirmation before starting extraction.",
+    "Workspace.append_documents_to_extraction": "The host asks for confirmation before appending documents.",
     "workspace": "create=True is refused by the host: a script finds a workspace, it does not make one",
 }
 
@@ -74,6 +79,7 @@ MUTATION = "changes data; scripts in this stage read and simulate only"
 # The method alone cannot tell a simulation from a create, and the routes do not
 # say, so they are named here by their last segment.
 COMPUTE_POSTS = {
+    "detect", "detect-tables", "preview", "suggest-schema", "suggest-entity-types",
     "simulations",           # simulation and scoring runs
     "score",
     "sample",
@@ -129,6 +135,7 @@ class Package:
                         raise SystemExit(f"Two classes named {member.name}; the surface keys classes by name")
                     self.classes[member.name] = member
         # A class that only subclasses a builtin (a link is a str) crosses as that builtin.
+        self.value_classes = {name for name, cls in self.classes.items() if cls.module.name == "_reading_types"}
         self.builtin_alias = {
             name: str(cls.bases[0])
             for name, cls in self.classes.items()
@@ -143,7 +150,7 @@ class Package:
     def class_of(self, annotation: object) -> griffe.Class | None:
         """The first package class an annotation names: `Source | None` is a Source."""
         for name in re.findall(r"[A-Za-z_]\w*", str(annotation or "")):
-            if name in self.classes and name not in self.builtin_alias:
+            if name in self.classes and name not in self.builtin_alias and name not in self.value_classes:
                 return self.classes[name]
         return None
 
@@ -459,7 +466,7 @@ def build_surface(pkg: Package) -> dict:
     def reach(*annotations: object) -> None:
         for annotation in annotations:
             for name in re.findall(r"[A-Za-z_]\w*", str(annotation or "")):
-                if name in pkg.classes and name not in pkg.builtin_alias:
+                if name in pkg.classes and name not in pkg.builtin_alias and name not in pkg.value_classes:
                     queue.append(pkg.classes[name])
 
     def add(qualified: str, fn: griffe.Function, cls: griffe.Class | None) -> dict | None:
@@ -547,7 +554,8 @@ def type_variables(pkg: Package) -> dict[str, str]:
 
 
 def build_stub(pkg: Package, surface: dict) -> str:
-    body: list[str] = []
+    value_types = (REPO_ROOT / "rootcause" / "_reading_types.py").read_text().replace("from __future__ import annotations\n", "")
+    body: list[str] = [value_types]
     for name, entry in surface["functions"].items():
         body.append(stub_signature(name, entry, method=False))
     for name, entry in surface["classes"].items():

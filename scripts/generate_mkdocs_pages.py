@@ -43,6 +43,7 @@ AUTHORED_PAGES = [
     "sdk-working-with-twins.md",
     "sdk-temporal-and-panel-twins.md",
     "sdk-sources-from-connectors.md",
+    "sdk-readings-and-documents.md",
     "sdk-ontology-queries.md",
     "sdk-notebook-apps.md",
 ]

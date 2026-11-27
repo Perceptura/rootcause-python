@@ -2952,11 +2952,231 @@
     },
     "Source": {
       "methods": {
+        "apply_reading": {
+          "params": [
+            {
+              "name": "overrides",
+              "type": "ReadingPatch",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "expected_revision",
+              "type": "int",
+              "default": null,
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ReadingApplied",
+          "routes": [
+            [
+              "POST",
+              "/readings/{source_id}/apply"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "create_tables": {
+          "params": [
+            {
+              "name": "tables",
+              "type": "list[TableToCreate]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "document_version_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "CreatedTables",
+          "routes": [
+            [
+              "POST",
+              "/readings/tables"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "detect_tables": {
+          "params": [
+            {
+              "name": "document_version_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "patch",
+              "type": "ReadingPatch | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "DetectedTables",
+          "routes": [
+            [
+              "POST",
+              "/readings/detect"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "document_tables": {
+          "params": [],
+          "returns": "DocumentTables",
+          "routes": [
+            [
+              "GET",
+              "/readings/documents/{source_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "get_reading": {
+          "params": [
+            {
+              "name": "document_version_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "ReadingView",
+          "routes": [
+            [
+              "GET",
+              "/readings/{source_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "inspect_workbook_formulas": {
+          "params": [],
+          "returns": "list[Finding]",
+          "routes": [
+            [
+              "POST",
+              "/readings/detect"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "link": {
           "params": [],
           "returns": "str",
           "routes": [],
           "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "preview_reading": {
+          "params": [
+            {
+              "name": "overrides",
+              "type": "ReadingPatch",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ReadingPreview",
+          "routes": [
+            [
+              "POST",
+              "/readings/{source_id}/preview"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "preview_table": {
+          "params": [
+            {
+              "name": "proposal",
+              "type": "ReadingProposal",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "document_version_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "ReadingPreview",
+          "routes": [
+            [
+              "POST",
+              "/readings/preview"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "redetect_reading": {
+          "params": [
+            {
+              "name": "document_version_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "expected_revision",
+              "type": "int",
+              "default": null,
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ReadingApplied",
+          "routes": [
+            [
+              "POST",
+              "/readings/{source_id}/redetect"
+            ]
+          ],
+          "mutates": true,
           "long_running": false,
           "sandbox_return": "value"
         },
@@ -4144,6 +4364,36 @@
     },
     "Workspace": {
       "methods": {
+        "append_documents_to_extraction": {
+          "params": [
+            {
+              "name": "target_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "document_ids",
+              "type": "list[str]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "AppendResult",
+          "routes": [
+            [
+              "POST",
+              "/workspaces/{workspace_id}/document-extractions/append"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "dataset": {
           "params": [
             {
@@ -4166,10 +4416,76 @@
           "long_running": false,
           "sandbox_return": "handle"
         },
+        "detect_document_tables": {
+          "params": [
+            {
+              "name": "source_ids",
+              "type": "list[str]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "DetectedDocumentTables",
+          "routes": [
+            [
+              "POST",
+              "/workspaces/{workspace_id}/document-extractions/detect-tables"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "documents_to_dataset": {
+          "params": [
+            {
+              "name": "request",
+              "type": "PublicDocumentExtractionRequestBody",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ExtractionResult",
+          "routes": [
+            [
+              "POST",
+              "/workspaces/{workspace_id}/document-extractions/extract"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "link": {
           "params": [],
           "returns": "str",
           "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "preview_document_extraction": {
+          "params": [
+            {
+              "name": "request",
+              "type": "PublicDocumentExtractionRequestBody",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ExtractionResult",
+          "routes": [
+            [
+              "POST",
+              "/workspaces/{workspace_id}/document-extractions/preview"
+            ]
+          ],
           "mutates": false,
           "long_running": false,
           "sandbox_return": "value"
@@ -4195,6 +4511,50 @@
           "mutates": false,
           "long_running": false,
           "sandbox_return": "handle"
+        },
+        "suggest_document_entity_types": {
+          "params": [
+            {
+              "name": "source_ids",
+              "type": "list[str]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "EntityTypesSuggestion",
+          "routes": [
+            [
+              "POST",
+              "/workspaces/{workspace_id}/document-extractions/suggest-entity-types"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "suggest_document_schema": {
+          "params": [
+            {
+              "name": "source_ids",
+              "type": "list[str]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SchemaSuggestion",
+          "routes": [
+            [
+              "POST",
+              "/workspaces/{workspace_id}/document-extractions/suggest-schema"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
         },
         "twin": {
           "params": [
@@ -4393,6 +4753,11 @@
     "render_widget": "renders notebook HTML; the page draws results with the platform's own views"
   },
   "notes": {
+    "Source.apply_reading": "The host asks for confirmation before changing the reading.",
+    "Source.redetect_reading": "The host asks for confirmation before redetecting and replacing rows.",
+    "Source.create_tables": "The host asks for confirmation before creating tables.",
+    "Workspace.documents_to_dataset": "The host asks for confirmation before starting extraction.",
+    "Workspace.append_documents_to_extraction": "The host asks for confirmation before appending documents.",
     "workspace": "create=True is refused by the host: a script finds a workspace, it does not make one"
   }
 }
