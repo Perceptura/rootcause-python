@@ -53,6 +53,11 @@ Interventions: `rc.set(value)`, `rc.pct(+15)`, `rc.add(-5)`, `rc.prob("yes", 0.8
 
 ## Ontology queries
 
+Inspect concepts and their graph, preview and apply ontology commands, search and attach foundational
+ontologies, read version facts, override column meaning, and start location enrichment. See the
+[ontology guide](docs-src/sdk-ontology-queries.md) for examples and access requirements.
+
+
 Anchor SQL: SQL over concepts, not tables. Concepts go by quoted name and the
 ontology plans the joins — no FROM tables, no JOINs:
 

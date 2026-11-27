@@ -1536,6 +1536,7 @@ dependencies = [
     { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "pandas", version = "3.0.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "pyarrow" },
+    { name = "typing-extensions" },
 ]
 
 [package.optional-dependencies]
@@ -1574,6 +1575,7 @@ requires-dist = [
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "pytest-httpx", marker = "extra == 'dev'", specifier = ">=0.30" },
     { name = "ruff", marker = "extra == 'docs'" },
+    { name = "typing-extensions", specifier = ">=4.4" },
 ]
 provides-extras = ["graph", "jupyter", "dev", "docs"]
 

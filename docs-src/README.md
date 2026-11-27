@@ -18,3 +18,5 @@ relative for GitBook.
   page per module under `sdk-reference/`. The argument tables come from the
   `Args:` sections in the SDK's own docstrings, so edit those rather than the
   output.
+
+- [Ontology queries and repairs](sdk-ontology-queries.md) covers concepts, command previews and writes, the Foundational Ontologies Library, column facts and location enrichment.

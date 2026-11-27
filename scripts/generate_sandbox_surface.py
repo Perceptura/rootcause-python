@@ -62,9 +62,12 @@ EXCLUDED = {
     "_Collection.to_frame": "lists every asset of its kind; a script names the assets it uses",
 }
 
-# Calls that change data but stay in the surface, because their ordinary use
-# reads. The host refuses the changing form; the note says which it is.
+# Mutating calls kept for the host's confirmation gate, or restricted by the host.
 KEPT_MUTATIONS = {
+    "Ontology.apply": "confirmation is required before applying ontology commands",
+    "Ontology.attach": "confirmation is required before attaching a Library package",
+    "Ontology.override_fact": "confirmation is required before changing a column fact",
+    "Ontology.enrich_location": "confirmation is required before starting geocoding",
     "workspace": "create=True is refused by the host: a script finds a workspace, it does not make one",
 }
 
@@ -74,6 +77,7 @@ MUTATION = "changes data; scripts in this stage read and simulate only"
 # The method alone cannot tell a simulation from a create, and the routes do not
 # say, so they are named here by their last segment.
 COMPUTE_POSTS = {
+    "catalog", "graph", "preview",
     "simulations",           # simulation and scoring runs
     "score",
     "sample",
@@ -92,6 +96,7 @@ PROTOCOL = {"__getitem__", "__iter__", "__len__", "__contains__"}
 IMPORTS = {
     "Callable": "collections.abc", "Iterator": "collections.abc",
     "Any": "typing", "Generic": "typing", "Literal": "typing", "TypeVar": "typing",
+    "TypedDict": "typing", "Union": "typing", "NotRequired": "typing_extensions",
 }
 
 Route = tuple[str, str, bool]  # (method, /api/v1-relative path, reached through the poller)
@@ -260,6 +265,8 @@ class Package:
         if isinstance(expr, ast.Name) and expr.id in dict(scope.bindings):
             return dict(scope.bindings)[expr.id]
         if isinstance(expr, ast.Call):
+            if isinstance(expr.func, ast.Name) and expr.func.id == "quote" and expr.args:
+                return self.template(expr.args[0], scope)
             target = self.callee(expr.func, scope)
             if target and isinstance(target[0], griffe.Function):
                 body = [s for s in self.definition(target[0]).body if not isinstance(s, ast.Expr)]
@@ -547,7 +554,8 @@ def type_variables(pkg: Package) -> dict[str, str]:
 
 
 def build_stub(pkg: Package, surface: dict) -> str:
-    body: list[str] = []
+    wire = (REPO_ROOT / "rootcause" / "_ontology_contracts.py").read_text()
+    body = [ast.get_source_segment(wire, node) for node in ast.parse(wire).body if isinstance(node, ast.Assign)]
     for name, entry in surface["functions"].items():
         body.append(stub_signature(name, entry, method=False))
     for name, entry in surface["classes"].items():
