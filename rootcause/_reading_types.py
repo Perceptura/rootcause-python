@@ -184,6 +184,7 @@ class _DetectedTablesRequired(TypedDict):
 
 class DetectedTables(_DetectedTablesRequired, total=False):
     findings: list[Finding]
+    formulaFindings: list[Finding]
 
 class _DocumentDetectedTableRequired(TypedDict):
     id: str

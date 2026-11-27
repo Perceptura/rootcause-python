@@ -96,3 +96,19 @@ def test_document_surface_retains_confirmed_writes_and_read_only_previews():
         assert methods[name]["mutates"] is (name in {"documents_to_dataset", "append_documents_to_extraction"})
         assert methods[name]["sandbox_return"] == "value"
         assert methods[name]["routes"]
+
+
+@pytest.mark.parametrize("method,operation", [
+    ("suggest_document_schema", "suggest-schema"),
+    ("suggest_document_entity_types", "suggest-entity-types"),
+])
+@pytest.mark.parametrize("code,status", [("request_rejected", 422), ("not_found", 404), ("internal_error", 500)])
+def test_failed_suggestion_is_not_started_again(api, transport, method, operation, code, status):
+    ws = Workspace(transport, {"id": "ws"})
+    problem = {"status": status, "code": code, "title": "Suggestion failed", "detail": "The document suggestion failed"}
+    api.on("POST", f"/api/v1/workspaces/ws/document-extractions/{operation}", problem, status=status)
+    with pytest.raises(RootCauseApiError) as error:
+        getattr(ws, method)(["doc"])
+    assert error.value.status == status
+    assert error.value.body == problem
+    assert len(api.requests) == 1

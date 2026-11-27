@@ -307,7 +307,7 @@ class Source:
         })
 
     def document_tables(self) -> DocumentTables:
-        """List tables already created from this source's document.
+        """List readable tables in this workspace created from this source's document.
 
         Args:
             None.
@@ -324,7 +324,7 @@ class Source:
         return self._transport.request("GET", f"/api/v1/readings/documents/{self.id}", params={"workspaceId": self._workspace_id})
 
     def inspect_workbook_formulas(self) -> list[Finding]:
-        """Inspect formula findings across a workbook's proposals and other tabs.
+        """Read the engine's formula findings for a workbook, including tableless tabs.
 
         Only supported arithmetic is recomputed. No findings do not prove all formulas correct.
 
@@ -340,12 +340,7 @@ class Source:
         Example:
             findings = ws.sources["Workbook"].inspect_workbook_formulas()
         """
-        detected = self.detect_tables()
-        findings: list[Finding] = []
-        for finding in [*detected.get("findings", []), *(finding for proposal in detected["readings"] for finding in proposal["findings"])]:
-            if finding["kind"] == "formula" and finding not in findings:
-                findings.append(finding)
-        return findings
+        return self.detect_tables()["formulaFindings"]
 
     @property
     def schema(self) -> "pd.DataFrame":

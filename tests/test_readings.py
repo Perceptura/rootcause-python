@@ -48,9 +48,19 @@ def test_redetect_names_the_changed_file_and_the_revision(api, transport):
 def test_formula_inspection_includes_document_and_proposal_findings_once(api, transport):
     source = Source(transport, "ws", {"id": "book"})
     formula = {"kind": "formula", "field": "document", "message": "stale", "count": 1}
-    api.on("POST", "/api/v1/readings/detect", {"readings": [{"findings": [formula, {"kind": "guess"}]}], "findings": [formula]})
+    api.on("POST", "/api/v1/readings/detect", {
+        "readings": [{"findings": [formula, {"kind": "formula", "message": "stack-only"}, {"kind": "guess"}]}],
+        "findings": [formula], "formulaFindings": [formula],
+    })
     assert source.inspect_workbook_formulas() == [formula]
     assert api.body_of("POST", "/detect") == {"workspaceId": "ws", "sourceId": "book"}
+
+
+def test_formula_inspection_uses_detection_even_without_proposals(api, transport):
+    source = Source(transport, "ws", {"id": "book"})
+    formula = {"kind": "formula", "field": "document", "message": "uncached", "count": 1}
+    api.on("POST", "/api/v1/readings/detect", {"readings": [], "findings": [], "formulaFindings": [formula]})
+    assert source.inspect_workbook_formulas() == [formula]
 
 
 def test_detection_forwards_the_optional_reading_patch(api, transport):

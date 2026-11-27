@@ -2,7 +2,8 @@
 
 Use a source's reading to fix how an uploaded file becomes rows. Detection and previews are reads. Applying a
 reading, redetecting a file, creating workbook tables, extracting documents and appending documents are writes;
-the code-mode host asks for confirmation before those operations.
+in code mode, the host asks for confirmation before those operations. Outside code mode, SDK writes execute
+immediately without a confirmation prompt.
 
 ## Fix how a CSV was read
 
@@ -46,7 +47,9 @@ print(book.inspect_workbook_formulas())
 
 When working with a selected file version, pass its ID as `document_version_id` to detection, proposal preview and
 creation. Each creation item may also include `overrides` to correct a proposal without changing what detection
-found. Formula inspection includes document-level findings on sheets without detected tables. It checks a limited
+found. The document-table list contains only tables you can read in this workspace. Formula inspection reads the
+engine's shared `formulaFindings` answer, including sheets without detected tables and counting each finding
+once even when detection proposes stacked tables. It checks a limited
 formula subset; an empty result does not certify every formula. Uncached cells are gaps to investigate.
 
 ## Redetect after a file changed
@@ -106,5 +109,7 @@ API refusals raise `rootcause.errors.RootCauseApiError`, as for other SDK calls.
 and `body` retains the server's problem response, including its registry `code`. For a stale reading revision,
 read and preview the latest state before applying again; for missing access, update the credential's grants.
 Document suggestions report `query_timeout` with status 422 when their request limit expires; the transport
-does not retry that response. A failed suggestion job reports `upstream_failed` with status 503 and uses the
-transport's existing retry behavior. Internal job errors and cancellation details are not exposed.
+does not retry that response. Failed jobs preserve their classified registry code and HTTP status. A rejected
+request or missing document is not retried; an unclassified failure is `internal_error` (500), also not retried.
+The transport's existing retry policy still applies to retryable statuses such as 503. Completed job failures carry no
+`Retry-After` advice. Internal error text and cancellation details are not exposed.
