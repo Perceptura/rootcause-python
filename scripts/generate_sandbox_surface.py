@@ -46,6 +46,7 @@ POLLER = "rootcause._http._poll"
 # Everything else is decided by rule in `exclusion()`: DataFrame arguments,
 # local paths, raw bytes, missing return types, and any call that changes data.
 EXCLUDED = {
+    "Workspace.add_connector": "connector credentials belong in the secure credential flow; scripts use register_connector or an existing connector",
     "login": "credentials belong to the host; a script already runs as the person",
     "auto_apps": "a notebook display setting",
     "render_widget": "renders notebook HTML; the page draws results with the platform's own views",

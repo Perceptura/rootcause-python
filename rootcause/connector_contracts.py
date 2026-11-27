@@ -637,11 +637,15 @@ class SourceCatalogNode(_SourceCatalogNodeRequired, total=False):
     format: str | None
     linkId: str | None
 
+SqlConnectorType = Literal['PostgreSQL', 'MySQL', 'ClickHouse']
+
+ConnectorType = SqlConnectorType | Literal['MongoDB', 'S3', 'Google Cloud Storage', 'Google Drive', 'SharePoint', 'Snowflake', 'Redshift', 'BigQuery', 'Databricks', 'Azure Synapse', 'Azure Data Lake', 'Salesforce', 'Hubspot', 'NetSuite', 'Kafka', 'REST API']
+
 class ConnectorCatalogNode(TypedDict):
     kind: Literal['connector']
     id: str
     name: str
-    type: str
+    type: ConnectorType | None
     status: Literal['connected', 'error', 'unconfigured']
     mounted: bool
 
@@ -669,6 +673,7 @@ class ConnectorCredentialFlow(TypedDict):
 
 class ConnectorRegistered(TypedDict):
     connectorId: str
+    name: str
     authType: ApiAuthType
     endpoints: list[str]
     credentialFlow: ConnectorCredentialFlow

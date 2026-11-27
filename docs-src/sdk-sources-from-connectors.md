@@ -86,7 +86,8 @@ print(run["pipelineRunId"])
 
 Selections and results are generated from the platform's TypeSpec contracts in
 `rootcause.connector_contracts`. `mode="replace"`, `"extend"` and `"resume"` name an
-existing `table_id`; the default `"store"` creates a table. A preview is bounded and
+existing `table_id`; the default `"store"` creates a table from one relation or file.
+Folder and prefix selections are refused by materialise; select an individual file. A preview is bounded and
 must not be used as an aggregate over the full source.
 
 ## Register an API and supply credentials securely
@@ -128,13 +129,22 @@ root = ws.browse_sources()
 entry = next(item for item in root["entries"] if item["kind"] == "source" and item["name"] == "Sales")
 ws.move_source({"action": "move", "workspaceId": ws.id, "linkId": entry["linkId"],
                 "parentId": "destination-folder-link-id"})
-ws.share_source({"targetId": entry["id"], "accessRights": [
-    {"type": "role", "id": "analysts-role-id", "access": "read"},
-]})
+current = ws.source_grants(entry["id"])
+grants = list(current["accessRights"])
+role_id = "analysts-role-id"
+grants = [grant for grant in grants if not (grant["type"] == "role" and grant["id"] == role_id)]
+grants.append({"type": "role", "id": role_id, "access": "read"})
+ws.share_source({"targetId": current["id"], "accessRights": grants})
 ws.set_ordering_columns([{"tableId": entry["id"], "column": "updated_at"}])
 ws.unlink_sources([entry["id"]])
 warehouse.unmount(command_id="operations-unmount-1")
 ```
+
+`share_source` replaces the **entire** access-rights list. Passing just one grant
+removes every other user and role grant; an empty list unshares the source. The
+example reads the current source grants, modifies one role, then writes the complete
+list. Re-read immediately before changing grants, and coordinate concurrent edits:
+this read/modify/write sequence is not an atomic merge.
 
 Use real folder and role ids from your workspace. The same typed move operation also
 accepts `createFolder`, `renameFolder` and `rename` actions. Move takes a workspace link id;
@@ -144,3 +154,11 @@ reports whether other workspaces still mount the connector. Removing the last mo
 deletes its relation sources after dependency checks, requires full connector access
 and `sources:delete` scope, and refuses when trained twins depend on them. Refusals retain their
 registered error codes, and ordering reports successes and refusals per table.
+
+## Updating existing connector scripts
+
+Connector browse now uses `POST /api/v1/connectors/{connectorId}/browse` with a JSON
+body. Older clients that send `GET` must update; there is no GET compatibility route.
+`Workspace.add_connector(name, type)` now creates metadata only. Remove credential
+keyword arguments and open `connector.credential_flow()["url"]` to configure the
+connection securely.

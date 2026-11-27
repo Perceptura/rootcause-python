@@ -74,10 +74,11 @@ def test_sandbox_exposes_connector_writes_for_confirmation_and_reads_as_values()
 
 def test_registration_and_credential_flow_keep_secrets_out_of_the_script(api, transport):
     flow = {"connectorId": "new1", "url": "/org1/connectors/new1"}
-    api.on("POST", "/api/v1/connectors/registrations/register", {"data": {"connectorId": "new1", "authType": "bearer", "endpoints": ["sales"], "credentialFlow": flow}})
+    api.on("POST", "/api/v1/connectors/registrations/register", {"data": {"connectorId": "new1", "name": "Catalogue name", "authType": "bearer", "endpoints": ["sales"], "credentialFlow": flow}})
     ws = Workspace(transport, {"id": "ws1"})
     registered = ws.register_connector(spec_url="https://metrics.example.test/openapi.json", name="Metrics")
     assert registered.id == "new1"
+    assert registered.name == "Catalogue name"
     assert api.body_of("POST", "/register") == {"workspaceId": "ws1", "specUrl": "https://metrics.example.test/openapi.json", "name": "Metrics"}
     api.on("POST", "/api/v1/connectors/new1/credential-flow", {"data": flow})
     assert registered.credential_flow() == flow
@@ -91,3 +92,36 @@ def test_workspace_catalogue_preserves_pagination_and_hierarchy(api, transport):
     ws = Workspace(transport, {"id": "ws1"})
     assert ws.browse_sources(parent_id="folder1", search="Sales", cursor="page", limit=2) == page
     assert api.body_of("POST", "/browse") == {"workspaceId": "ws1", "view": "workspace", "parentId": "folder1", "search": "Sales", "cursor": "page", "limit": 2}
+
+
+def test_registration_uses_server_name_when_omitted(api, transport):
+    api.on("POST", "/api/v1/connectors/registrations/register", {"data": {"connectorId": "new1", "name": "Metrics", "authType": "none", "endpoints": [], "credentialFlow": {"connectorId": "new1", "url": "/org1/connectors/new1"}}})
+    registered = Workspace(transport, {"id": "ws1"}).register_connector(spec_url="https://metrics.example.test/openapi.json")
+    assert registered.name == "Metrics"
+
+
+def test_add_connector_refuses_credentials_before_transport(api, transport):
+    ws = Workspace(transport, {"id": "ws1"})
+    with pytest.raises(TypeError):
+        ws.add_connector("Warehouse", "PostgreSQL", password="synthetic-secret")
+    assert api.requests == []
+
+
+def test_add_connector_exclusion_is_the_credential_rule():
+    surface = json.loads(files("rootcause.sandbox").joinpath("surface.json").read_text())
+    assert "credential" in str(surface["excluded"]["Workspace.add_connector"]).lower()
+
+
+def test_read_modify_write_sharing_keeps_existing_user_grants(api, transport):
+    ws = Workspace(transport, {"id": "ws1"})
+    original = {"id": "t1", "accessRights": [{"type": "user", "id": "u2", "access": "write"}]}
+    api.on("GET", "/api/v1/sources/commands/share/t1", {"data": original})
+    shared = ws.source_grants("t1")
+    grants = list(shared["accessRights"])
+    grants.append({"type": "role", "id": "analysts", "access": "read"})
+    api.on("POST", "/api/v1/sources/commands/share", {"data": {"id": "t1", "accessRights": grants}})
+    ws.share_source({"targetId": shared["id"], "accessRights": grants})
+    assert api.body_of("POST", "/share")["accessRights"] == [
+        {"type": "user", "id": "u2", "access": "write"},
+        {"type": "role", "id": "analysts", "access": "read"},
+    ]

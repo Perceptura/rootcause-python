@@ -466,6 +466,7 @@ class Connector:
             selection: Typed connector selection, including its type.
             command_id: Stable command identifier, reused for retries.
             mode: Store, replace, extend, resume or onDemand, as the connector offers.
+                Store accepts one file or relation; folder and prefix selections are refused.
             table_id: Existing target for replace, extend or resume.
             name: Name for a new table.
             parent_id: Workspace folder link for a new table.
@@ -830,27 +831,27 @@ class Workspace:
         collection.kind = "connector"
         return collection
 
-    def add_connector(self, name: str, type: str, **credentials: Any) -> Connector:
-        """Register a connector to an external system (credentials are stored encrypted).
+    def add_connector(self, name: str, type: str) -> Connector:
+        """Create a connector whose credentials are entered in the secure form.
 
         Args:
             name: Name for the connector.
-            type: Connector type, for example `PostgreSQL` or `Snowflake`.
-                One of the platform's connector type ids, matched exactly: the
-                value is case-sensitive.
-            **credentials: The connector's credentials. Stored encrypted, and
-                never returned by the API.
+            type: Exact connector type id, for example PostgreSQL or Snowflake.
 
         Returns:
-            The registered [`Connector`](#connector).
+            The unconfigured connector. Open its credential_flow URL to finish setup.
+
+        Raises:
+            RootCauseError: Access is refused or the name or type is invalid.
+
+        Example:
+            >>> connector = ws.add_connector("Warehouse", "PostgreSQL")
+            >>> form = connector.credential_flow()
         """
         envelope = self._transport.request(
-            "POST",
-            "/api/v1/connectors",
-            json_body={"name": name, "type": type, "credentials": {"type": type, **credentials} if credentials else None},
+            "POST", "/api/v1/connectors", json_body={"name": name, "type": type},
         )
-        doc = envelope.get("data", envelope)
-        return Connector(self._transport, self.id, doc)
+        return Connector(self._transport, self.id, envelope["data"])
 
     def browse_sources(self, *, view: SourceCatalogView = "workspace", parent_id: str | None = None, search: str | None = None, cursor: str | None = None, limit: int = 50) -> SourceCatalogPage:
         """Find sources and connectors visible to you, one catalogue page at a time.
@@ -902,7 +903,7 @@ class Workspace:
         body.update({key: value for key, value in {"specUrl": spec_url, "catalog": catalog, "name": name}.items() if value is not None})
         envelope = self._transport.request("POST", "/api/v1/connectors/registrations/register", json_body=body)
         registered = cast(ConnectorRegistered, envelope["data"])
-        return Connector(self._transport, self.id, {**registered, "id": registered["connectorId"], "name": name or registered["connectorId"]})
+        return Connector(self._transport, self.id, {**registered, "id": registered["connectorId"], "name": registered["name"]})
 
     def move_source(self, request: PublicMoveCommand) -> MoveCommandResult:
         """Move a workspace link, create or rename a folder, or rename a source.
@@ -943,6 +944,28 @@ class Workspace:
         """
         envelope = self._transport.request("POST", "/api/v1/sources/commands/unlink", json_body={"workspaceId": self.id, "sourceIds": source_ids})
         return cast(UnlinkCommandResult, envelope["data"])
+
+    def source_grants(self, source_id: str) -> PublicShareResult:
+        """Read all grants before replacing a source's sharing list.
+
+        Args:
+            source_id: Source identifier; a document resolves to its origin.
+
+        Returns:
+            The sharing target id and complete current user and role grants.
+
+        Raises:
+            RootCauseError: The caller lacks full access or the source is absent.
+
+        Example:
+            >>> current = ws.source_grants("sales-table")
+            >>> grants = list(current["accessRights"])
+        """
+        from urllib.parse import quote
+
+        target = quote(source_id, safe="")
+        envelope = self._transport.request("GET", f"/api/v1/sources/commands/share/{target}")
+        return cast(PublicShareResult, envelope["data"])
 
     def share_source(self, request: PublicShareCommand) -> PublicShareResult:
         """Set who may use a source in the organisation.

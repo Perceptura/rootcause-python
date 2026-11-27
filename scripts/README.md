@@ -6,7 +6,7 @@ After `npm run contracts` in the platform repository, run:
 python scripts/generate_connector_contracts.py /path/to/platform/contracts/dist/openapi.json
 python scripts/generate_sandbox_surface.py
 python scripts/generate_mkdocs_pages.py
-python scripts/generate_gitbook_reference.py
+python scripts/generate_gitbook_reference.py --output-dir build/reference
 ```
 
 The connector generator follows referenced models, inherited properties, required

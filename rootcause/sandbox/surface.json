@@ -4685,6 +4685,28 @@
           "long_running": false,
           "sandbox_return": "handle"
         },
+        "source_grants": {
+          "params": [
+            {
+              "name": "source_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "PublicShareResult",
+          "routes": [
+            [
+              "GET",
+              "/sources/commands/share/{target}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "twin": {
           "params": [
             {
@@ -4890,7 +4912,7 @@
     "Twin.studio": "a notebook view",
     "Twin.train": "changes data; scripts in this stage read and simulate only",
     "Twin.update": "changes data; scripts in this stage read and simulate only",
-    "Workspace.add_connector": "changes data; scripts in this stage read and simulate only",
+    "Workspace.add_connector": "connector credentials belong in the secure credential flow; scripts use register_connector or an existing connector",
     "Workspace.create_twin": "changes data; scripts in this stage read and simulate only",
     "Workspace.upload": "takes a DataFrame, which a script cannot build",
     "_Collection.__iter__": "lists every asset of its kind; a script names the assets it uses",
