@@ -2,8 +2,15 @@
 
 import difflib
 import html
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, cast
+from urllib.parse import quote
 
+from rootcause._ontology_contracts import (
+    ApplyResult, ConceptDetail, FactName, OntologyCatalogPage,
+    OntologyGraph, PublicLibraryAttached, PublicLibraryList, PublicLibraryPreview,
+    PublicGeocodeLookup, PublicGeocodeResult, PublicLocationEnrichment,
+    PublicOntologyCatalogFilters, PublicOntologyCommand, TableFactsView,
+)
 from rootcause._http import Transport
 from rootcause.errors import (
     AnchorSqlError,
@@ -175,6 +182,278 @@ class Ontology:
         self._transport = transport
         self._workspace_id = workspace_id
         self._concept_cache: list[dict[str, Any]] | None = None
+
+    def _operations_base(self) -> str:
+        return f"/api/v1/ontology/{quote(self._workspace_id, safe='')}"
+
+    def describe(
+        self, *, search: str = "", page: int = 0, page_size: int = 100,
+        filters: PublicOntologyCatalogFilters | None = None,
+    ) -> OntologyCatalogPage:
+        """Search and page through concepts with their bindings and complete definitions.
+
+        Args:
+            search: Text to match in concept names, identifiers and descriptions.
+            page: Zero-based page number.
+            page_size: Concepts per page, from 1 to 500.
+            filters: Generated catalog fields, such as conceptKinds, schemaTypes or datasetIds.
+
+        Returns:
+            A typed catalog page with entries, total, readKey and ontologyVersion.
+
+        Raises:
+            RootCauseApiError: Access is refused or a filter is invalid.
+
+        Example:
+            >>> page = ws.ontology.describe(search="Revenue")
+            >>> [entry["conceptId"] for entry in page["entries"]]
+        """
+        body = {**(filters or {}), "search": search, "page": page, "pageSize": page_size, "withConcepts": True}
+        return cast(OntologyCatalogPage, self._transport.request("POST", f"{self._operations_base()}/read/catalog", json_body=body))
+
+    def graph(self, *, hidden_layer_ids: list[str] | None = None) -> OntologyGraph:
+        """Read the workspace's concept and source graph.
+
+        Args:
+            hidden_layer_ids: Library layers to hide from this view.
+
+        Returns:
+            The typed ontology graph at its recorded ontology version.
+
+        Raises:
+            RootCauseApiError: The workspace cannot be read.
+
+        Example:
+            >>> graph = ws.ontology.graph()
+        """
+        return cast(OntologyGraph, self._transport.request("POST", f"{self._operations_base()}/read/graph", json_body={"hiddenLayerIds": hidden_layer_ids or []}))
+
+    def inspect_concept(self, concept_id: str) -> ConceptDetail:
+        """Read a concept's statements, provenance, proposals and consumers.
+
+        Args:
+            concept_id: Exact concept identifier from describe().
+
+        Returns:
+            The generated concept detail, including losing statements.
+
+        Raises:
+            RootCauseApiError: The concept is missing or inaccessible.
+
+        Example:
+            >>> detail = ws.ontology.inspect_concept(page["entries"][0]["conceptId"])
+        """
+        return cast(ConceptDetail, self._transport.request("GET", f"{self._operations_base()}/read/concepts/{quote(concept_id, safe='')}"))
+
+    def apply(self, commands: list[PublicOntologyCommand], *, cause: str | None = None) -> ApplyResult:
+        """Apply ontology commands as the authenticated caller.
+
+        Code-mode hosts require confirmation before this write. Merge and
+        delete retain the writer's full-access requirement; split requires write standing.
+
+        Args:
+            commands: Generated commands to create, assert, retract, merge, split or delete.
+            cause: A short explanation recorded in change history.
+
+        Returns:
+            Created concept ids, the diff, refusals and the resulting ontology version.
+
+        Raises:
+            RootCauseApiError: Validation, access or the writer refuses the change.
+
+        Example:
+            >>> ws.ontology.apply([{"op": "create", "concept": {"name": "Revenue", "schemaType": "Number"}}])
+        """
+        body = {"commands": commands, **({"cause": cause} if cause is not None else {})}
+        result = self._transport.request("POST", f"{self._operations_base()}/apply", json_body=body)
+        self._concept_cache = None
+        return cast(ApplyResult, result)
+
+    def preview_mutations(self, commands: list[PublicOntologyCommand], *, cause: str | None = None) -> ApplyResult:
+        """Preview the writer's exact command diff without storing changes.
+
+        Args:
+            commands: The same generated commands to send to apply().
+            cause: Optional explanation of the proposed change.
+
+        Returns:
+            A typed apply result with dryRun true.
+
+        Raises:
+            RootCauseApiError: Validation or command-specific access is refused.
+
+        Example:
+            >>> preview = ws.ontology.preview_mutations(commands)
+        """
+        body = {"commands": commands, **({"cause": cause} if cause is not None else {})}
+        return cast(ApplyResult, self._transport.request("POST", f"{self._operations_base()}/preview", json_body=body))
+
+    def geocode_place(
+        self, query: str | None = None, *, lat: float | None = None,
+        lon: float | None = None, limit: int = 5,
+    ) -> PublicGeocodeResult:
+        """Resolve a place name or coordinates through the location service.
+
+        Requires a deployment serving the geocoding operation.
+
+        Args:
+            query: Place name for forward lookup. Supply this or both coordinates.
+            lat: Latitude in degrees for reverse lookup, from -90 to 90.
+            lon: Longitude in degrees for reverse lookup, from -180 to 180.
+            limit: Maximum matches to return; at least one. Defaults to five.
+
+        Returns:
+            Typed lookup mode, match status and matches with coordinates,
+            administrative hierarchy and confidence. No match is an empty list.
+
+        Raises:
+            InvalidArgumentError: The request does not select exactly one lookup mode.
+            RootCauseApiError: Access is refused, geocoding is disabled, or the provider fails.
+
+        Example:
+            >>> place = ws.ontology.geocode_place("Munich")
+            >>> place["matches"][0]["countryCode"]
+            'DE'
+        """
+        lookup: PublicGeocodeLookup
+        if query is not None and lat is None and lon is None:
+            lookup = {"mode": "forward", "query": query, "limit": limit}
+        elif query is None and lat is not None and lon is not None:
+            lookup = {"mode": "reverse", "lat": lat, "lon": lon, "limit": limit}
+        else:
+            raise InvalidArgumentError("Provide either query or both lat and lon, never both modes")
+        return cast(PublicGeocodeResult, self._transport.request(
+            "POST", f"{self._operations_base()}/geocode", json_body={"lookup": lookup},
+        ))
+
+    def search_library(self, query: str = "") -> PublicLibraryList:
+        """Find published packages in the Foundational Ontologies Library.
+
+        Args:
+            query: Keywords matched against package names, descriptions, domains and anchors.
+                Terms shorter than three characters are ignored. With no matches, return all packages.
+
+        Returns:
+            Typed entries with published manifests, anchors, coverage and licences,
+            plus workspace joinability suggestions from the Library scorer.
+
+        Raises:
+            RootCauseApiError: Library access or its provider fails.
+
+        Example:
+            >>> packages = ws.ontology.search_library("climate")
+        """
+        return cast(PublicLibraryList, self._transport.request(
+            "GET", f"{self._operations_base()}/library", params={"query": query},
+        ))
+
+    def preview(self, ontology_id: str, *, version: str | None = None) -> PublicLibraryPreview:
+        """Inspect a foundational ontology's manifest, concepts and sources.
+
+        Args:
+            ontology_id: Stable Library package id from search_library().
+            version: Published version; defaults to the latest published version.
+
+        Returns:
+            The typed manifest and package preview.
+
+        Raises:
+            RootCauseApiError: The package is absent, retired or inaccessible.
+
+        Example:
+            >>> package = ws.ontology.preview("rc.macroeconomics")
+        """
+        body = {"ontologyId": ontology_id, **({"version": version} if version is not None else {})}
+        return cast(PublicLibraryPreview, self._transport.request("POST", f"{self._operations_base()}/library/preview", json_body=body))
+
+    def attach(self, ontology_id: str, *, version: str | None = None) -> PublicLibraryAttached:
+        """Start attaching a published foundational ontology to this workspace.
+
+        Code-mode hosts ask for confirmation before this write. The returned run
+        identifier means attachment started; it does not mean the workflow finished.
+
+        Args:
+            ontology_id: Stable Library package id.
+            version: Published version to pin; defaults to the latest published version.
+
+        Returns:
+            The typed response containing pipelineRunId.
+
+        Raises:
+            RootCauseApiError: The package is inaccessible or the attach is refused.
+
+        Example:
+            >>> job = ws.ontology.attach("rc.macroeconomics", version="1.0.0")
+        """
+        body = {"ontologyId": ontology_id, **({"version": version} if version is not None else {})}
+        return cast(PublicLibraryAttached, self._transport.request("POST", f"{self._operations_base()}/library/attach", json_body=body))
+
+    def facts(self, state_id: str) -> TableFactsView:
+        """Read a table version's stored facts and workspace meaning.
+
+        Args:
+            state_id: Exact frozen data-version identifier of the table.
+
+        Returns:
+            Typed facts, readiness and column definitions with their conflicts.
+
+        Raises:
+            RootCauseApiError: The version or its table is inaccessible.
+
+        Example:
+            >>> facts = ws.ontology.facts("version-id")
+            >>> [column["name"] for column in facts["columns"]]
+        """
+        return cast(TableFactsView, self._transport.request("GET", f"{self._operations_base()}/facts/{quote(state_id, safe='')}"))
+
+    def override_fact(
+        self, table_id: str, column: str, fact: FactName, value: Any = None,
+        *, reason: str = "", clear: bool = False,
+    ) -> ApplyResult:
+        """State or clear a column's fact override in the workspace ontology.
+
+        An override wins over measured meaning; facts() reports contradictions.
+        Existing built versions keep their frozen meaning until rebuilt.
+
+        Args:
+            table_id: Table whose column is being described.
+            column: Exact column name.
+            fact: Generated fact name, such as unit or range.
+            value: One fact value, or an object of that fact's override keys.
+            reason: Required explanation when setting an override.
+            clear: Remove this fact's override instead of setting it.
+
+        Returns:
+            The writer's typed diff and ontology version.
+
+        Raises:
+            RootCauseApiError: The fact is measured-only, the value is invalid or access is refused.
+
+        Example:
+            >>> ws.ontology.override_fact("table-id", "amount", "unit", "currency_usd", reason="Amounts are US dollars")
+        """
+        body = {"tableId": table_id, "column": column, "fact": fact, "value": value, "reason": reason, "clear": clear}
+        return cast(ApplyResult, self._transport.request("POST", f"{self._operations_base()}/facts/override", json_body=body))
+
+    def enrich_location(self, table_id: str, *, concept_ids: list[str] | None = None, force: bool = False) -> PublicLocationEnrichment:
+        """Start geocoding a table's location concepts for geographic queries.
+
+        Args:
+            table_id: Table with location-typed concepts in this workspace.
+            concept_ids: Limit enrichment to these concepts; all locations when omitted.
+            force: Re-geocode values already enriched.
+
+        Returns:
+            The typed workflow handle and enrichment targets.
+
+        Raises:
+            RootCauseApiError: Geocoding is disabled, no location concepts exist or access is refused.
+
+        Example:
+            >>> job = ws.ontology.enrich_location("table-id")
+        """
+        body = {"tableId": table_id, "force": force, **({"conceptIds": concept_ids} if concept_ids is not None else {})}
+        return cast(PublicLocationEnrichment, self._transport.request("POST", f"{self._operations_base()}/enrich-location", json_body=body))
 
     def link(self) -> "Any":
         """The workspace's ontology page on the platform, as a clickable URL."""

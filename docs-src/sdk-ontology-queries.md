@@ -91,3 +91,120 @@ It always answers 200 with a union under `data` discriminated by `ok` and `kind`
 * [Working with Digital Twins](sdk-working-with-twins.md)
 * [Python API Reference](sdk-api-reference.md)
 * [REST API Reference](../api-and-integrations/rest-api-reference/)
+
+## Inspect and repair the ontology
+
+Use the catalog to find concepts and their real identifiers. It is paged on the server and returns
+generated dictionary types; `graph()` shows connections and `inspect_concept()` shows a concept's
+statements, proposals and readers.
+
+```python
+import rootcause as rc
+
+ws = rc.workspace("Customer Analytics")
+page = ws.ontology.describe(search="Revenue", page_size=20)
+for entry in page["entries"]:
+    detail = ws.ontology.inspect_concept(entry["conceptId"])
+    print(entry["name"], detail)
+```
+
+To add a concept, preview the exact commands, then apply them:
+
+```python
+commands = [{"op": "create", "concept": {
+    "name": "Net operating margin", "schemaType": "Number",
+    "description": "Operating profit divided by revenue",
+}}]
+preview = ws.ontology.preview_mutations(commands)
+print(preview)
+result = ws.ontology.apply(commands, cause="Add the operating margin concept")
+print(result)
+```
+
+The authenticated caller supplies identity. The public body cannot override the actor, credential or
+surface. Every command keeps its access check: merge and delete need full standing. The code-mode
+host asks for confirmation before writes; an ordinary Python SDK call writes under its credential.
+Preview never writes, and may still refuse commands the credential could not apply.
+
+## Find and attach curated data
+
+Search the Foundational Ontologies Library and compare the workspace joinability suggestions as
+well as the manifests. A suggestion's `score` and `because` come from the platform's existing scorer.
+Keyword ranking runs on the server through the same Library catalog search used by the agent.
+The SDK preserves its order and does not search raw manifest dictionaries. Terms shorter than three
+characters are ignored; an unmatched query returns the catalog. Keyword matching alone does not
+prove that a package joins your data.
+
+```python
+library = ws.ontology.search_library("macroeconomics")
+print(library["suggestions"])
+package = library["entries"][0]
+preview = ws.ontology.preview(package["ontologyId"], version=package["latestVersion"])
+print(preview["manifest"])
+```
+
+Check the manifest's anchors, time coverage, provenance and licences for your use, then attach that
+same version:
+
+```python
+job = ws.ontology.attach(package["ontologyId"], version=package["latestVersion"])
+print(job["pipelineRunId"])
+```
+
+This returns the started workflow's identifier. It does not wait for attachment. Wait for the
+workflow to finish before relying on its sources and concepts.
+
+## Correct a column's meaning
+
+Use the exact state identifier returned with a source or dataset version to read its stored facts.
+An override is a statement about a column binding; it does not rename or alter its shared concept.
+
+```python
+facts = ws.ontology.facts(state_id)
+print([(column["name"], column["facts"]) for column in facts["columns"]])
+ws.ontology.override_fact(
+    table_id, "gross", "unit", "currency_usd",
+    reason="The source export records US dollar amounts",
+)
+```
+
+`table_id` and `state_id` above are identifiers from the source or dataset you selected. Setting an
+override needs a value and reason. Measured-only facts cannot be overridden. Built versions keep
+their frozen meaning until rebuilt. To remove this binding's override:
+
+```python
+ws.ontology.override_fact(table_id, "gross", "unit", clear=True)
+```
+
+## Enrich location columns
+
+When a geographic query reports that enrichment is needed, start the existing location workflow
+for that table. Limit it to concept identifiers if only some locations need work:
+
+```python
+job = ws.ontology.enrich_location(table_id, concept_ids=[location_concept_id])
+print(job)
+```
+
+Wait for the workflow to finish before retrying the geographic query. The API returns the registered
+`configuration_missing` error when geocoding is disabled. Full provenance chain expansion is not
+exposed by this SDK yet.
+
+
+## Resolve a place or coordinates
+
+On a deployment serving the location operation, resolve a name before building a geographic filter:
+
+```python
+place = ws.ontology.geocode_place("Munich")
+if place["matchStatus"] == "matched":
+    print(place["matches"][0]["lat"], place["matches"][0]["lon"])
+
+area = ws.ontology.geocode_place(lat=48.1351, lon=11.582, limit=1)
+print(area["matches"])
+```
+
+Choose exactly one mode: a name, or both coordinates. An unmatched lookup returns an empty list;
+a disabled provider or failed lookup returns a registered API error. This call reads and does not
+start the table-enrichment workflow. The SDK and public route are ready for the Rust location owner;
+that backend integration is still pending in spec 016's ontology continuation.

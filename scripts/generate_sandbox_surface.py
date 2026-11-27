@@ -86,6 +86,10 @@ KEPT_MUTATIONS = {
     "Workspace.unlink_sources": "SourceCommandOperations.unlink removes source links from the workspace after confirmation",
     "Workspace.share_source": "SourceCommandOperations.share replaces a source's grants after confirmation",
     "Workspace.set_ordering_columns": "SourceCommandOperations.setOrderingColumns sets ordering columns on live connector tables after confirmation",
+    "Ontology.apply": "OntologyOperations.apply applies ontology commands after confirmation",
+    "Ontology.attach": "OntologyPublicOperations.attachLibrary attaches a Library package after confirmation",
+    "Ontology.override_fact": "OntologyPublicOperations.overrideFact changes a column fact after confirmation",
+    "Ontology.enrich_location": "OntologyPublicOperations.enrichLocation starts geocoding a location column after confirmation",
     "workspace": "create=True is refused by the host: a script finds a workspace, it does not make one",
     "Workspace.create_twin": "TwinOperations.create creates the requested twin after confirmation",
     "Twin.delete": "TwinOperations.delete permanently deletes the requested twin after confirmation",
@@ -135,6 +139,8 @@ KEPT_MUTATIONS = {
 # say, so they are named here by their last segment.
 COMPUTE_POSTS = {
     "detect", "detect-tables", "preview", "suggest-schema", "suggest-entity-types",
+    "catalog", "graph",      # ontology reads
+    "geocode",               # place lookup, nothing stored
     "sample",
     "scenario-from-query",   # turns a question into a scenario, stores nothing
     "query",                 # Anchor SQL
@@ -152,6 +158,7 @@ PROTOCOL = {"__getitem__", "__iter__", "__len__", "__contains__"}
 IMPORTS = {
     "Callable": "collections.abc", "Iterator": "collections.abc",
     "Any": "typing", "Generic": "typing", "Literal": "typing", "TypeVar": "typing",
+    "TypedDict": "typing", "Union": "typing", "NotRequired": "typing_extensions",
 }
 
 Route = tuple[str, str, bool]  # (method, /api/v1-relative path, reached through the poller)
@@ -331,6 +338,8 @@ class Package:
         if isinstance(expr, ast.Name) and expr.id in dict(scope.bindings):
             return dict(scope.bindings)[expr.id]
         if isinstance(expr, ast.Call):
+            if isinstance(expr.func, ast.Name) and expr.func.id == "quote" and expr.args:
+                return self.template(expr.args[0], scope)
             target = self.callee(expr.func, scope)
             if target and isinstance(target[0], griffe.Function):
                 body = [s for s in self.definition(target[0]).body if not isinstance(s, ast.Expr)]
@@ -637,7 +646,8 @@ def type_variables(pkg: Package) -> dict[str, str]:
 
 def build_stub(pkg: Package, surface: dict) -> str:
     value_types = (REPO_ROOT / "rootcause" / "_reading_types.py").read_text().replace("from __future__ import annotations\n", "")
-    body: list[str] = [value_types]
+    wire = (REPO_ROOT / "rootcause" / "_ontology_contracts.py").read_text()
+    body: list[str] = [value_types, *(ast.get_source_segment(wire, node) for node in ast.parse(wire).body if isinstance(node, ast.Assign))]
     for name, entry in surface["functions"].items():
         body.append(stub_signature(name, entry, method=False))
     for name, entry in surface["classes"].items():

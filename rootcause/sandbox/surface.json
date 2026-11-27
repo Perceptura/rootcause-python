@@ -1360,7 +1360,7 @@
           "routes": [
             [
               "DELETE",
-              "/recipes/{dataset_id}/prep-overrides/{quote_key_safe}"
+              "/recipes/{dataset_id}/prep-overrides/{key}"
             ]
           ],
           "mutates": true,
@@ -1669,7 +1669,7 @@
           "routes": [
             [
               "PUT",
-              "/recipes/{dataset_id}/prep-overrides/{quote_key_safe}"
+              "/recipes/{dataset_id}/prep-overrides/{key}"
             ]
           ],
           "mutates": true,
@@ -3912,6 +3912,66 @@
           "long_running": false,
           "sandbox_return": "handle"
         },
+        "apply": {
+          "params": [
+            {
+              "name": "commands",
+              "type": "list[PublicOntologyCommand]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "cause",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ApplyResult",
+          "routes": [
+            [
+              "POST",
+              "/ontology/{workspace_id}/apply"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "attach": {
+          "params": [
+            {
+              "name": "ontology_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "version",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "PublicLibraryAttached",
+          "routes": [
+            [
+              "POST",
+              "/ontology/{workspace_id}/library/attach"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "concept": {
           "params": [
             {
@@ -3933,6 +3993,202 @@
           "mutates": false,
           "long_running": false,
           "sandbox_return": "handle"
+        },
+        "describe": {
+          "params": [
+            {
+              "name": "search",
+              "type": "str",
+              "default": "''",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "page",
+              "type": "int",
+              "default": "0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "page_size",
+              "type": "int",
+              "default": "100",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "filters",
+              "type": "PublicOntologyCatalogFilters | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "OntologyCatalogPage",
+          "routes": [
+            [
+              "POST",
+              "/ontology/{workspace_id}/read/catalog"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "enrich_location": {
+          "params": [
+            {
+              "name": "table_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "concept_ids",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "force",
+              "type": "bool",
+              "default": "False",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "PublicLocationEnrichment",
+          "routes": [
+            [
+              "POST",
+              "/ontology/{workspace_id}/enrich-location"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "facts": {
+          "params": [
+            {
+              "name": "state_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "TableFactsView",
+          "routes": [
+            [
+              "GET",
+              "/ontology/{workspace_id}/facts/{state_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "geocode_place": {
+          "params": [
+            {
+              "name": "query",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "lat",
+              "type": "float | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "lon",
+              "type": "float | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "limit",
+              "type": "int",
+              "default": "5",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "PublicGeocodeResult",
+          "routes": [
+            [
+              "POST",
+              "/ontology/{workspace_id}/geocode"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "graph": {
+          "params": [
+            {
+              "name": "hidden_layer_ids",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "OntologyGraph",
+          "routes": [
+            [
+              "POST",
+              "/ontology/{workspace_id}/read/graph"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "inspect_concept": {
+          "params": [
+            {
+              "name": "concept_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "ConceptDetail",
+          "routes": [
+            [
+              "GET",
+              "/ontology/{workspace_id}/read/concepts/{concept_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
         },
         "link": {
           "params": [],
@@ -3989,6 +4245,150 @@
           "mutates": false,
           "long_running": false,
           "sandbox_return": "handle"
+        },
+        "override_fact": {
+          "params": [
+            {
+              "name": "table_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "column",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "fact",
+              "type": "FactName",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "value",
+              "type": "Any",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "reason",
+              "type": "str",
+              "default": "''",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "clear",
+              "type": "bool",
+              "default": "False",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ApplyResult",
+          "routes": [
+            [
+              "POST",
+              "/ontology/{workspace_id}/facts/override"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "preview": {
+          "params": [
+            {
+              "name": "ontology_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "version",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "PublicLibraryPreview",
+          "routes": [
+            [
+              "POST",
+              "/ontology/{workspace_id}/library/preview"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "preview_mutations": {
+          "params": [
+            {
+              "name": "commands",
+              "type": "list[PublicOntologyCommand]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "cause",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ApplyResult",
+          "routes": [
+            [
+              "POST",
+              "/ontology/{workspace_id}/preview"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "search_library": {
+          "params": [
+            {
+              "name": "query",
+              "type": "str",
+              "default": "''",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "PublicLibraryList",
+          "routes": [
+            [
+              "GET",
+              "/ontology/{workspace_id}/library"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
         },
         "sql": {
           "params": [
@@ -7214,6 +7614,10 @@
     "Workspace.unlink_sources": "SourceCommandOperations.unlink removes source links from the workspace after confirmation",
     "Workspace.share_source": "SourceCommandOperations.share replaces a source's grants after confirmation",
     "Workspace.set_ordering_columns": "SourceCommandOperations.setOrderingColumns sets ordering columns on live connector tables after confirmation",
+    "Ontology.apply": "OntologyOperations.apply applies ontology commands after confirmation",
+    "Ontology.attach": "OntologyPublicOperations.attachLibrary attaches a Library package after confirmation",
+    "Ontology.override_fact": "OntologyPublicOperations.overrideFact changes a column fact after confirmation",
+    "Ontology.enrich_location": "OntologyPublicOperations.enrichLocation starts geocoding a location column after confirmation",
     "workspace": "create=True is refused by the host: a script finds a workspace, it does not make one",
     "Workspace.create_twin": "TwinOperations.create creates the requested twin after confirmation",
     "Twin.delete": "TwinOperations.delete permanently deletes the requested twin after confirmation",

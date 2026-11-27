@@ -17,8 +17,8 @@ Bodies with URL parameters generate a separate `<ContractName>Body` value with t
 response schemas retain every field. SDK annotations use these generated names directly.
 
 Which SDK calls may a script reach? The generator excludes writes by default, admits named twin,
-recipe, reading, document-extraction, background-job cancellation, endpoint-probe, connector and source-command
-methods with published operations, and records their mutation flags for the host.
+recipe, reading, document-extraction, background-job cancellation, endpoint-probe, connector, source-command
+and ontology methods with published operations, and records their mutation flags for the host.
 This adds no Rust product code.
 
 `generate_public_types.py --spec <platform>/contracts/dist/openapi.json` writes the selected public wire types
@@ -32,6 +32,11 @@ properties, required fields and typed maps, and emits `connector_contracts.py`. 
 types into the editor stub as values; the module is not read as package classes. Documentation generators consume
 public method docstrings and the authored guides.
 
+`generate_ontology_contracts.py` reads the ontology operations from the same compiled TypeSpec document and emits
+`_ontology_contracts.py` as functional TypedDict definitions; the surface generator carries those definitions into
+the stub. Do not edit `_ontology_contracts.py`, `surface.json` or `rootcause.pyi`. The authored guide stays in
+`docs-src/sdk-ontology-queries.md`.
+
 Run after `npm run contracts` in the platform checkout:
 
 ```sh
@@ -39,6 +44,7 @@ python scripts/generate_recipe_contracts.py /path/to/platform/contracts/dist/ope
 python scripts/generate_reading_types.py /path/to/platform/contracts/dist/openapi.json
 python scripts/generate_public_types.py --spec /path/to/platform/contracts/dist/openapi.json
 python scripts/generate_connector_contracts.py /path/to/platform/contracts/dist/openapi.json
+python scripts/generate_ontology_contracts.py /path/to/platform/contracts/dist/openapi.json
 python scripts/generate_sandbox_surface.py
 python scripts/generate_mkdocs_pages.py
 python scripts/generate_gitbook_reference.py --output-dir build/reference
@@ -50,7 +56,7 @@ python scripts/generate_gitbook_reference.py --output-dir build/reference
 |---|---|---|---|
 | 1 | Generate wire types and access classifications from TypeSpec, then generate the sandbox surface from SDK methods. | Hand-maintained request dictionaries would drift from the public operations. Rewritten 27 Nov: the classification says whether a recipe route writes; admission is by name (row 3), which replaces admitting every classified write. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
 | 2 | Credential parameters exclude a method even when its name is admitted. | A script must never hold credentials; admitting every write exposed connector credential entry. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
-| 3 | `KEPT_MUTATIONS` names each admitted twin, recipe, reading, document-extraction, background-job cancellation, endpoint-probe, connector and source-command write and its published operation. Other writes remain excluded. | A blanket write admission claims operations and permissions that other lanes have not published. Mutation flags remain required for host confirmation. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
+| 3 | `KEPT_MUTATIONS` names each admitted twin, recipe, reading, document-extraction, background-job cancellation, endpoint-probe, connector, source-command and ontology write and its published operation. Other writes remain excluded. | A blanket write admission claims operations and permissions that other lanes have not published. Mutation flags remain required for host confirmation. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
 | 4 | Result summary properties remain excluded until their endpoint is published. | Substituting stored fields changes Viktor-owned SDK behaviour; keeping the unsupported property in the stub would promise a call the permission map cannot serve. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
 | 5 | Generate request and result types from reachable TypeSpec schemas and include them in the sandbox stub. | Manual copies diverge from the API, while opaque handles hide fields a script must read. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
 | 6 | Preserve the defaulted-input and reserved-wire-name semantics when generating Python. | Treating every OpenAPI-required field as mandatory input rejects supported defaults; class syntax cannot spell a field named `from`. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
@@ -61,3 +67,5 @@ python scripts/generate_gitbook_reference.py --output-dir build/reference
 | 11 | A model emitted by both `_reading_types.py` and `_public_types.py` is one value type in the surface; any other repeated class name still stops generation. | Both generators read the same TypeSpec graph. Raising on the shared copies blocked the merge of both slices; merging the generators belongs to a later change, and a silent overwrite of handle classes would hide a real collision. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
 | 12 | TypeSpec schemas are the connector wire-type input; generated types are included in the sandbox stub. | Handwriting a second set of editor signatures loses typed results and lets the public and sandbox SDKs drift. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
 | 13 | Connector writes are admitted one by one in `KEPT_MUTATIONS`, each with its `ConnectorOperations`, `ConnectorSetupOperations` or `SourceCommandOperations` operation; `add_connector` stays excluded. | Replaces the connector slice's shared reason for all its writes, which did not say which operation each reached and bypassed the named-admission rule (row 3). | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
+| 14 | `generate_ontology_contracts.py` reads the platform compiled TypeSpec document; `generate_sandbox_surface.py` carries these same definitions into the sandbox stub. | A second hand-maintained Python type system or erasing results to Any would lose the public contract. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
+| 15 | Ontology writes (`apply`, `attach`, `override_fact`, `enrich_location`) are admitted one by one in `KEPT_MUTATIONS`, each with its `OntologyOperations` or `OntologyPublicOperations` operation. Catalog, graph and place-lookup POSTs are reads. | Replaces the ontology slice's confirmation-only reasons, which did not name the operation each reached (row 3). | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
