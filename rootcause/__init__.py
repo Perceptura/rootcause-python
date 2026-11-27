@@ -68,7 +68,7 @@ from rootcause.results import (
 )
 from rootcause.sandbox import endpoint, endpoints
 from rootcause.twin import Twin
-from rootcause.workspace import Connector, Dataset, Source, Workspace
+from rootcause.workspace import Connector, Dataset, Source, Workspace, _validate_probe
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -148,19 +148,23 @@ def test_endpoint(base_url: str, config: RestApiProbeConfig) -> ResponseSample:
 
     Args:
         base_url: The HTTPS origin of the public API.
-        config: REST path, parameters and optional response accessor. Credentials
-            are not accepted; use a saved Connector for authenticated endpoints.
+        config: REST path, non-secret path/query parameters and response shaping.
+            Headers and stored import state are rejected. Use a saved Connector
+            and its credential flow for authenticated endpoints.
 
     Returns:
         A bounded raw sample and candidate paths containing records.
 
     Raises:
+        InvalidArgumentError: Config contains fields outside the public probe
+            contract. The request is not sent.
         RootCauseApiError: Access, the origin policy or the upstream API refuses
             the probe. Requires connectors:write and sandbox confirmation.
 
     Example:
         >>> rc.test_endpoint("https://api.example.com", {"type": "REST API", "path": "/items"})
     """
+    _validate_probe(config)
     result = _transport().request("POST", "/api/v1/connectors/drafts/extensions", json_body={"draft": {"type": "REST API", "settings": {"url": base_url}}, "extension": {"name": "responseSample", "config": {**config, "connectorId": ""}}}, max_attempts=1)
     return cast(ResponseSample, result["sample"])
 

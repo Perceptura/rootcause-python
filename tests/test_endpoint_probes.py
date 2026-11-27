@@ -1,5 +1,9 @@
 from rootcause.workspace import Connector
 import rootcause as rc
+import pytest
+
+from rootcause._public_types import RestApiProbeConfig
+from rootcause.errors import InvalidArgumentError
 
 
 def test_saved_catalog_is_a_read(api, transport):
@@ -40,3 +44,31 @@ def test_anonymous_probe_has_no_saved_connection(api, transport, monkeypatch):
     body = api.body_of("POST", "/drafts/extensions")
     assert body["draft"] == {"type": "REST API", "settings": {"url": "https://example.test"}}
     assert body["extension"]["config"]["connectorId"] == ""
+
+
+@pytest.mark.parametrize("saved", [True, False])
+@pytest.mark.parametrize("field,value", [
+    ("headerParams", {"Authorization": "Bearer test-only-secret"}),
+    ("scheduledBy", "user"), ("lastSynced", "2026-11-27T00:00:00Z"),
+    ("status", "active"), ("errorDetail", {}), ("pausedAt", "2026-11-27T00:00:00Z"),
+    ("syncFrequency", "daily"), ("cron", "0 0 * * *"), ("bufferEnabled", True),
+    ("bufferType", "rows"), ("bufferSize", 10), ("liveQuery", {}), ("readAdapter", {}),
+    ("incremental", {}), ("connectorId", "another-connector"),
+])
+def test_probe_rejects_nonpublic_fields_before_transport(api, transport, monkeypatch, saved, field, value):
+    monkeypatch.setattr(rc, "_transport", lambda: transport)
+    config = {"type": "REST API", "path": "/items", field: value}
+    with pytest.raises(InvalidArgumentError) as refused:
+        if saved:
+            Connector(transport, "ws", {"id": "c1"}).test_endpoint(config)
+        else:
+            rc.test_endpoint("https://example.test", config)
+    assert "test-only-secret" not in str(refused.value)
+    assert api.requests == []
+
+
+def test_probe_type_contains_only_public_selection_fields():
+    assert set(RestApiProbeConfig.__annotations__) == {
+        "type", "path", "endpointOperationId", "pathParams", "queryParams",
+        "pagination", "dataAccessor", "columnar", "responseMapping", "binding",
+    }

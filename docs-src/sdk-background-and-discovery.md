@@ -55,8 +55,9 @@ system = ws.describe_system()
 print(system["nodes"], system["edges"], system["cycles"])
 ```
 
-Search ranks visible datasets by name, description and output columns; it returns recent candidates when no
-words match. Sources are available separately through `ws.sources`. Recommendations do not create datasets.
+Search ranks visible datasets by name and description, returning only matches. An empty query lists newest
+datasets first. Returned columns come from each dataset's completed stored version, or are empty when none
+is available. Sources are available separately through `ws.sources`. Recommendations do not create datasets.
 Check `concatTriage.triageUnavailable` before treating a recommended stack as checked for overlap.
 
 ## Revisit a conversation or read product docs
@@ -108,7 +109,13 @@ if catalog:
                 print(connector.verify_request_binding(endpoint, binding))
 ```
 
-The proposal is a structural prefill, which can be edited and verified; it is not saved automatically. A keyless
-API can be sampled before registration with `rc.test_endpoint(base_url, config)`. All probes are write-scoped and
-require sandbox confirmation because they can make external requests. There is no arbitrary HTTP escape hatch;
-these calls retain the connector owner's origin checks and credential handling.
+The proposal is a structural prefill, which can be edited and verified; it is not saved automatically. A public
+API that needs no authentication can be sampled before registration with `rc.test_endpoint(base_url, config)`.
+Probes accept the REST path, endpoint operation ID, non-secret path/query parameters, pagination, data accessor,
+columnar flag, response mapping and binding. `headerParams` and stored import settings (schedules, sync state,
+buffers, live queries and read adapters) are rejected by the SDK before transport and by the public API with 422.
+Use the connector credential flow for authentication; never put credentials in the URL or parameter values.
+The catalog may describe an authentication scheme and key name, but never returns credential values.
+
+All probes are GET samples subject to the connector owner's origin policy, write scope and sandbox confirmation.
+They cannot send custom headers or arbitrary HTTP methods. A saved connector's broker supplies authentication.

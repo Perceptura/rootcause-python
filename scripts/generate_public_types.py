@@ -47,7 +47,7 @@ def generate(schemas: dict, *, roots: tuple[str, ...] = ROOTS) -> str:
         if kind == "array":
             return f"list[{annotation(schema.get('items', {}))}]"
         if kind == "object":
-            value = schema.get("additionalProperties", {})
+            value = schema.get("unevaluatedProperties", schema.get("additionalProperties", {}))
             return f"dict[str, {annotation(value) if isinstance(value, dict) else 'Any'}]"
         return {"string": "str", "integer": "int", "number": "float", "boolean": "bool", "null": "None"}.get(kind, "Any")
 

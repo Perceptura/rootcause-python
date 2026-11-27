@@ -55,3 +55,17 @@ def test_public_types_keep_inherited_fields_and_union_dependencies():
     assert "id: str" in text
     assert "name: NotRequired[str]" in text
     assert text.index("class Child") < text.index("Answer =")
+
+
+def test_public_types_preserve_openapi_31_map_values():
+    spec = importlib.util.spec_from_file_location("public_types_generator", ROOT / "scripts/generate_public_types.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    text = module.generate({
+        "Probe": {"type": "object", "properties": {
+            "queryParams": {"type": "object", "unevaluatedProperties": {"type": "string"}},
+            "pathParams": {"type": "object", "additionalProperties": {"type": "string"}},
+        }},
+    }, roots=("Probe",))
+    assert "queryParams: NotRequired[dict[str, str]]" in text
+    assert "pathParams: NotRequired[dict[str, str]]" in text

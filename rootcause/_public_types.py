@@ -182,7 +182,7 @@ class DatasetSuggestion(TypedDict):
     datasetIds: list[str]
     datasetCount: int
     joinType: SuggestedJoinKind
-    supportedTwinTypes: NotRequired[dict[str, Any] | None]
+    supportedTwinTypes: NotRequired[dict[str, SuggestedTwinSupport] | None]
     concatTriage: NotRequired[SuggestedStackTriage | None]
     datasets: NotRequired[list[SuggestedDatasetSource] | None]
     linkingConcepts: NotRequired[list[SuggestedDatasetLink] | None]
@@ -190,13 +190,6 @@ class DatasetSuggestion(TypedDict):
     estimatedFanOut: NotRequired[float | None]
     estimatedRowCount: NotRequired[int | None]
     focusDatasetId: NotRequired[str | None]
-
-
-class DateRangeDataSelection(TypedDict):
-    mode: Literal['dateRange']
-    column: str
-    start: str
-    end: str
 
 
 class DocumentationMatch(TypedDict):
@@ -236,45 +229,14 @@ class Freshness(TypedDict):
     coverageStart: NotRequired[str | None]
 
 
-class FullDataSelection(TypedDict):
-    mode: Literal['full']
-
-
 class GeoPoint(TypedDict):
     lat: float
     lon: float
 
 
-class GoogleAnalyticsReportRead(TypedDict):
-    provider: Literal['google-analytics']
-    propertyId: str
-    startDate: str
-    endDate: str
-    dimensions: NotRequired[list[GoogleAnalyticsFieldName]]
-    metrics: NotRequired[list[GoogleAnalyticsFieldName]]
-    pageSize: NotRequired[int]
-    maxPages: NotRequired[int]
-
-
 class InUseBlocker(TypedDict):
     id: str
     name: str
-
-
-class IncrementalConfig(TypedDict):
-    watermarkParam: NotRequired[str | None]
-    watermarkField: NotRequired[str | None]
-    watermarkColumn: NotRequired[str | None]
-    keyColumns: NotRequired[list[str] | None]
-    mode: NotRequired[WriteMode]
-    lastWatermark: NotRequired[IncrementalWatermark | None]
-
-
-class IncrementalWatermark(TypedDict):
-    column: str
-    value: str
-    valueKind: WatermarkValueKind
-    capturedAt: str
 
 
 class JobFailure(TypedDict):
@@ -307,16 +269,6 @@ class JobTableProgress(TypedDict):
     tableId: str
     reached: NotRequired[JobStage | None]
     failure: NotRequired[JobFailure | None]
-
-
-class LiveQueryConfig(TypedDict):
-    mode: NotRequired[DataSourceMode]
-    appendOnly: NotRequired[bool]
-    orderingColumn: NotRequired[str | None]
-    relation: NotRequired[str | None]
-    typedFrom: NotRequired[str | None]
-    statementTimeoutSeconds: NotRequired[int | None]
-    maxRowsScanned: NotRequired[int | None]
 
 
 class PaginationConfig(TypedDict):
@@ -408,12 +360,6 @@ class PointBinding(TypedDict):
     samplePoints: NotRequired[list[GeoPoint]]
 
 
-class RecentRowsDataSelection(TypedDict):
-    mode: Literal['recentRows']
-    column: str
-    rows: int
-
-
 class RefusedValue(TypedDict):
     column: NotRequired[str | None]
     value: str
@@ -432,8 +378,8 @@ class RequestBinding(TypedDict):
     time: NotRequired[TimeBinding | None]
     entity: NotRequired[EntityBinding | None]
     point: NotRequired[PointBinding | None]
-    fixedParams: NotRequired[dict[str, Any]]
-    probeParams: NotRequired[dict[str, Any]]
+    fixedParams: NotRequired[dict[str, str]]
+    probeParams: NotRequired[dict[str, str]]
     response: NotRequired[ResponseEcho]
     limits: NotRequired[RequestLimits]
     freshness: NotRequired[Freshness]
@@ -462,36 +408,15 @@ class ResponseSample(TypedDict):
 
 class RestApiProbeConfig(TypedDict):
     type: Literal['REST API']
-    readAdapter: NotRequired[GoogleAnalyticsReportRead | None]
     path: NotRequired[str | None]
     endpointOperationId: NotRequired[str | None]
-    pathParams: NotRequired[dict[str, Any] | None]
-    queryParams: NotRequired[dict[str, Any] | None]
-    headerParams: NotRequired[dict[str, Any] | None]
+    pathParams: NotRequired[dict[str, str] | None]
+    queryParams: NotRequired[dict[str, str] | None]
     pagination: NotRequired[PaginationConfig | None]
     dataAccessor: NotRequired[str | None]
     columnar: NotRequired[bool]
-    incremental: NotRequired[IncrementalConfig | None]
-    responseMapping: NotRequired[dict[str, Any] | None]
+    responseMapping: NotRequired[dict[str, str] | None]
     binding: NotRequired[RequestBinding | None]
-    isLive: NotRequired[bool | None]
-    syncFrequency: NotRequired[SyncFrequency | None]
-    cron: NotRequired[str | None]
-    scheduledBy: NotRequired[str | None]
-    allowSchemaChange: NotRequired[bool | None]
-    dataSelection: NotRequired[DataSelection | None]
-    liveQuery: NotRequired[LiveQueryConfig | None]
-    bufferEnabled: NotRequired[bool | None]
-    bufferType: NotRequired[BufferType | None]
-    bufferTime: NotRequired[int | None]
-    bufferRows: NotRequired[int | None]
-    bufferTimeUnit: NotRequired[TimeUnit | None]
-    lastSynced: NotRequired[str | None]
-    enabled: NotRequired[bool | None]
-    status: NotRequired[SyncStatus | None]
-    errorDetail: NotRequired[StructuredError | None]
-    pausedAt: NotRequired[str | None]
-    outcomeRunStartedAt: NotRequired[str | None]
 
 
 class SchemaDiff(TypedDict):
@@ -555,7 +480,13 @@ class SuggestedStackTriage(TypedDict):
     triageUnavailable: bool
     partitionKeyField: NotRequired[str | None]
     partitionKeyConceptId: NotRequired[str | None]
-    memberVerdicts: NotRequired[dict[str, Any]]
+    memberVerdicts: NotRequired[dict[str, Literal['partition', 'overlapping', 'unchecked']]]
+
+
+class SuggestedTwinSupport(TypedDict):
+    valid: bool
+    environmentCount: NotRequired[int | None]
+    reason: NotRequired[str | None]
 
 
 class TimeBinding(TypedDict):
@@ -566,13 +497,6 @@ class TimeBinding(TypedDict):
     granularity: NotRequired[TimeGranularity]
     maxSpan: NotRequired[str]
     chunk: NotRequired[str | None]
-
-
-class TimePeriodDataSelection(TypedDict):
-    mode: Literal['timePeriod']
-    column: str
-    duration: int
-    unit: TimeUnit
 
 
 class UsageActor(TypedDict):
@@ -689,7 +613,7 @@ class UsageResource(TypedDict):
 class UsageSecurityReport(TypedDict):
     mode: Literal['security']
     feed: list[UsageEvent]
-    counts: dict[str, Any]
+    counts: dict[str, int]
 
 
 class UsageSeriesReport(TypedDict):
@@ -774,22 +698,7 @@ Axis = Literal['time', 'entity', 'point']
 BindingLevel = Literal['strong', 'weak', 'failed']
 
 
-BufferType = Literal['time', 'rows']
-
-
-ConnectorOutcomeStatus = Literal['active', 'error']
-
-
 ConnectorPreviewCut = Literal['rows', 'bytes']
-
-
-DataSelection = FullDataSelection | RecentRowsDataSelection | TimePeriodDataSelection | DateRangeDataSelection
-
-
-DataSourceMode = Literal['snapshot', 'federated', 'on_demand']
-
-
-GoogleAnalyticsFieldName = str
 
 
 JobStage = Literal['read', 'profile', 'identifiers', 'link', 'convert', 'extract', 'align', 'detect', 'apply', 'write']
@@ -822,13 +731,7 @@ StoppedOutcome = Literal['failed', 'cancelled']
 SuggestedJoinKind = Literal['identifier', 'timeSeries', 'mixed', 'geo', 'concatenate']
 
 
-SyncFrequency = Literal['hourly', 'daily', 'weekly', 'monthly']
-
-
 TimeGranularity = Literal['hour', 'day', 'week', 'month', 'none']
-
-
-TimeUnit = Literal['minutes', 'hours', 'days']
 
 
 UsageDimension = Literal['user', 'workspace', 'application']
@@ -843,19 +746,10 @@ UsageMode = Literal['events', 'cost', 'totals', 'topSpenders', 'security', 'reli
 UsageReport = UsageEventsReport | UsageTotalsReport | UsageCostReport | UsageSpendersReport | UsageSecurityReport | UsageReliabilityReport | UsageSeriesReport
 
 
-WatermarkValueKind = Literal['numeric', 'timestamp', 'date', 'text']
-
-
-WriteMode = Literal['append', 'merge']
-
-
 ApiParamLocation = Literal['path'] | ApiAuthLocation
 
 
 RunOutcome = Literal['completed'] | StoppedOutcome
-
-
-SyncStatus = ConnectorOutcomeStatus | Literal['disabled', 'paused']
 
 
 BackgroundJobState = PendingRunStatus | RunOutcome

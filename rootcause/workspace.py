@@ -254,6 +254,15 @@ class Dataset:
         return f"Dataset({self.name!r}, id={self.id})"
 
 
+def _validate_probe(config: RestApiProbeConfig) -> None:
+    """Reject fields outside the generated public probe before transport."""
+    if config.keys() - RestApiProbeConfig.__annotations__.keys():
+        raise InvalidArgumentError(
+            "Probe config accepts only request selection and response-shaping fields. "
+            "Use the connector credential flow for authentication; headers and stored import state are not accepted."
+        )
+
+
 class Connector:
     """An organisation-level connector to an external system (Snowflake, S3, …)."""
 
@@ -283,7 +292,8 @@ class Connector:
 
         Returns:
             The catalog and its typed endpoint entries, or None when none is
-            stored. Authentication settings are never returned.
+            stored. Authentication scheme metadata may be included; credential
+            values are never returned.
 
         Raises:
             RootCauseApiError: The connector is inaccessible. Requires
@@ -304,13 +314,16 @@ class Connector:
         """Read one response from a saved REST connector without importing it.
 
         Args:
-            config: REST selection, including the path, parameter values and
-                optional data accessor. This handle supplies the connector id.
+            config: REST path, non-secret path/query parameters and response
+                shaping. Headers and stored import state are rejected. This
+                handle supplies the connector id; the broker supplies auth.
 
         Returns:
             The scrubbed response and candidate record locations with previews.
 
         Raises:
+            InvalidArgumentError: Config contains fields outside the public
+                probe contract. The request is not sent.
             RootCauseApiError: The connector is inaccessible or the probe fails.
                 Requires `connectors:write`; credentials remain in the broker.
 
@@ -320,6 +333,7 @@ class Connector:
             print(sample["candidates"])
             ```
         """
+        _validate_probe(config)
         result = self._transport.request("POST", f"/api/v1/connectors/{self.id}/extensions", json_body={"extension": {"name": "responseSample", "config": {**config, "connectorId": self.id}}}, max_attempts=1)
         return cast(ResponseSample, result["sample"])
 
@@ -723,11 +737,13 @@ class Workspace:
         """Find datasets by their name or description.
 
         Args:
-            query: Words to match. Empty lists recent datasets.
+            query: Words to match in names and descriptions. Empty lists newest
+                datasets first; a nonempty query returns only matches.
             limit: Maximum results, from 1 to 50.
 
         Returns:
-            Visible dataset identifiers and summaries.
+            Visible dataset identifiers and summaries, with columns from their
+            completed stored versions when available.
 
         Raises:
             RootCauseApiError: The platform refuses the read or is unavailable.
