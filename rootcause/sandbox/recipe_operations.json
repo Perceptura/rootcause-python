@@ -1,0 +1,230 @@
+{
+  "DELETE /api/v1/recipes/pins": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "DELETE /api/v1/recipes/versions/{versionId}/keep-materialised": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "DELETE /api/v1/recipes/{recipeId}": {
+    "access": "full",
+    "scopes": [
+      "datasets:delete"
+    ]
+  },
+  "DELETE /api/v1/recipes/{recipeId}/prep-overrides/{key}": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "DELETE /api/v1/recipes/{recipeId}/steps/{stepId}": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "GET /api/v1/recipes/jobs/{jobId}": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "GET /api/v1/recipes/versions/{versionId}": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "GET /api/v1/recipes/versions/{versionId}/holders": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "GET /api/v1/recipes/{recipeId}/containers/{containerId}/version-setting": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "GET /api/v1/recipes/{recipeId}/draft": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "GET /api/v1/recipes/{recipeId}/holders": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "GET /api/v1/recipes/{recipeId}/measuring": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "GET /api/v1/recipes/{recipeId}/versions": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "GET /api/v1/workspaces/{workspaceId}/datasets/{datasetId}/schema": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "PATCH /api/v1/recipes/{recipeId}": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "PATCH /api/v1/recipes/{recipeId}/settings": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "POST /api/v1/recipes": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "POST /api/v1/recipes/check": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "POST /api/v1/recipes/from-version": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "POST /api/v1/recipes/pins": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "POST /api/v1/recipes/query": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "POST /api/v1/recipes/versions/{versionId}/prepare-rows": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "POST /api/v1/recipes/versions/{versionId}/slice": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "POST /api/v1/recipes/versions/{versionId}/stale": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "POST /api/v1/recipes/versions/{versionId}/trace": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "POST /api/v1/recipes/{recipeId}/archive": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "POST /api/v1/recipes/{recipeId}/build": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "POST /api/v1/recipes/{recipeId}/check": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "POST /api/v1/recipes/{recipeId}/preview": {
+    "access": "read",
+    "scopes": [
+      "datasets:read"
+    ]
+  },
+  "POST /api/v1/recipes/{recipeId}/rebuild": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "POST /api/v1/recipes/{recipeId}/resolve-input": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "POST /api/v1/recipes/{recipeId}/restore": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "POST /api/v1/recipes/{recipeId}/steps": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "POST /api/v1/workspaces/{workspaceId}/sources/link": {
+    "access": "write",
+    "scopes": [
+      "sources:write"
+    ]
+  },
+  "PUT /api/v1/recipes/versions/{versionId}/keep-materialised": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "PUT /api/v1/recipes/{recipeId}/containers/{containerId}/version-setting": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "PUT /api/v1/recipes/{recipeId}/prep-overrides/{key}": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "PUT /api/v1/recipes/{recipeId}/steps/order": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  }
+}

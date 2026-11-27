@@ -3,7 +3,9 @@
 import difflib
 import time
 from collections.abc import Callable, Iterator
-from typing import TYPE_CHECKING, Any, Generic, TypeVar
+from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast
+from urllib.parse import quote
+from uuid import uuid4
 
 from rootcause import _guard
 from rootcause._http import Transport, expect, poll_job
@@ -15,6 +17,12 @@ from rootcause.errors import (
 )
 from rootcause.ontology import Ontology
 from rootcause.twin import Twin
+from rootcause._recipe_contracts import (
+    BuildResponse, ContainerVersionSetting, ContainerVersionSettingBody, CreateChecked, DefinitionSaved, Draft,
+    HoldersResponse, JobStatus, LinkSourcesResult, OnStale, Operation, PrepOverride, PrepareRowsResponse, PreviewResponse,
+    PublicRecipeDefinition, PublicRecipeSource, RecipeState, SettingsPatchBody,
+    SliceResponse, StaleCheck, TableQueryResponse, TableStateRecord, TimeRange, TraceResponse, VersionPage,
+)
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -220,6 +228,17 @@ class Dataset:
 
     @property
     def schema(self) -> "pd.DataFrame":
+        """Read the recipe's computed output columns.
+
+        Args:
+            None.
+        Returns:
+            A DataFrame of schema entries with field names and types.
+        Raises:
+            RootCauseApiError: The dataset is inaccessible or its schema cannot be computed.
+        Example:
+            >>> ws.dataset("Orders").schema
+        """
         import pandas as pd
 
         envelope = self._transport.request("GET", f"{self._path()}/schema")
@@ -247,6 +266,371 @@ class Dataset:
             params["cursor"] = cursor
         envelope = self._transport.request("GET", f"{self._path()}/records", params=params)
         return list(envelope.get("data", []))
+
+    def _recipe_path(self) -> str:
+        return f"/api/v1/recipes/{self.id}"
+
+    def draft(self) -> Draft:
+        """Explain the authored steps, overrides and derived preparation plan.
+
+        Args:
+            None.
+        Returns:
+            The current unbuilt definition and ontology revision.
+        Raises:
+            RootCauseApiError: The recipe is missing or access is refused.
+        Example:
+            >>> ws.dataset("Orders").draft()["plan"]
+        """
+        return cast(Draft, self._transport.request("GET", f"{self._recipe_path()}/draft"))
+
+    def add_step(self, step: Operation, *, position: int | None = None, idempotency_key: str | None = None) -> RecipeState:
+        """Add an authored operation to this recipe.
+
+        Args:
+            step: Operation with an id, input sourceId and typed config.
+            position: Insertion position; omitted appends the step.
+            idempotency_key: Reuse this key when retrying the same command.
+        Returns:
+            The changed recipe, without building a version.
+        Raises:
+            RootCauseApiError: The step is invalid, inaccessible or archived.
+        Example:
+            >>> ds.add_step({"id": "first", "sourceId": "orders", "config": {"type": "LIMIT", "n": 25}})
+        """
+        body: dict[str, Any] = {"step": step}
+        if position is not None:
+            body["position"] = position
+        return cast(RecipeState, self._transport.request("POST", f"{self._recipe_path()}/steps", json_body=body, headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
+
+    def update_definition(self, changes: PublicRecipeDefinition, *, idempotency_key: str | None = None) -> DefinitionSaved:
+        """Save name, sources and operations together under one validation.
+
+        Args:
+            changes: Changed fields; expectedUpdatedAt detects concurrent edits.
+            idempotency_key: Reuse this key for retries of this edit.
+        Returns:
+            Saved state and any warnings from the recipe engine.
+        Raises:
+            RootCauseApiError: Validation, access or optimistic concurrency failed.
+        Example:
+            >>> ds.update_definition({"name": "Clean orders"})
+        """
+        return cast(DefinitionSaved, self._transport.request("PATCH", self._recipe_path(), json_body=changes, headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
+
+    def build(self, *, force: bool = False, on_stale: OnStale | None = None, idempotency_key: str | None = None) -> BuildResponse:
+        """Build a frozen version, returning a handle when work is still running.
+
+        Args:
+            force: Build even if the input digests have not changed.
+            on_stale: How to handle stale nested recipes: proceed, rebuild or fail.
+            idempotency_key: Reuse this key when retrying this build request.
+        Returns:
+            A built version or a building response with jobId; inspect it with build_job.
+        Raises:
+            RootCauseApiError: Access, readiness or a recipe limit refused the build.
+        Example:
+            >>> result = ws.dataset("Orders").build()
+        """
+        body: dict[str, Any] = {"force": force}
+        if on_stale is not None:
+            body["onStale"] = on_stale
+        return cast(BuildResponse, self._transport.request("POST", f"{self._recipe_path()}/build", json_body=body, headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
+
+    def build_job(self, job_id: str) -> JobStatus:
+        """Read a build's progress without waiting for it.
+
+        Args:
+            job_id: The jobId returned by build.
+        Returns:
+            Building, complete, cancelled or failed status and its coded problem.
+        Raises:
+            RootCauseApiError: The job is missing or inaccessible.
+        Example:
+            >>> ds.build_job(result["jobId"])
+        """
+        return cast(JobStatus, self._transport.request("GET", f"/api/v1/recipes/jobs/{job_id}"))
+
+    def versions(self, *, cursor: str | None = None, limit: int | None = None) -> VersionPage:
+        """List frozen versions, newest first, preserving the continuation cursor.
+
+        Args:
+            cursor: nextCursor from the preceding page.
+            limit: Number of versions requested.
+        Returns:
+            Versions and nextCursor when another page exists.
+        Raises:
+            RootCauseApiError: The recipe is missing or inaccessible.
+        Example:
+            >>> ds.versions(limit=10)["items"]
+        """
+        params = {key: value for key, value in {"cursor": cursor, "limit": limit}.items() if value is not None}
+        return cast(VersionPage, self._transport.request("GET", f"{self._recipe_path()}/versions", params=params))
+
+    def version(self, version_id: str) -> TableStateRecord:
+        """Read a frozen version's columns, facts, input receipts and build chain.
+
+        Args:
+            version_id: Version id from versions().
+        Returns:
+            The complete frozen table state.
+        Raises:
+            RootCauseApiError: The version is missing or inaccessible.
+        Example:
+            >>> ds.version("version-id")["columns"]
+        """
+        return cast(TableStateRecord, self._transport.request("GET", f"/api/v1/recipes/versions/{version_id}"))
+
+    def read_rows(self, version_id: str, columns: list[str] | None = None, *, offset: int = 0, limit: int = 100, entity_filter: dict[str, list[Any]] | None = None, time_range: TimeRange | None = None) -> SliceResponse:
+        """Read one page from a frozen version's prepared output.
+
+        Args:
+            version_id: Version to read throughout pagination.
+            columns: Columns to return; an empty list selects all.
+            offset: Row offset, or the preceding nextOffset.
+            limit: Requested page size, subject to the server's cap.
+            entity_filter: Entity columns and the values to include.
+            time_range: Bounds on the version's time axis.
+        Returns:
+            Rows, fingerprint and nextOffset when more rows remain.
+        Raises:
+            RootCauseApiError: Access or readiness refused the read.
+        Example:
+            >>> ds.read_rows("version-id", ["sales"], limit=50)["rows"]
+        """
+        body: dict[str, Any] = {"columns": columns or [], "offset": offset, "limit": limit}
+        if entity_filter is not None:
+            body["entityFilter"] = entity_filter
+        if time_range is not None:
+            body["timeRange"] = time_range
+        return cast(SliceResponse, self._transport.request("POST", f"/api/v1/recipes/versions/{version_id}/slice", json_body=body))
+
+    def prepare_rows(self, version_id: str, output_fingerprint: str | None, rows: list[dict[str, Any]], *, columns: list[str] | None = None, pinned: bool | None = None) -> PrepareRowsResponse:
+        """Apply the preparation values a version froze to supplied rows.
+
+        Args:
+            version_id: Frozen version whose preparation to apply.
+            output_fingerprint: Expected fingerprint, or None for an unpinned request.
+            rows: New records keyed by input column name.
+            columns: Required input columns; omitted uses all inputs.
+            pinned: Require the expected fingerprint when True.
+        Returns:
+            Prepared rows, rejected rows with registry codes, and changed cells.
+        Raises:
+            RootCauseApiError: The fingerprint moved, or access or limits refused preparation.
+        Example:
+            >>> ds.prepare_rows("version-id", "fingerprint", [{"sales": 12}])
+        """
+        body: dict[str, Any] = {"rows": rows}
+        if output_fingerprint is not None:
+            body["outputFingerprint"] = output_fingerprint
+        if columns is not None:
+            body["columns"] = columns
+        if pinned is not None:
+            body["pinned"] = pinned
+        return cast(PrepareRowsResponse, self._transport.request("POST", f"/api/v1/recipes/versions/{version_id}/prepare-rows", json_body=body))
+
+    def trace_cells(self, version_id: str, columns: list[str] | None = None, *, offset: int = 0, limit: int = 100, entity_filter: dict[str, list[Any]] | None = None, time_range: TimeRange | None = None) -> TraceResponse:
+        """Explain which preparation step changed each cell on a page.
+
+        Args:
+            version_id: Frozen version to explain.
+            columns: Columns to trace; an empty list selects all.
+            offset: Row offset within the version.
+            limit: Requested page size, subject to the preparation limit.
+            entity_filter: Entity columns and the values to include.
+            time_range: Bounds on the version's time axis.
+        Returns:
+            Before/after values, step reasons and the truncation indicator.
+        Raises:
+            RootCauseApiError: Access, readiness or limits refused the trace.
+        Example:
+            >>> ds.trace_cells("version-id", ["sales"])["changes"]
+        """
+        body: dict[str, Any] = {"columns": columns or [], "offset": offset, "limit": limit}
+        if entity_filter is not None:
+            body["entityFilter"] = entity_filter
+        if time_range is not None:
+            body["timeRange"] = time_range
+        return cast(TraceResponse, self._transport.request("POST", f"/api/v1/recipes/versions/{version_id}/trace", json_body=body))
+
+    def set_prep_override(self, key: str, value: PrepOverride, *, idempotency_key: str | None = None) -> RecipeState:
+        """Patch or disable one derived preparation step without rebuilding.
+
+        Args:
+            key: An override key from the draft's preparation plan.
+            value: False disables the step; an object patches its settings.
+            idempotency_key: Reuse this key for retries of this command.
+        Returns:
+            The recipe with the override recorded.
+        Raises:
+            RootCauseApiError: The override is invalid or the recipe cannot be changed.
+        Example:
+            >>> ds.set_prep_override("default:CLIP_OUTLIERS:price", False)
+        """
+        return cast(RecipeState, self._transport.request("PUT", f"{self._recipe_path()}/prep-overrides/{quote(key, safe='')}", json_body={"value": value}, headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
+
+    def clear_prep_override(self, key: str, *, idempotency_key: str | None = None) -> RecipeState:
+        """Remove one override so the derived preparation step applies again.
+
+        Args:
+            key: Override key to clear.
+            idempotency_key: Reuse this key for retries of this command.
+        Returns:
+            The changed recipe. Existing versions remain frozen.
+        Raises:
+            RootCauseApiError: The recipe is missing, inaccessible or archived.
+        Example:
+            >>> ds.clear_prep_override("default:CLIP_OUTLIERS:price")
+        """
+        return cast(RecipeState, self._transport.request("DELETE", f"{self._recipe_path()}/prep-overrides/{quote(key, safe='')}", headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
+
+    def update_settings(self, settings: SettingsPatchBody, *, idempotency_key: str | None = None) -> RecipeState:
+        """Change rebuild, materialisation and preparation settings.
+
+        Args:
+            settings: Public settings patch; omitted fields are preserved. The
+                dataset handle supplies the recipe id separately.
+            idempotency_key: Reuse this key for retries of this command.
+        Returns:
+            The changed recipe with its effective settings.
+        Raises:
+            RootCauseApiError: Settings are invalid or the recipe cannot be changed.
+        Example:
+            >>> ds.update_settings({"followMySources": True})
+        """
+        return cast(RecipeState, self._transport.request("PATCH", f"{self._recipe_path()}/settings", json_body=settings, headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
+
+    def set_version_setting(self, container_id: str, mode: ContainerVersionSettingBody, *, idempotency_key: str | None = None) -> ContainerVersionSetting:
+        """Choose the version a downstream recipe reads.
+
+        Args:
+            container_id: Id of the downstream reader.
+            mode: followLatest or stayOn with versionId; path ids are server-owned.
+            idempotency_key: Reuse this key for retries of this command.
+        Returns:
+            The reader's saved version setting.
+        Raises:
+            RootCauseApiError: The reader or version is invalid or inaccessible.
+        Example:
+            >>> ds.set_version_setting("reader-id", {"mode": "stayOn", "versionId": "v3"})
+        """
+        return cast(ContainerVersionSetting, self._transport.request("PUT", f"{self._recipe_path()}/containers/{container_id}/version-setting", json_body=mode, headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
+
+    def holders(self, version_id: str) -> HoldersResponse:
+        """List the readers that retain a frozen version.
+
+        Args:
+            version_id: Frozen version to inspect.
+        Returns:
+            Holders and their retention reasons.
+        Raises:
+            RootCauseApiError: The version is missing or inaccessible.
+        Example:
+            >>> ds.holders("version-id")["holders"]
+        """
+        return cast(HoldersResponse, self._transport.request("GET", f"/api/v1/recipes/versions/{version_id}/holders"))
+
+    def check_stale(self, version_id: str) -> StaleCheck:
+        """Check whether a version's inputs have moved.
+
+        Args:
+            version_id: Frozen version whose freshness to check.
+        Returns:
+            Freshness state, reasons and current input information.
+        Raises:
+            RootCauseApiError: The version is missing or inaccessible.
+        Example:
+            >>> ds.check_stale("version-id")
+        """
+        return cast(StaleCheck, self._transport.request("POST", f"/api/v1/recipes/versions/{version_id}/stale", headers={"Idempotency-Key": str(uuid4())}))
+
+    def preview(self, *, sample_rows: int = 100, row_limit: int = 100) -> PreviewResponse:
+        """Preview rows after each step without building a version.
+
+        Args:
+            sample_rows: Source sample size, bounded by the server.
+            row_limit: Maximum output rows per step, bounded by the server.
+        Returns:
+            Step outputs and diagnostics over the sampled inputs.
+        Raises:
+            RootCauseApiError: Access, readiness or validation refused the preview.
+        Example:
+            >>> ds.preview(sample_rows=50, row_limit=10)
+        """
+        return cast(PreviewResponse, self._transport.request("POST", f"{self._recipe_path()}/preview", json_body={"sampleRows": sample_rows, "rowLimit": row_limit}))
+
+    def archive(self, *, idempotency_key: str | None = None) -> RecipeState:
+        """Archive the recipe while retaining readable versions.
+
+        Args:
+            idempotency_key: Reuse this key for retries of this command.
+        Returns:
+            The archived recipe state.
+        Raises:
+            RootCauseApiError: The recipe is missing or inaccessible.
+        Example:
+            >>> ds.archive()
+        """
+        return cast(RecipeState, self._transport.request("POST", f"{self._recipe_path()}/archive", headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
+
+    def restore(self, *, idempotency_key: str | None = None) -> RecipeState:
+        """Restore an archived recipe so its definition can change again.
+
+        Args:
+            idempotency_key: Reuse this key for retries of this command.
+        Returns:
+            The restored recipe state.
+        Raises:
+            RootCauseApiError: The recipe is missing or inaccessible.
+        Example:
+            >>> ds.restore()
+        """
+        return cast(RecipeState, self._transport.request("POST", f"{self._recipe_path()}/restore", headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
+
+    def keep_materialised(self, version_id: str, *, idempotency_key: str | None = None) -> HoldersResponse:
+        """Retain the materialised output of one version.
+
+        Args:
+            version_id: Version whose stored output to retain.
+            idempotency_key: Reuse this key for retries of this command.
+        Returns:
+            The holders retaining this version.
+        Raises:
+            RootCauseApiError: Access, readiness or storage limits refused the change.
+        Example:
+            >>> ds.keep_materialised("version-id")
+        """
+        return cast(HoldersResponse, self._transport.request("PUT", f"/api/v1/recipes/versions/{version_id}/keep-materialised", headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
+
+    def stop_keeping_materialised(self, version_id: str, *, idempotency_key: str | None = None) -> HoldersResponse:
+        """Release this recipe's request to retain a materialised version.
+
+        Args:
+            version_id: Version to stop retaining; other holders remain effective.
+            idempotency_key: Reuse this key for retries of this command.
+        Returns:
+            The remaining holders of this version.
+        Raises:
+            RootCauseApiError: The version is missing or inaccessible.
+        Example:
+            >>> ds.stop_keeping_materialised("version-id")
+        """
+        return cast(HoldersResponse, self._transport.request("DELETE", f"/api/v1/recipes/versions/{version_id}/keep-materialised", headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
+
+    def version_setting(self, container_id: str) -> ContainerVersionSetting:
+        """Read which version a downstream reader follows.
+
+        Args:
+            container_id: Id of the downstream reader.
+        Returns:
+            Its followLatest or stayOn setting and pinned version when present.
+        Raises:
+            RootCauseApiError: The reader is missing or inaccessible.
+        Example:
+            >>> ds.version_setting("reader-id")
+        """
+        return cast(ContainerVersionSetting, self._transport.request("GET", f"{self._recipe_path()}/containers/{container_id}/version-setting"))
 
     def __repr__(self) -> str:
         return f"Dataset({self.name!r}, id={self.id})"
@@ -621,6 +1005,77 @@ class Workspace:
 
     def twin(self, needle: str) -> Twin:
         return self.twins[needle]
+
+    def query_sql(self, sql: str, table_ids: list[str], *, limit: int = 100, offset: int | None = None) -> TableQueryResponse:
+        """Query current table versions with read-only SQL.
+
+        Args:
+            sql: One read-only statement naming each table by its quoted id.
+            table_ids: Every source or dataset read by the statement.
+            limit: Requested row cap, bounded by the server.
+            offset: Continuation offset from a previous result.
+        Returns:
+            Rows, columns, input-version receipts and an optional nextOffset.
+        Raises:
+            RootCauseApiError: SQL, table access or execution limits refused the query.
+        Example:
+            >>> ws.query_sql('SELECT COUNT(*) AS n FROM "orders"', ["orders"])
+        """
+        body: dict[str, Any] = {"sql": sql, "tableIds": table_ids, "limit": limit}
+        if offset is not None:
+            body["offset"] = offset
+        return cast(TableQueryResponse, self._transport.request("POST", "/api/v1/recipes/query", json_body=body))
+
+    def link_sources(self, source_ids: list[str], *, parent_source_id: str | None = None) -> LinkSourcesResult:
+        """Make existing organisation sources available in this workspace.
+
+        Args:
+            source_ids: Readable source or folder ids to link; must not be empty.
+            parent_source_id: Destination folder, or the workspace root when omitted.
+        Returns:
+            Counts of new and existing links, and adoptionFailed if ontology adoption failed.
+        Raises:
+            RootCauseApiError: A source is unreadable or the workspace is not writable.
+        Example:
+            >>> ws.link_sources(["source-id"])
+        """
+        body: dict[str, Any] = {"sourceIds": source_ids}
+        if parent_source_id is not None:
+            body["parentSourceId"] = parent_source_id
+        return cast(LinkSourcesResult, self._transport.request("POST", f"/api/v1/workspaces/{self.id}/sources/link", json_body=body))
+
+    def check_dataset(self, name: str, sources: list[PublicRecipeSource], operations: list[Operation]) -> CreateChecked:
+        """Validate a recipe definition without creating or building a dataset.
+
+        Args:
+            name: Proposed dataset name.
+            sources: Accessible source or recipe inputs.
+            operations: Authored steps over the named inputs.
+        Returns:
+            The checked definition and warnings about reading it live.
+        Raises:
+            RootCauseApiError: An input is inaccessible or the definition is invalid.
+        Example:
+            >>> ws.check_dataset("First orders", [{"id": "orders", "type": "DATASET", "conceptIds": []}], [])
+        """
+        return cast(CreateChecked, self._transport.request("POST", "/api/v1/recipes/check", json_body={"workspaceId": self.id, "name": name, "sources": sources, "operations": operations}))
+
+    def create_dataset(self, name: str, sources: list[PublicRecipeSource], operations: list[Operation], *, idempotency_key: str | None = None) -> DefinitionSaved:
+        """Create a dataset through the recipe service's single writer.
+
+        Args:
+            name: Name for the dataset.
+            sources: Accessible source or recipe inputs.
+            operations: Authored steps; sourceId names an input or earlier step.
+            idempotency_key: Reuse this key for retries of this creation.
+        Returns:
+            The saved state, including its recipeId, and engine warnings.
+        Raises:
+            RootCauseApiError: Access or validation refused the creation.
+        Example:
+            >>> saved = ws.create_dataset("First orders", [{"id": "orders", "type": "DATASET", "conceptIds": []}], [{"id": "first", "sourceId": "orders", "config": {"type": "LIMIT", "n": 25}}])
+        """
+        return cast(DefinitionSaved, self._transport.request("POST", "/api/v1/recipes", json_body={"workspaceId": self.id, "name": name, "sources": sources, "operations": operations}, headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
 
     def upload(self, frame: "pd.DataFrame", name: str, *, wait: bool = True, timeout: float = 600.0) -> Source:
         """Upload a DataFrame as a new source (parquet on the wire, full ingest server-side).

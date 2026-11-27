@@ -133,6 +133,8 @@ Workspaces, sources, datasets, twins, the ontology, and simulation/forecast/scor
 
 ## Next steps
 
+* [Sources, Datasets and Recipes](sdk-recipes.md): link sources, edit recipes, build and compare frozen versions
+
 * [Working with Digital Twins](sdk-working-with-twins.md): training, a verb per simulation family, raw sampling, portable twins
 * [Temporal and Panel Twins](sdk-temporal-and-panel-twins.md): time series, environments, forecasts with attribution
 * [Ontology Queries](sdk-ontology-queries.md): the semantic layer from Python

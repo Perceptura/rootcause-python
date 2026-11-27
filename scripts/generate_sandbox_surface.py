@@ -35,6 +35,7 @@ from sdk_source import REPO_ROOT, load_package, package_functions
 OUT_DIR = REPO_ROOT / "rootcause" / "sandbox"
 SURFACE = OUT_DIR / "surface.json"
 STUB = OUT_DIR / "rootcause.pyi"
+RECIPE_OPERATIONS = json.loads((OUT_DIR / "recipe_operations.json").read_text())
 
 API_PREFIX = "/api/v1"
 HTTP_METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
@@ -415,9 +416,21 @@ def describe(pkg: Package, fn: griffe.Function, cls: griffe.Class | None) -> dic
 
 
 def mutates(method: str, path: str) -> bool:
+    permission = recipe_permission(method, path)
+    if permission is not None:
+        return permission["access"] != "read"
     if method == "GET":
         return False
     return not (method == "POST" and path.rsplit("/", 1)[-1] in COMPUTE_POSTS)
+
+
+def recipe_permission(method: str, path: str) -> dict | None:
+    """Resolve a generated contract row independent of path parameter spelling."""
+    route = re.sub(r"\{[^{}]+\}", "{}", f"{method} {API_PREFIX}{path}")
+    for template, permission in RECIPE_OPERATIONS.items():
+        if re.sub(r"\{[^{}]+\}", "{}", template) == route:
+            return permission
+    return None
 
 
 def attribute_type(pkg: Package, attr: griffe.Attribute, cls: griffe.Class) -> str:
@@ -464,7 +477,7 @@ def build_surface(pkg: Package) -> dict:
 
     def add(qualified: str, fn: griffe.Function, cls: griffe.Class | None) -> dict | None:
         params = call_parameters(fn, cls)
-        changes = any(mutates(m, p) for m, p, _ in pkg.routes(fn, cls))
+        changes = any(mutates(m, p) and recipe_permission(m, p) is None for m, p, _ in pkg.routes(fn, cls))
         reason = exclusion(qualified, fn, params, changes)
         if reason:
             surface["excluded"][qualified] = reason
@@ -572,7 +585,8 @@ def build_stub(pkg: Package, surface: dict) -> str:
         *variables,
         "",
     ]
-    return "\n".join(header) + "\n" + text + "\n"
+    contracts = (REPO_ROOT / "rootcause" / "_recipe_contracts.py").read_text().replace("from typing_extensions import", "from typing import")
+    return "\n".join(header) + "\n" + contracts + "\n" + text + "\n"
 
 
 def build() -> tuple[str, str, Package]:

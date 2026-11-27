@@ -40,6 +40,7 @@ def banner(source: str) -> str:
 # between them need no rewriting.
 INDEX_SOURCE = "sdk-getting-started.md"
 AUTHORED_PAGES = [
+    "sdk-recipes.md",
     "sdk-working-with-twins.md",
     "sdk-temporal-and-panel-twins.md",
     "sdk-sources-from-connectors.md",

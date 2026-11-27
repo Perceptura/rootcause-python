@@ -31,6 +31,7 @@ theme:
 nav:
   - Getting started: index.md
   - Guides:
+      - Sources, Datasets and Recipes: sdk-recipes.md
       - Working with Digital Twins: sdk-working-with-twins.md
       - Temporal and Panel Twins: sdk-temporal-and-panel-twins.md
       - Sources from Connectors: sdk-sources-from-connectors.md

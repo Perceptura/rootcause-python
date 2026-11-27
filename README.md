@@ -25,6 +25,9 @@ nothing below mentions a workspace until the next section does.
 
 ## Platform mode
 
+The SDK covers source linking, dataset recipes, builds, frozen versions,
+preparation overrides and table SQL. See the [recipe guide](docs-src/sdk-recipes.md).
+
 The same classes work against everything your team builds in the RootCause UI:
 
 ```python
