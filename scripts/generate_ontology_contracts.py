@@ -13,7 +13,7 @@ from pathlib import Path
 ROOTS = [
     "PublicOntologyCommand", "ApplyResult", "OntologyCatalogPage", "OntologyGraph", "ConceptDetail",
     "PublicOntologyCatalogFilters", "PublicLibraryList", "PublicLibraryPreview", "PublicLibraryAttached",
-    "TableFactsView", "FactName", "PublicLocationEnrichment",
+    "TableFactsView", "FactName", "PublicLocationEnrichment", "PublicGeocodeRequest", "PublicGeocodeResult",
 ]
 
 

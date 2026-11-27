@@ -2689,6 +2689,52 @@
           "long_running": false,
           "sandbox_return": "value"
         },
+        "geocode_place": {
+          "params": [
+            {
+              "name": "query",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "lat",
+              "type": "float | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "lon",
+              "type": "float | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "limit",
+              "type": "int",
+              "default": "5",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "PublicGeocodeResult",
+          "routes": [
+            [
+              "POST",
+              "/ontology/{workspace_id}/geocode"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "graph": {
           "params": [
             {

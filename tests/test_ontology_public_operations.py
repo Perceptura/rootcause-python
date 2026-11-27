@@ -2,7 +2,11 @@
 
 import json
 
+import httpx
+import pytest
+
 from rootcause.ontology import Ontology
+from rootcause.errors import InvalidArgumentError
 
 
 def test_describe_reads_the_generated_catalog(api, transport):
@@ -42,6 +46,30 @@ def test_enrichment_returns_the_job_handle(api, transport):
     assert Ontology(transport, "ws").enrich_location("table-1")["workflowId"] == "geo-1"
 
 
+@pytest.mark.parametrize("arguments, body", [
+    ({"query": "Munich"}, {"mode": "forward", "query": "Munich", "limit": 5}),
+    ({"lat": 48.1351, "lon": 11.582, "limit": 1}, {"mode": "reverse", "lat": 48.1351, "lon": 11.582, "limit": 1}),
+])
+def test_geocode_uses_the_location_operation(api, transport, arguments, body):
+    result = {"mode": body["mode"], "matchStatus": "matched", "matches": [{"city": "Munich", "countryCode": "DE"}]}
+    api.on("POST", "/api/v1/ontology/ws/geocode", result)
+    assert Ontology(transport, "ws").geocode_place(**arguments) == result
+    assert api.body_of("POST", "/geocode") == {"lookup": body}
+
+
+@pytest.mark.parametrize("arguments", [{}, {"lat": 1}, {"lon": 2}, {"query": "Munich", "lat": 1}, {"query": "Munich", "lat": 1, "lon": 2}])
+def test_geocode_requires_exactly_one_complete_mode(api, transport, arguments):
+    with pytest.raises(InvalidArgumentError):
+        Ontology(transport, "ws").geocode_place(**arguments)
+    assert not api.requests
+
+
+def test_geocode_keeps_unmatched_distinct_from_failure(api, transport):
+    result = {"mode": "forward", "matchStatus": "unmatched", "matches": []}
+    api.on("POST", "/api/v1/ontology/ws/geocode", result)
+    assert Ontology(transport, "ws").geocode_place("Unknown place") == result
+
+
 def test_surface_exposes_writes_for_confirmation():
     from importlib.resources import files
 
@@ -49,7 +77,7 @@ def test_surface_exposes_writes_for_confirmation():
     methods = surface["classes"]["Ontology"]["methods"]
     for method in ("apply", "attach", "override_fact", "enrich_location"):
         assert methods[method]["mutates"] is True
-    for method in ("describe", "preview_mutations", "search_library", "preview", "facts"):
+    for method in ("describe", "preview_mutations", "search_library", "preview", "facts", "geocode_place"):
         assert methods[method]["mutates"] is False
     assert methods["apply"]["sandbox_return"] == "value"
     assert methods["apply"]["returns"] == "ApplyResult"
@@ -72,7 +100,21 @@ def test_library_search_ranks_terms_but_does_not_hide_every_package(api, transpo
         {"ontologyId": "climate", "name": "Climate", "latestVersion": "1", "manifests": [{"version": "1", "name": "Climate"}]},
         {"ontologyId": "macro", "name": "Macroeconomics", "latestVersion": "1", "manifests": [{"version": "1", "name": "Macroeconomics", "description": "GDP by country"}]},
     ]
-    api.on("GET", "/api/v1/ontology/ws/library", {"entries": entries, "suggestions": []})
+    def search(request):
+        query = request.url.params["query"]
+        return httpx.Response(200, json={"entries": [entries[1]] if query == "GDP Germany Japan" else entries, "suggestions": []})
+
+    api.on("GET", "/api/v1/ontology/ws/library", search)
     onto = Ontology(transport, "ws")
     assert [entry["ontologyId"] for entry in onto.search_library("GDP Germany Japan")["entries"]] == ["macro"]
     assert onto.search_library("unrecognised")["entries"] == entries
+    assert [request.url.params["query"] for request in api.requests] == ["GDP Germany Japan", "unrecognised"]
+
+
+def test_search_keeps_server_order_even_when_manifest_copy_disagrees(api, transport):
+    entries = [
+        {"ontologyId": "first", "name": "First", "latestVersion": "1", "manifests": [{"version": "1"}]},
+        {"ontologyId": "second", "name": "Second", "latestVersion": "1", "manifests": [{"version": "1", "description": "coverage"}]},
+    ]
+    api.on("GET", "/api/v1/ontology/ws/library", {"entries": entries, "suggestions": []})
+    assert Ontology(transport, "ws").search_library("coverage")["entries"] == entries

@@ -130,7 +130,10 @@ Preview never writes, and may still refuse commands the credential could not app
 
 Search the Foundational Ontologies Library and compare the workspace joinability suggestions as
 well as the manifests. A suggestion's `score` and `because` come from the platform's existing scorer.
-Keyword matching alone does not prove that a package joins your data.
+Keyword ranking runs on the server through the same Library catalog search used by the agent.
+The SDK preserves its order and does not search raw manifest dictionaries. Terms shorter than three
+characters are ignored; an unmatched query returns the catalog. Keyword matching alone does not
+prove that a package joins your data.
 
 ```python
 library = ws.ontology.search_library("macroeconomics")
@@ -184,5 +187,24 @@ print(job)
 ```
 
 Wait for the workflow to finish before retrying the geographic query. The API returns the registered
-`configuration_missing` error when geocoding is disabled. Direct place geocoding and full provenance
-chain expansion are not exposed by this SDK yet.
+`configuration_missing` error when geocoding is disabled. Full provenance chain expansion is not
+exposed by this SDK yet.
+
+
+## Resolve a place or coordinates
+
+On a deployment serving the location operation, resolve a name before building a geographic filter:
+
+```python
+place = ws.ontology.geocode_place("Munich")
+if place["matchStatus"] == "matched":
+    print(place["matches"][0]["lat"], place["matches"][0]["lon"])
+
+area = ws.ontology.geocode_place(lat=48.1351, lon=11.582, limit=1)
+print(area["matches"])
+```
+
+Choose exactly one mode: a name, or both coordinates. An unmatched lookup returns an empty list;
+a disabled provider or failed lookup returns a registered API error. This call reads and does not
+start the table-enrichment workflow. The SDK and public route are ready for the Rust location owner;
+that backend integration is still pending in spec 016's ontology continuation.

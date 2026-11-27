@@ -1327,6 +1327,41 @@ ProvenanceSource = TypedDict('ProvenanceSource', {
     'attribution': NotRequired[Union[str, None]],
     'retrievedAt': NotRequired[Union[str, None]],
 })
+PublicGeocodeForward = TypedDict('PublicGeocodeForward', {
+    'mode': Literal['forward'],
+    'query': str,
+    'limit': NotRequired[int],
+})
+PublicGeocodeLookup = Union['PublicGeocodeForward', 'PublicGeocodeReverse']
+PublicGeocodeMatch = TypedDict('PublicGeocodeMatch', {
+    'displayName': NotRequired[str],
+    'lat': NotRequired[float],
+    'lon': NotRequired[float],
+    'countryCode': NotRequired[str],
+    'country': NotRequired[str],
+    'region': NotRequired[str],
+    'county': NotRequired[str],
+    'city': NotRequired[str],
+    'postalCode': NotRequired[str],
+    'confidence': NotRequired[float],
+    'placeRank': NotRequired[int],
+    'addressType': NotRequired[str],
+})
+PublicGeocodeRequest = TypedDict('PublicGeocodeRequest', {
+    'workspaceId': str,
+    'lookup': 'PublicGeocodeLookup',
+})
+PublicGeocodeResult = TypedDict('PublicGeocodeResult', {
+    'mode': Literal['forward', 'reverse'],
+    'matchStatus': Literal['matched', 'unmatched'],
+    'matches': list['PublicGeocodeMatch'],
+})
+PublicGeocodeReverse = TypedDict('PublicGeocodeReverse', {
+    'mode': Literal['reverse'],
+    'lat': float,
+    'lon': float,
+    'limit': NotRequired[int],
+})
 PublicLibraryAttached = TypedDict('PublicLibraryAttached', {
     'pipelineRunId': str,
 })
@@ -1926,6 +1961,7 @@ class Ontology:
     def describe(self, *, search: str = ..., page: int = ..., page_size: int = ..., filters: PublicOntologyCatalogFilters | None = ...) -> OntologyCatalogPage: ...
     def enrich_location(self, table_id: str, *, concept_ids: list[str] | None = ..., force: bool = ...) -> PublicLocationEnrichment: ...
     def facts(self, state_id: str) -> TableFactsView: ...
+    def geocode_place(self, query: str | None = ..., *, lat: float | None = ..., lon: float | None = ..., limit: int = ...) -> PublicGeocodeResult: ...
     def graph(self, *, hidden_layer_ids: list[str] | None = ...) -> OntologyGraph: ...
     def inspect_concept(self, concept_id: str) -> ConceptDetail: ...
     def link(self) -> Any: ...

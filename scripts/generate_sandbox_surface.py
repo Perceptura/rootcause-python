@@ -77,7 +77,7 @@ MUTATION = "changes data; scripts in this stage read and simulate only"
 # The method alone cannot tell a simulation from a create, and the routes do not
 # say, so they are named here by their last segment.
 COMPUTE_POSTS = {
-    "catalog", "graph", "preview",
+    "catalog", "graph", "preview", "geocode",
     "simulations",           # simulation and scoring runs
     "score",
     "sample",

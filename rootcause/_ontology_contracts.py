@@ -1545,6 +1545,47 @@ ProvenanceSource = TypedDict('ProvenanceSource', {
     'retrievedAt': NotRequired[Union[str, None]],
 })
 
+PublicGeocodeForward = TypedDict('PublicGeocodeForward', {
+    'mode': Literal['forward'],
+    'query': str,
+    'limit': NotRequired[int],
+})
+
+PublicGeocodeLookup = Union['PublicGeocodeForward', 'PublicGeocodeReverse']
+
+PublicGeocodeMatch = TypedDict('PublicGeocodeMatch', {
+    'displayName': NotRequired[str],
+    'lat': NotRequired[float],
+    'lon': NotRequired[float],
+    'countryCode': NotRequired[str],
+    'country': NotRequired[str],
+    'region': NotRequired[str],
+    'county': NotRequired[str],
+    'city': NotRequired[str],
+    'postalCode': NotRequired[str],
+    'confidence': NotRequired[float],
+    'placeRank': NotRequired[int],
+    'addressType': NotRequired[str],
+})
+
+PublicGeocodeRequest = TypedDict('PublicGeocodeRequest', {
+    'workspaceId': str,
+    'lookup': 'PublicGeocodeLookup',
+})
+
+PublicGeocodeResult = TypedDict('PublicGeocodeResult', {
+    'mode': Literal['forward', 'reverse'],
+    'matchStatus': Literal['matched', 'unmatched'],
+    'matches': list['PublicGeocodeMatch'],
+})
+
+PublicGeocodeReverse = TypedDict('PublicGeocodeReverse', {
+    'mode': Literal['reverse'],
+    'lat': float,
+    'lon': float,
+    'limit': NotRequired[int],
+})
+
 PublicLibraryAttached = TypedDict('PublicLibraryAttached', {
     'pipelineRunId': str,
 })

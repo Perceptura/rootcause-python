@@ -7,8 +7,9 @@ from urllib.parse import quote
 
 from rootcause._ontology_contracts import (
     ApplyResult, ConceptDetail, FactName, OntologyCatalogPage,
-    OntologyGraph, PublicLibraryAttached, PublicLibraryEntry, PublicLibraryList, PublicLibraryPreview,
-    PublicLocationEnrichment, PublicOntologyCatalogFilters, PublicOntologyCommand, TableFactsView,
+    OntologyGraph, PublicLibraryAttached, PublicLibraryList, PublicLibraryPreview,
+    PublicGeocodeLookup, PublicGeocodeResult, PublicLocationEnrichment,
+    PublicOntologyCatalogFilters, PublicOntologyCommand, TableFactsView,
 )
 from rootcause._http import Transport
 from rootcause.errors import (
@@ -287,6 +288,44 @@ class Ontology:
         body = {"commands": commands, **({"cause": cause} if cause is not None else {})}
         return cast(ApplyResult, self._transport.request("POST", f"{self._operations_base()}/preview", json_body=body))
 
+    def geocode_place(
+        self, query: str | None = None, *, lat: float | None = None,
+        lon: float | None = None, limit: int = 5,
+    ) -> PublicGeocodeResult:
+        """Resolve a place name or coordinates through the location service.
+
+        Requires a deployment serving the geocoding operation.
+
+        Args:
+            query: Place name for forward lookup. Supply this or both coordinates.
+            lat: Latitude in degrees for reverse lookup, from -90 to 90.
+            lon: Longitude in degrees for reverse lookup, from -180 to 180.
+            limit: Maximum matches to return; at least one. Defaults to five.
+
+        Returns:
+            Typed lookup mode, match status and matches with coordinates,
+            administrative hierarchy and confidence. No match is an empty list.
+
+        Raises:
+            InvalidArgumentError: The request does not select exactly one lookup mode.
+            RootCauseApiError: Access is refused, geocoding is disabled, or the provider fails.
+
+        Example:
+            >>> place = ws.ontology.geocode_place("Munich")
+            >>> place["matches"][0]["countryCode"]
+            'DE'
+        """
+        lookup: PublicGeocodeLookup
+        if query is not None and lat is None and lon is None:
+            lookup = {"mode": "forward", "query": query, "limit": limit}
+        elif query is None and lat is not None and lon is not None:
+            lookup = {"mode": "reverse", "lat": lat, "lon": lon, "limit": limit}
+        else:
+            raise InvalidArgumentError("Provide either query or both lat and lon, never both modes")
+        return cast(PublicGeocodeResult, self._transport.request(
+            "POST", f"{self._operations_base()}/geocode", json_body={"lookup": lookup},
+        ))
+
     def search_library(self, query: str = "") -> PublicLibraryList:
         """Find published packages in the Foundational Ontologies Library.
 
@@ -304,19 +343,9 @@ class Ontology:
         Example:
             >>> packages = ws.ontology.search_library("climate")
         """
-        result = cast(PublicLibraryList, self._transport.request("GET", f"{self._operations_base()}/library"))
-        words = [word for word in query.casefold().split() if len(word) > 2]
-        if words:
-            def relevance(entry: PublicLibraryEntry) -> int:
-                manifest = next((item for item in entry["manifests"] if item["version"] == entry["latestVersion"]), {})
-                text = " ".join([entry["name"], *(str(manifest.get(key) or "") for key in ("description", "domain", "anchorContract"))]).casefold()
-                return sum(word in text for word in words)
-
-            ranked = sorted(((relevance(entry), entry) for entry in result["entries"]), key=lambda pair: pair[0], reverse=True)
-            if any(score for score, _ in ranked):
-                ranked = [(score, entry) for score, entry in ranked if score]
-            result = {**result, "entries": [entry for _, entry in ranked]}
-        return result
+        return cast(PublicLibraryList, self._transport.request(
+            "GET", f"{self._operations_base()}/library", params={"query": query},
+        ))
 
     def preview(self, ontology_id: str, *, version: str | None = None) -> PublicLibraryPreview:
         """Inspect a foundational ontology's manifest, concepts and sources.
