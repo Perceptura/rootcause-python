@@ -43,6 +43,8 @@ fc.to_frame()                                # tidy long format, straight to pan
 twin.ask("what happens to bookings if we cut trade shows entirely?")
 ```
 
+Repair CSV parsing, split Excel workbooks into tables, inspect formula findings, and extract or append document data with the [readings and documents guide](docs-src/sdk-readings-and-documents.md).
+
 ## The power-user primitive
 
 Every simulation family is a wrapper over conditional sampling. The SDK exposes it raw:

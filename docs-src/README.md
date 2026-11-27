@@ -19,3 +19,5 @@ relative for GitBook.
   page per module under `sdk-reference/`. The argument tables come from the
   `Args:` sections in the SDK's own docstrings, so edit those rather than the
   output.
+
+- [Readings, Excel and document extraction](sdk-readings-and-documents.md) covers file repair, workbook tables and document recipes.

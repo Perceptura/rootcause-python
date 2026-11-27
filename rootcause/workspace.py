@@ -9,6 +9,12 @@ from uuid import uuid4
 
 from rootcause import _guard
 from rootcause._http import Transport, expect, poll_job
+from rootcause._reading_types import (
+    CreatedTables, DetectedTables, DocumentTables, Finding, ReadingApplied,
+    ReadingPatch, ReadingPreview, ReadingProposal, ReadingView, TableToCreate,
+    AppendResult, DetectedDocumentTables, PublicDocumentExtractionRequestBody,
+    EntityTypesSuggestion, ExtractionResult, SchemaSuggestion,
+)
 from rootcause.errors import (
     InvalidArgumentError,
     MalformedResponseError,
@@ -158,6 +164,192 @@ class Source:
 
     def _path(self) -> str:
         return f"/api/v1/workspaces/{self._workspace_id}/sources/{self.id}"
+
+    def get_reading(self, *, document_version_id: str | None = None) -> ReadingView:
+        """Read the stored parsing settings, findings and a raw file sample.
+
+        Args:
+            document_version_id: Kept file version to sample; omit for the reading's file.
+
+        Returns:
+            The reading, its revision, complete override state and column matches.
+
+        Raises:
+            RootCauseError: The source is inaccessible or has no stored reading.
+
+        Example:
+            view = ws.sources["Sales"].get_reading()
+        """
+        return self._transport.request("GET", f"/api/v1/readings/{self.id}", params={
+            "workspaceId": self._workspace_id,
+            **({"documentVersionId": document_version_id} if document_version_id is not None else {}),
+        })
+
+    def preview_reading(self, overrides: ReadingPatch) -> ReadingPreview:
+        """Try a complete override state on a bounded sample without storing it.
+
+        Args:
+            overrides: Full state, starting from get_reading()['state']; omitted fields
+                follow detection and an empty columns list clears column overrides.
+
+        Returns:
+            Output columns, sample rows, cell outcomes, findings and changed fields.
+
+        Raises:
+            RootCauseError: The source is inaccessible or the reading is invalid.
+
+        Example:
+            preview = source.preview_reading(source.get_reading()["state"])
+        """
+        return self._transport.request("POST", f"/api/v1/readings/{self.id}/preview", json_body={
+            "workspaceId": self._workspace_id, "overrides": overrides,
+        })
+
+    def apply_reading(self, overrides: ReadingPatch, *, expected_revision: int) -> ReadingApplied:
+        """Replace the override state and read the kept files into a new data version.
+
+        Args:
+            overrides: Complete state previously previewed, including retained overrides.
+            expected_revision: Reading revision returned by get_reading(). A stale
+                revision is refused, so another person's changes cannot be lost.
+
+        Returns:
+            New data version, reading revision, status and findings.
+
+        Raises:
+            RootCauseError: Write access is missing, the revision changed or apply failed.
+
+        Example:
+            view = source.get_reading()
+            applied = source.apply_reading(view["state"], expected_revision=view["reading"]["revision"])
+        """
+        return self._transport.request("POST", f"/api/v1/readings/{self.id}/apply", json_body={
+            "workspaceId": self._workspace_id, "overrides": overrides, "expectedRevision": expected_revision,
+        })
+
+    def redetect_reading(self, document_version_id: str, *, expected_revision: int) -> ReadingApplied:
+        """Detect a changed kept file and make its next reading and data version.
+
+        Column overrides follow their matches; unmatched overrides remain as findings.
+
+        Args:
+            document_version_id: Kept version of this table's document to detect.
+            expected_revision: Reading revision observed before choosing the file.
+
+        Returns:
+            New data version, reading revision, status and findings.
+
+        Raises:
+            RootCauseError: Access is refused, the revision changed or the file is invalid.
+
+        Example:
+            applied = source.redetect_reading("file-v2", expected_revision=3)
+        """
+        return self._transport.request("POST", f"/api/v1/readings/{self.id}/redetect", json_body={
+            "workspaceId": self._workspace_id, "documentVersionId": document_version_id,
+            "expectedRevision": expected_revision,
+        })
+
+    def detect_tables(self, *, document_version_id: str | None = None, patch: ReadingPatch | None = None) -> DetectedTables:
+        """Find table proposals in a CSV, workbook or other kept file.
+
+        Args:
+            document_version_id: File version to detect; omit for the newest.
+            patch: Optional decode, region or layout to detect under, such as a sheet range.
+
+        Returns:
+            Proposals with their reading specs and both table and document findings.
+
+        Raises:
+            RootCauseError: The source is inaccessible or the file cannot be detected.
+
+        Example:
+            proposals = ws.sources["Workbook"].detect_tables()["readings"]
+        """
+        return self._transport.request("POST", "/api/v1/readings/detect", json_body={
+            "workspaceId": self._workspace_id, "sourceId": self.id,
+            **({"documentVersionId": document_version_id} if document_version_id is not None else {}),
+            **({"patch": patch} if patch is not None else {}),
+        })
+
+    def preview_table(self, proposal: ReadingProposal, *, document_version_id: str | None = None) -> ReadingPreview:
+        """Preview a detected table before creating it.
+
+        Args:
+            proposal: Proposal returned by detect_tables(), including any intended edits.
+            document_version_id: Same file version used for detection.
+
+        Returns:
+            Bounded sample rows, columns, findings and cell outcomes; nothing is stored.
+
+        Raises:
+            RootCauseError: The source is inaccessible or the proposal cannot be read.
+
+        Example:
+            sample = source.preview_table(source.detect_tables()["readings"][0])
+        """
+        return self._transport.request("POST", "/api/v1/readings/preview", json_body={
+            "workspaceId": self._workspace_id, "sourceId": self.id, "proposal": proposal,
+            **({"documentVersionId": document_version_id} if document_version_id is not None else {}),
+        })
+
+    def create_tables(self, tables: list[TableToCreate], *, document_version_id: str | None = None) -> CreatedTables:
+        """Create the selected tables from proposals, all or none.
+
+        Args:
+            tables: Names, detected proposals and optional first overrides for each table.
+            document_version_id: Same kept file version used for detection and preview.
+
+        Returns:
+            Created table ids, reading revisions, data versions, statuses and findings.
+
+        Raises:
+            RootCauseError: Write access is missing or any selected table cannot be read.
+
+        Example:
+            proposal = source.detect_tables()["readings"][0]
+            result = source.create_tables([{"name": proposal["name"], "proposal": proposal}])
+        """
+        return self._transport.request("POST", "/api/v1/readings/tables", json_body={
+            "workspaceId": self._workspace_id, "sourceId": self.id, "tables": tables,
+            **({"documentVersionId": document_version_id} if document_version_id is not None else {}),
+        })
+
+    def document_tables(self) -> DocumentTables:
+        """List readable tables in this workspace created from this source's document.
+
+        Args:
+            None.
+
+        Returns:
+            Table ids, names and stored readings.
+
+        Raises:
+            RootCauseError: The source is inaccessible in this workspace.
+
+        Example:
+            tables = ws.sources["Workbook"].document_tables()["tables"]
+        """
+        return self._transport.request("GET", f"/api/v1/readings/documents/{self.id}", params={"workspaceId": self._workspace_id})
+
+    def inspect_workbook_formulas(self) -> list[Finding]:
+        """Read the engine's formula findings for a workbook, including tableless tabs.
+
+        Only supported arithmetic is recomputed. No findings do not prove all formulas correct.
+
+        Args:
+            None.
+
+        Returns:
+            Distinct formula findings, with cell addresses, counts and coverage details.
+
+        Raises:
+            RootCauseError: The workbook is inaccessible or detection fails.
+
+        Example:
+            findings = ws.sources["Workbook"].inspect_workbook_formulas()
+        """
+        return self.detect_tables()["formulaFindings"]
 
     @property
     def schema(self) -> "pd.DataFrame":
@@ -962,6 +1154,113 @@ class Workspace:
                 raise MalformedResponseError("The list did not advance its pagination cursor")
             seen.add(cursor)
             query["cursor"] = cursor
+
+    def detect_document_tables(self, source_ids: list[str]) -> DetectedDocumentTables:
+        """Find existing tables in uploaded documents without importing them.
+
+        Args:
+            source_ids: Document ids in this workspace.
+
+        Returns:
+            Table previews, damage warnings and each document's conversion readiness.
+
+        Raises:
+            RootCauseError: Any document is inaccessible or detection fails.
+
+        Example:
+            detected = ws.detect_document_tables(["invoice-document"])
+        """
+        return self._transport.request("POST", f"/api/v1/workspaces/{self.id}/document-extractions/detect-tables", json_body={"sourceIds": source_ids})
+
+    def suggest_document_schema(self, source_ids: list[str]) -> SchemaSuggestion:
+        """Suggest fields for one row per document, preserving examples and evidence.
+
+        Args:
+            source_ids: Document ids in this workspace.
+
+        Returns:
+            Typed columns and corpus evidence; keep the returned examples for extraction.
+
+        Raises:
+            RootCauseError: A document is inaccessible, suggestion fails or its bound expires.
+
+        Example:
+            schema = ws.suggest_document_schema(["invoice-document"])
+        """
+        return self._transport.request("POST", f"/api/v1/workspaces/{self.id}/document-extractions/suggest-schema", json_body={"sourceIds": source_ids})
+
+    def suggest_document_entity_types(self, source_ids: list[str]) -> EntityTypesSuggestion:
+        """Suggest repeated entities for one row per mention within documents.
+
+        Args:
+            source_ids: Document ids in this workspace.
+
+        Returns:
+            Entity types, typed fields and corpus evidence explaining each suggestion.
+
+        Raises:
+            RootCauseError: A document is inaccessible, suggestion fails or its bound expires.
+
+        Example:
+            types = ws.suggest_document_entity_types(["contract-document"])
+        """
+        return self._transport.request("POST", f"/api/v1/workspaces/{self.id}/document-extractions/suggest-entity-types", json_body={"sourceIds": source_ids})
+
+    def preview_document_extraction(self, request: PublicDocumentExtractionRequestBody) -> ExtractionResult:
+        """Preview extraction on a bounded sample without creating tables.
+
+        Args:
+            request: Document ids, extractionMode (auto_tables, schema or entities),
+                and the suggested columns or entityTypes. The workspace id comes
+                from this workspace's URL. The server forces preview.
+
+        Returns:
+            Sample tables and notes; no persisted dataset is created.
+
+        Raises:
+            RootCauseError: Access is refused or the extraction settings are invalid.
+
+        Example:
+            sample = ws.preview_document_extraction({"datasetIds": ["doc"], "extractionMode": "auto_tables"})
+        """
+        return self._transport.request("POST", f"/api/v1/workspaces/{self.id}/document-extractions/preview", json_body=request)
+
+    def documents_to_dataset(self, request: PublicDocumentExtractionRequestBody) -> ExtractionResult:
+        """Start extracting documents into tables using the existing workflow.
+
+        Args:
+            request: Document ids, extractionMode (auto_tables, schema or entities),
+                columns or entityTypes, optional tableSelection and targetName.
+                The workspace id comes from this workspace's URL.
+
+        Returns:
+            Accepted runId and target ids. A runId means work started, not that rows are ready.
+
+        Raises:
+            RootCauseError: Write access is missing or the extraction settings are invalid.
+
+        Example:
+            run = ws.documents_to_dataset({"datasetIds": ["doc"], "extractionMode": "auto_tables"})
+        """
+        return self._transport.request("POST", f"/api/v1/workspaces/{self.id}/document-extractions/extract", json_body=request)
+
+    def append_documents_to_extraction(self, target_id: str, document_ids: list[str]) -> AppendResult:
+        """Append new documents through the target's saved extraction recipe.
+
+        Args:
+            target_id: Existing extraction table or its document set.
+            document_ids: Document ids to include; already covered ids are skipped.
+
+        Returns:
+            Background run id, appended count and skipped count. A missing runId is a no-op.
+
+        Raises:
+            RootCauseError: A target or document is inaccessible, or no saved recipe exists.
+
+        Example:
+            appended = ws.append_documents_to_extraction("fees-table", ["new-contract"])
+        """
+        return self._transport.request("POST", f"/api/v1/workspaces/{self.id}/document-extractions/append", json_body={"targetId": target_id, "documentIds": document_ids})
 
     @property
     def sources(self) -> _Collection[Source]:

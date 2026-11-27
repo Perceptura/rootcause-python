@@ -22,6 +22,18 @@ in the existing SQL adapter, from the internal request to the generated public
 request. The contracts generator may update declarations. No Rust execution
 path, worker or algorithm is added.
 
+## Spec 016 readings and document extraction
+
+`workspace.py` owns workspace and source methods. Readings and document extraction call published public operations;
+`_reading_types.py` contains the reachable TypeSpec request and response models as generated TypedDict values.
+Regenerate it with `python scripts/generate_reading_types.py PLATFORM/contracts/dist/openapi.json`, then run
+`scripts/generate_sandbox_surface.py` to update the sandbox manifest and stub. No package version or CI change is
+part of this addition.
+
+Extraction methods take the generated public request body. The workspace supplies its id in the URL;
+the request holds only extraction settings. Request bodies and responses are generated separately when
+path fields must be removed, so publishing a body never changes a result's shape.
+
 ## Decisions
 
 | # | Decision | Why | Decided |
@@ -31,9 +43,16 @@ path, worker or algorithm is added.
 | 3 | `Dataset.update_settings` takes the generated `SettingsPatchBody` for the public operation. | `SettingsChange` is an internal model flattened into that operation's request and is not reachable under its own name in the public SDK generation. Adding a duplicate or an extra generator root would hide the incorrect dependency; the public body already omits the path's recipe id. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
 | 4 | Create and edit datasets through the existing workspace dataset endpoints and return the unwrapped saved document. Link sources unwraps its data envelope. | The recipe create/edit endpoints duplicated the public owner and disagreed on validation and null clearing. Casting a transport envelope to its payload type hid the actual response. Update no longer promises optimistic concurrency or caller-controlled idempotency, which that handler does not offer. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
 | 5 | Spec 016 SDK parity: return typed handles for paginated twin discovery, simulation search and stored score results. | Returning raw response envelopes would expose transport details and duplicate the existing result classes. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
-| 6 | Spec 016 T033: exclude writes by default; admit named twin and recipe methods with published operations and reasons. Credential parameters always exclude a method. | Supersedes blanket admission: it exposed other areas and credential entry. Simulation and scoring submissions remain writes, subject to the host confirmation gate. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
+| 6 | Spec 016 T033: exclude writes by default; admit named twin, recipe, reading and document-extraction methods with published operations and reasons. Credential parameters always exclude a method. | Supersedes blanket admission: it exposed other areas and credential entry. Simulation and scoring submissions remain writes, subject to the host confirmation gate. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
 | 7 | Stored summaries: preserve `SimulationResult.summary`'s existing endpoint call. | Supersedes the stored-field shortcut: changing this property needs Viktor's approval. The missing public summary endpoint remains a parity gap and the sandbox excludes this property. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
 | 8 | Target inference: keep the original mapping predicate in `Twin._infer_targets`, preserving names and order. | Supersedes list-shaped inference: accepting it changed twin behaviour without Viktor's approval. Explicit targets work with the public list shape. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
 | 9 | Workspace listings: walk cursors once in `Workspace._list`; collections, named lookup and simulation search share it. | Independent loops let `list_twins` find assets that `twin(name)` missed; missing or repeated cursors raise rather than returning a partial list. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
+| 10 | Generate reading and document value types from TypeSpec's OpenAPI graph. | Hand-maintained dict schemas drift and make public docstrings and sandbox signatures disagree. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
+| 11 | Return value objects, not SDK handles, for previews, suggestions and write receipts. | Registering a TypedDict as an opaque sandbox handle would prevent scripts inspecting its rows and revision. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
+| 12 | Mark apply, redetect, table creation, extraction and append as writes in the generated surface, each named in `KEPT_MUTATIONS` (row 6). | Treating all POST requests as reads or excluding these methods would bypass confirmation or leave tool-only capabilities. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
+| 13 | Annotate extraction methods with the generated public body, excluding URL parameters. | The old internal model is not emitted by the public operation graph; a compatibility alias would hide that mismatch and requiring a second workspace id would contradict the public API. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
+| 14 | Send reading and document bodies through `Transport.request(json_body=...)` and return its result under the generated annotation. | The transport already owns serialization and API errors. An HTTP-client `json` keyword is unsupported; adding an alias or casting the response would obscure that boundary. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
+| 15 | Preserve each document suggestion failure's registry code and status; unclassified jobs are `internal_error` (500) and timeouts are `query_timeout` (422). | Mapping every job failure to retryable `upstream_failed` (503) restarted permanent failures. This supersedes the blanket 503 rule; genuine classified transient failures retain transport policy. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
+| 16 | Read workbook formula findings from detection's generated `formulaFindings` field. | A client-side collector included stacked and non-workbook proposals and drifted from the Extract dialog; the Rust detector now owns the answer for every caller. | 27 Nov 2026, proposed by the spec 016 lane, approved by the coordinator; Ayman can overrule |
 
 Generation: `python scripts/generate_sandbox_surface.py`. Do not edit `sandbox/surface.json` or `sandbox/rootcause.pyi` directly. This lane leaves the package version and CI unchanged; the repository has no changelog.
