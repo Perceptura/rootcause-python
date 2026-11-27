@@ -3,7 +3,7 @@
 import difflib
 import time
 from collections.abc import Callable, Iterator
-from typing import TYPE_CHECKING, Any, Generic, TypeVar
+from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast
 
 from rootcause import _guard
 from rootcause._http import Transport, expect, poll_job
@@ -12,6 +12,13 @@ from rootcause.errors import (
     MalformedResponseError,
     NotFoundInWorkspaceError,
     RootCauseError,
+)
+from rootcause.connector_contracts import (
+    ApiCatalog, ConnectorCredentialFlow, ConnectorRegistered,
+    ConnectorBrowsePage, ConnectorEstimate, ConnectorHealth, ConnectorMount, ConnectorPreview,
+    ConnectorRelation, ConnectorRun, ConnectorSelection, ConnectorUnmounted, MaterialiseMode,
+    MountedFileCopy, MoveCommandResult, PublicMoveCommand, OrderingColumnChoice, PublicShareCommand,
+    SetOrderingColumnsResult, PublicShareResult, UnlinkCommandResult, WriteMode, SourceCatalogPage, SourceCatalogView,
 )
 from rootcause.ontology import Ontology
 from rootcause.twin import Twin
@@ -268,25 +275,257 @@ class Connector:
     def name(self) -> str:
         return str(self.doc.get("name", self.id))
 
-    def test(self) -> dict[str, Any]:
-        """Validate that the stored credentials can reach the external system."""
-        envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/test")
-        return envelope.get("data", envelope)
-
-    def browse(self, level: str, **context: str) -> Any:
-        """Walk the external system's hierarchy one level at a time.
+    def credential_flow(self) -> ConnectorCredentialFlow:
+        """Get the connector's existing secure sign-in form.
 
         Args:
-            level: Which level to list, for example `databases` or `tables`.
-            **context: The levels already chosen, narrowing the listing.
+            None.
 
         Returns:
-            The listing for that level.
+            A platform-relative URL for the user to open while signed in. This call
+            stores nothing and returns no credential value or invented reference.
+
+        Raises:
+            RootCauseError: The caller cannot edit this connector.
+
+        Example:
+            >>> flow = ws.connectors["Metrics"].credential_flow()
+            >>> flow["url"]
+            '/organisation-id/connectors/connector-id'
         """
-        envelope = self._transport.request(
-            "GET", f"/api/v1/connectors/{self.id}/browse", params={"level": level, **context}
-        )
-        return envelope.get("data", envelope)
+        envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/credential-flow")
+        return cast(ConnectorCredentialFlow, envelope["data"])
+
+    def test(self) -> ConnectorHealth:
+        """Check the saved sign-in without exposing credentials.
+
+        Args:
+            None.
+
+        Returns:
+            Connection health, including a coded error when sign-in needs attention.
+
+        Raises:
+            RootCauseError: Access is refused or the platform cannot perform the check.
+
+        Example:
+            >>> ws.connectors["Warehouse"].test()["state"]
+            'ready'
+        """
+        envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/test")
+        return cast(ConnectorHealth, envelope["data"])
+
+    def browse(self, at: list[str] | None = None, *, cursor: str | None = None, limit: int = 500) -> ConnectorBrowsePage:
+        """Read one catalogue page under a path.
+
+        Args:
+            at: Catalogue path segments, outermost first; omitted reads the root.
+            cursor: Opaque cursor returned by the previous page.
+            limit: Page size, from 1 to 2000.
+
+        Returns:
+            Entries and the next cursor, when more entries remain.
+
+        Raises:
+            RootCauseError: Access, sign-in, the path or the page size is refused.
+
+        Example:
+            >>> page = ws.connectors["Warehouse"].browse(["sales"])
+            >>> page["entries"][0]["name"]
+            'orders'
+        """
+        body: dict[str, Any] = {"at": at or [], "limit": limit}
+        if cursor is not None:
+            body["cursor"] = cursor
+        envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/browse", json_body=body)
+        return cast(ConnectorBrowsePage, envelope["data"])
+
+    def describe(self, at: list[str]) -> ConnectorRelation:
+        """Read a relation's columns, keys and catalogue size.
+
+        Args:
+            at: Non-empty catalogue path to a relation.
+
+        Returns:
+            The relation's declared metadata, with exactness on reported counts.
+
+        Raises:
+            RootCauseError: The relation cannot be read by this caller.
+
+        Example:
+            >>> relation = ws.connectors["Warehouse"].describe(["sales", "orders"])
+        """
+        envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/describe", json_body={"at": at})
+        return cast(ConnectorRelation, envelope["data"])
+
+    def preview(self, selection: ConnectorSelection, *, limit: int = 50) -> ConnectorPreview:
+        """Preview a bounded selection without storing rows.
+
+        Args:
+            selection: The connector's typed selection, including its type.
+            limit: Maximum rows, from 1 to 1000.
+
+        Returns:
+            Columns, display-text cells and the bound that cut the preview, if any.
+
+        Raises:
+            RootCauseError: Access or the selection is refused.
+
+        Example:
+            >>> preview = ws.connectors["Lake"].preview({"type": "S3", "path": "sales.csv"})
+        """
+        envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/preview", json_body={"selection": selection, "limit": limit})
+        return cast(ConnectorPreview, envelope["data"])
+
+    def estimate(self, *, include: list[list[str]] | None = None, exclude: list[list[str]] | None = None) -> ConnectorEstimate:
+        """Estimate the remote work a mount scope would require.
+
+        Args:
+            include: Catalogue prefixes to include; empty means all visible prefixes.
+            exclude: Prefixes to leave out.
+
+        Returns:
+            Counts of remote work and whether the estimate is partial.
+
+        Raises:
+            RootCauseError: Access or the scope is refused.
+
+        Example:
+            >>> cost = ws.connectors["Warehouse"].estimate(include=[["sales"]])
+        """
+        envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/estimate", json_body={"include": include or [], "exclude": exclude or []})
+        return cast(ConnectorEstimate, envelope["data"])
+
+    def mount(self, *, command_id: str, include: list[list[str]] | None = None, exclude: list[list[str]] | None = None) -> ConnectorMount:
+        """Mount or change this connector's scope in this workspace.
+
+        Args:
+            command_id: Stable identifier for this command; reuse it for a retry.
+            include: Catalogue prefixes to include; empty means all visible prefixes.
+            exclude: Prefixes to leave out.
+
+        Returns:
+            The mounted scope and its remote-work estimate. No rows are copied.
+
+        Raises:
+            RootCauseError: Connector or workspace write access, or the scope, is refused.
+
+        Example:
+            >>> mount = ws.connectors["Warehouse"].mount(command_id="sales-mount-1", include=[["sales"]])
+        """
+        envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/mount", json_body={"workspaceId": self._workspace_id, "commandId": command_id, "include": include or [], "exclude": exclude or []})
+        return cast(ConnectorMount, envelope["data"])
+
+    def unmount(self, *, command_id: str) -> ConnectorUnmounted:
+        """Remove this workspace's connector mount.
+
+        Removing its last mount deletes the relation sources after checking their
+        dependants. This needs full connector access and sources:delete scope;
+        connectors still mounted elsewhere retain their sources.
+
+        Args:
+            command_id: Stable command identifier, reused for retries.
+
+        Returns:
+            Whether a mount was removed and whether another workspace still mounts it.
+
+        Raises:
+            RootCauseError: Access or delete scope is missing, or dependent data
+                or trained twins prevent removing the mount.
+
+        Example:
+            >>> result = ws.connectors["Warehouse"].unmount(command_id="sales-unmount-1")
+        """
+        envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/unmount", json_body={"workspaceId": self._workspace_id, "commandId": command_id})
+        return cast(ConnectorUnmounted, envelope["data"])
+
+    def sync(self, table_id: str, *, command_id: str, accept_schema_change: bool = False) -> ConnectorRun:
+        """Resync a connector table in the background.
+
+        Args:
+            table_id: Existing table to refresh from this connector.
+            command_id: Stable command identifier, reused for retries.
+            accept_schema_change: Explicitly accept a changed remote schema.
+
+        Returns:
+            The existing pipeline run's identifier and target table; does not wait.
+
+        Raises:
+            RootCauseError: Access, the table binding or the schema change is refused.
+
+        Example:
+            >>> run = ws.connectors["Warehouse"].sync("table-id", command_id="sales-sync-1")
+        """
+        envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/sync", json_body={"tableId": table_id, "commandId": command_id, "acceptSchemaChange": accept_schema_change})
+        return cast(ConnectorRun, envelope["data"])
+
+    def materialise(self, selection: ConnectorSelection, *, command_id: str, mode: MaterialiseMode = "store", table_id: str | None = None, name: str | None = None, parent_id: str | None = None, write_mode: WriteMode | None = None, key_columns: list[str] | None = None) -> ConnectorRun:
+        """Store a selection or update an existing connector table in the background.
+
+        Args:
+            selection: Typed connector selection, including its type.
+            command_id: Stable command identifier, reused for retries.
+            mode: Store, replace, extend, resume or onDemand, as the connector offers.
+            table_id: Existing target for replace, extend or resume.
+            name: Name for a new table.
+            parent_id: Workspace folder link for a new table.
+            write_mode: How extend writes: append or merge.
+            key_columns: Columns matched by a merge.
+
+        Returns:
+            The background run identifier and target table, without waiting.
+
+        Raises:
+            RootCauseError: Access, the selection or the requested mode is refused.
+
+        Example:
+            >>> run = ws.connectors["Lake"].materialise({"type": "S3", "path": "sales.csv"}, name="Sales", command_id="sales-store-1")
+        """
+        body: dict[str, Any] = {"workspaceId": self._workspace_id, "commandId": command_id, "selection": selection, "mode": mode}
+        body.update({key: value for key, value in {"tableId": table_id, "name": name, "parentId": parent_id, "writeMode": write_mode, "keyColumns": key_columns}.items() if value is not None})
+        envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/materialise", json_body=body)
+        return cast(ConnectorRun, envelope["data"])
+
+    def copy(self, table_id: str, *, command_id: str) -> MountedFileCopy:
+        """Copy a mounted file into RootCause using its existing reading.
+
+        Args:
+            table_id: Mounted file's table identifier.
+            command_id: Stable command identifier, reused for retries.
+
+        Returns:
+            The copy offer and current state, including its pipeline run when present.
+            A file already copied or being copied is returned as it stands.
+
+        Raises:
+            RootCauseError: Access is refused or the table is not this connector's mounted file.
+
+        Example:
+            >>> copy = ws.connectors["Lake"].copy("file-table-id", command_id="sales-copy-1")
+        """
+        envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/copies", json_body={"tableId": table_id, "commandId": command_id})
+        return cast(MountedFileCopy, envelope["data"])
+
+    def copy_state(self, table_id: str) -> MountedFileCopy:
+        """Read a mounted file's copy offer and progress.
+
+        Args:
+            table_id: Mounted file's table identifier.
+
+        Returns:
+            Current copy state, with real row progress while copying.
+
+        Raises:
+            RootCauseError: Access is refused or the mounted file does not exist.
+
+        Example:
+            >>> state = ws.connectors["Lake"].copy_state("file-table-id")["copy"]["state"]
+        """
+        from urllib.parse import quote
+
+        table_path = quote(table_id, safe="")
+        envelope = self._transport.request("GET", f"/api/v1/connectors/{self.id}/copies/{table_path}")
+        return cast(MountedFileCopy, envelope["data"])
 
     def query(self, query: str, *, limit: int = 100, **config: Any) -> "pd.DataFrame":
         """Run custom SQL against the connected database and return sample rows.
@@ -612,6 +851,134 @@ class Workspace:
         )
         doc = envelope.get("data", envelope)
         return Connector(self._transport, self.id, doc)
+
+    def browse_sources(self, *, view: SourceCatalogView = "workspace", parent_id: str | None = None, search: str | None = None, cursor: str | None = None, limit: int = 50) -> SourceCatalogPage:
+        """Find sources and connectors visible to you, one catalogue page at a time.
+
+        Args:
+            view: Workspace sources or the organisation's shared sources.
+            parent_id: Folder or origin to open; omitted lists the root.
+            search: Text to match against source names, columns or connector names.
+            cursor: Opaque cursor from the previous page, with the same filters.
+            limit: Maximum entries per page, from 1 to 1000.
+
+        Returns:
+            Typed entries with source columns and folder links or connector status
+            and mount state. A cursor is present when another page exists.
+
+        Raises:
+            RootCauseError: Access is refused or a filter or cursor is invalid.
+
+        Example:
+            >>> page = ws.browse_sources(view="organisation", search="warehouse")
+            >>> names = [entry["name"] for entry in page["entries"]]
+        """
+        body = {"workspaceId": self.id, "view": view, "limit": limit}
+        body.update({key: value for key, value in {"parentId": parent_id, "search": search, "cursor": cursor}.items() if value is not None})
+        envelope = self._transport.request("POST", "/api/v1/connectors/catalogue/browse", json_body=body)
+        return cast(SourceCatalogPage, envelope["data"])
+
+    def register_connector(self, *, spec_url: str | None = None, catalog: ApiCatalog | None = None, name: str | None = None) -> Connector:
+        """Register a REST API without putting its credentials in Python.
+
+        Args:
+            spec_url: Specification URL read by the platform's catalogue resolver.
+            catalog: Manual typed API catalogue, including baseUrl, auth and endpoints;
+                provide exactly one of catalog and spec_url.
+            name: Connector name; omitted uses the catalogue title.
+
+        Returns:
+            A connector bound to this workspace. Use credential_flow to open its
+            secure sign-in form, then test it before using authenticated endpoints.
+
+        Raises:
+            RootCauseError: Access is refused or the catalogue cannot be registered.
+
+        Example:
+            >>> connector = ws.register_connector(spec_url="https://api.example.com/openapi.json", name="Metrics")
+            >>> flow = connector.credential_flow()
+        """
+        body: dict[str, Any] = {"workspaceId": self.id}
+        body.update({key: value for key, value in {"specUrl": spec_url, "catalog": catalog, "name": name}.items() if value is not None})
+        envelope = self._transport.request("POST", "/api/v1/connectors/registrations/register", json_body=body)
+        registered = cast(ConnectorRegistered, envelope["data"])
+        return Connector(self._transport, self.id, {**registered, "id": registered["connectorId"], "name": name or registered["connectorId"]})
+
+    def move_source(self, request: PublicMoveCommand) -> MoveCommandResult:
+        """Move a workspace link, create or rename a folder, or rename a source.
+
+        Args:
+            request: The typed move, createFolder, renameFolder or rename command.
+                Folder and link actions name their workspace; source renames name
+                the organisation's target. Actor and organisation are server-owned.
+
+        Returns:
+            The created or changed link or source identifier.
+
+        Raises:
+            RootCauseError: Access is refused, a link is outside the named workspace,
+                or the name or destination is invalid.
+
+        Example:
+            >>> moved = ws.move_source({"action": "move", "workspaceId": ws.id,
+            ...                         "linkId": "sales-link", "parentId": "reports-folder"})
+        """
+        envelope = self._transport.request("POST", "/api/v1/sources/commands/move", json_body=request)
+        return cast(MoveCommandResult, envelope["data"])
+
+    def unlink_sources(self, source_ids: list[str]) -> UnlinkCommandResult:
+        """Remove source links from this workspace while keeping the organisation's tables.
+
+        Args:
+            source_ids: Source or folder link identifiers to remove.
+
+        Returns:
+            Count and identifiers of removed links.
+
+        Raises:
+            RootCauseError: Access is refused or another workspace asset still reads a source.
+
+        Example:
+            >>> removed = ws.unlink_sources(["sales-table"])
+        """
+        envelope = self._transport.request("POST", "/api/v1/sources/commands/unlink", json_body={"workspaceId": self.id, "sourceIds": source_ids})
+        return cast(UnlinkCommandResult, envelope["data"])
+
+    def share_source(self, request: PublicShareCommand) -> PublicShareResult:
+        """Set who may use a source in the organisation.
+
+        Args:
+            request: Target identifier and complete access-rights list. An empty list unshares it.
+
+        Returns:
+            The target identifier and stored grants.
+
+        Raises:
+            RootCauseError: The caller lacks full access, or a grant is invalid.
+
+        Example:
+            >>> shared = ws.share_source({"targetId": "sales-table", "accessRights": []})
+        """
+        envelope = self._transport.request("POST", "/api/v1/sources/commands/share", json_body=request)
+        return cast(PublicShareResult, envelope["data"])
+
+    def set_ordering_columns(self, columns: list[OrderingColumnChoice]) -> SetOrderingColumnsResult:
+        """Choose stable ordering columns for live connector tables.
+
+        Args:
+            columns: Each table identifier and the column name its source declares.
+
+        Returns:
+            Choices set and per-table refusals; inspect both lists.
+
+        Raises:
+            RootCauseError: The caller cannot write one of the tables or the request is invalid.
+
+        Example:
+            >>> ordered = ws.set_ordering_columns([{"tableId": "sales-table", "column": "order_id"}])
+        """
+        envelope = self._transport.request("POST", "/api/v1/sources/commands/ordering-columns", json_body={"columns": columns})
+        return cast(SetOrderingColumnsResult, envelope["data"])
 
     def dataset(self, needle: str) -> Dataset:
         return self.datasets[needle]

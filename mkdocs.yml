@@ -39,6 +39,7 @@ nav:
   - Reference:
       - Top-level API: reference/index.md
       - Workspace and data: reference/workspace.md
+      - Connector contracts: reference/connector-contracts.md
       - Twin: reference/twin.md
       - Graph: reference/graph.md
       - Results: reference/results.md

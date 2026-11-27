@@ -18,3 +18,5 @@ relative for GitBook.
   page per module under `sdk-reference/`. The argument tables come from the
   `Args:` sections in the SDK's own docstrings, so edit those rather than the
   output.
+
+- [Sources from Connectors](sdk-sources-from-connectors.md): discover, mount, sync, copy, register securely and organise sources.

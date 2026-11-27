@@ -69,6 +69,7 @@ REFERENCE_PAGES: list[tuple[str, str, str, str]] = [
      "The module-level surface: session, workspace lookup, direct-mode entry points."),
     ("reference/workspace.md", "Workspace and data", "rootcause.workspace",
      "Workspaces and the data that lives in them: sources, data views, connectors."),
+    ("reference/connector-contracts.md", "Connector contracts", "rootcause.connector_contracts", "Generated request and result types for connector and source operations."),
     ("reference/twin.md", "Twin", "rootcause.twin",
      "Digital twins: forecast, simulate, intervene, score, update."),
     ("reference/graph.md", "Graph", "rootcause.graph",

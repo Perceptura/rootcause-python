@@ -65,6 +65,8 @@ EXCLUDED = {
 # Calls that change data but stay in the surface, because their ordinary use
 # reads. The host refuses the changing form; the note says which it is.
 KEPT_MUTATIONS = {
+    **{f"Connector.{name}": "the host confirms this write before dispatch" for name in ("mount", "unmount", "sync", "materialise", "copy", "credential_flow")},
+    **{f"Workspace.{name}": "the host confirms this write before dispatch" for name in ("move_source", "unlink_sources", "share_source", "set_ordering_columns", "register_connector")},
     "workspace": "create=True is refused by the host: a script finds a workspace, it does not make one",
 }
 
@@ -81,6 +83,7 @@ COMPUTE_POSTS = {
     "query",                 # Anchor SQL
     "preview-query",         # connector SQL preview, nothing stored
     "test",                  # connector credential check
+    "browse", "browse_sources", "describe", "preview", "estimate",
     "resolve",               # environment and group membership resolution
     "slice",                 # graph slice over a subset of environments
 }
@@ -124,7 +127,7 @@ class Package:
         self.classes: dict[str, griffe.Class] = {}
         for module in [package, *package.modules.values()]:
             for member in module.members.values():
-                if isinstance(member, griffe.Class) and not member.is_alias:
+                if isinstance(member, griffe.Class) and not member.is_alias and module.name != "connector_contracts":
                     if member.name in self.classes:
                         raise SystemExit(f"Two classes named {member.name}; the surface keys classes by name")
                     self.classes[member.name] = member
@@ -572,7 +575,9 @@ def build_stub(pkg: Package, surface: dict) -> str:
         *variables,
         "",
     ]
-    return "\n".join(header) + "\n" + text + "\n"
+    contracts = (REPO_ROOT / "rootcause" / "connector_contracts.py").read_text()
+    contracts = "\n".join(line for line in contracts.splitlines() if not line.startswith("from __future__"))
+    return "\n".join(header) + "\n" + contracts + "\n" + text + "\n"
 
 
 def build() -> tuple[str, str, Package]:
