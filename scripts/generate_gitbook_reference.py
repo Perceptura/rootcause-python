@@ -47,6 +47,7 @@ SECTIONS: list[tuple[str, str, str, str]] = [
     ("results", "Results", "rootcause.results", "The result objects twin operations hand back."),
     ("ontology", "Ontology", "rootcause.ontology", "Ontology concepts and queries over them."),
     ("interventions", "Interventions", "rootcause.interventions", "The intervention and metric helpers."),
+    ("ask", "Asking the user", "rootcause.ask", "Typed interactive prompts (`rc.ask`) and field builders (`rc.fields`)."),
     ("notebook-apps", "Notebook apps", "rootcause.jupyter", "Notebook host for the platform's interactive app bundles. Requires the `jupyter` extra."),
     ("exceptions", "Exceptions", "rootcause.errors", "The exception hierarchy every call raises from."),
 ]
@@ -58,7 +59,7 @@ EXCLUDE = {"compile_where", "compile_do"}
 # Names re-exported into `rootcause` but documented under their own module.
 TOP_LEVEL_ONLY_FUNCTIONS = [
     "login", "whoami", "workspaces", "workspace", "discover", "load_twin", "render_widget",
-    "auto_apps", "endpoint", "endpoints",
+    "auto_apps", "endpoint", "endpoints", "ask",
 ]
 
 

@@ -24,3 +24,4 @@ relative for GitBook.
 - [Background work and workspace discovery](sdk-background-and-discovery.md): jobs, usage, history, documentation and endpoint probes.
 - [Sources from Connectors](sdk-sources-from-connectors.md): discover, mount, sync, copy, register securely and organise sources.
 - [Ontology queries and repairs](sdk-ontology-queries.md) covers concepts, command previews and writes, the Foundational Ontologies Library, column facts and location enrichment.
+- [Asking the user](sdk-ask.md) covers `rc.ask(...)`, typed `rc.fields.*` builders, workspace resource and dependent column pickers, and `AskDeclined` / `AskTimedOut` handling.

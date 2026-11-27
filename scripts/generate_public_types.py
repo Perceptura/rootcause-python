@@ -9,7 +9,13 @@ import json
 from pathlib import Path
 
 
-ROOTS = ("BackgroundJob", "BackgroundJobCancellation", "ApiCatalog", "ApiEndpoint", "RestApiProbeConfig", "RequestBinding", "BindingVerification", "ResponseSample", "DatasetSearchItem", "DatasetRecommendations", "WorkspaceSystem", "ConversationSearch", "ConversationHistory", "DocumentationMatch", "DocumentationPage", "UsageQuery", "UsageReport")
+ROOTS = (
+    "BackgroundJob", "BackgroundJobCancellation", "ApiCatalog", "ApiEndpoint", "RestApiProbeConfig",
+    "RequestBinding", "BindingVerification", "ResponseSample", "DatasetSearchItem", "DatasetRecommendations",
+    "WorkspaceSystem", "ConversationSearch", "ConversationHistory", "DocumentationMatch", "DocumentationPage",
+    "UsageQuery", "UsageReport",
+    "AppCodeControlField", "AppCodeAsk", "AppCodeAskAnswer", "AppCodeAskOption", "AppCodeResourceKind",
+)
 
 
 def generate(schemas: dict, *, roots: tuple[str, ...] = ROOTS) -> str:

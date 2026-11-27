@@ -56,6 +56,7 @@ EXCLUDED = {
     "review": "a notebook view",
     "studio": "a notebook view",
     "endpoints": "the host reads an app's endpoints from app.py; a script has no use for the registry",
+    "set_ask_handler": "the host answers rc.ask; a script cannot replace the ask handler",
     "Connector.query": "runs SQL against an external database, outside the platform's own data",
     # A script reaches an asset by a literal reference it names (spec 011, R4),
     # so a collection only looks one up: it does not list what the person can see.
@@ -650,6 +651,18 @@ def build_stub(pkg: Package, surface: dict) -> str:
     body: list[str] = [value_types, *(ast.get_source_segment(wire, node) for node in ast.parse(wire).body if isinstance(node, ast.Assign))]
     for name, entry in surface["functions"].items():
         body.append(stub_signature(name, entry, method=False))
+    body += [
+        "",
+        "class AskDeclined(PermissionError): ...",
+        "class AskTimedOut(TimeoutError): ...",
+    ]
+    if "_Fields" in pkg.classes:
+        fields_cls = pkg.classes["_Fields"]
+        body += ["", "", "class _Fields:"]
+        for method_name, member in sorted(class_members(fields_cls).items()):
+            if isinstance(member, griffe.Function) and method_name != "__init__":
+                body.append(f"    {stub_signature(method_name, describe(pkg, member, fields_cls), method=True)}")
+        body += ["", "fields: _Fields"]
     for name, entry in surface["classes"].items():
         generic = next((str(b) for b in pkg.classes[name].bases if str(b).startswith("Generic[")), None)
         body += ["", "", f"class {name}({generic}):" if generic else f"class {name}:"]

@@ -28,8 +28,11 @@ from rootcause import direct as _direct
 from rootcause._public_types import UsageQuery, UsageReport, RestApiProbeConfig, ResponseSample
 from rootcause._display import auto_apps
 from rootcause._http import Transport, resolve_transport
+from rootcause.ask import ask, fields, set_ask_handler
 from rootcause.errors import (
     AnchorSqlError,
+    AskDeclined,
+    AskTimedOut,
     AuthenticationError,
     ConnectionFailedError,
     InvalidArgumentError,
@@ -322,6 +325,8 @@ __all__ = [
     "usage",
     "AnchorSqlError",
     "AnchorSqlResult",
+    "AskDeclined",
+    "AskTimedOut",
     "AuthenticationError",
     "ConnectionFailedError",
     "Connector",
@@ -349,11 +354,13 @@ __all__ = [
     "__version__",
     "add",
     "adjust_prob",
+    "ask",
     "at",
     "auto_apps",
     "discover",
     "endpoint",
     "endpoints",
+    "fields",
     "load_twin",
     "login",
     "mean_metrics",
@@ -365,6 +372,7 @@ __all__ = [
     "range",
     "render_widget",
     "set",
+    "set_ask_handler",
     "target",
     "whoami",
     "workspace",
