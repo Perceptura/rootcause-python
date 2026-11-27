@@ -111,6 +111,11 @@ KEPT_MUTATIONS = {
         for cls in ("Twin", "EnvSubset", "Group")
         for name in ("forecast", "intervene", "optimise", "root_cause", "explain", "anomalies", "best_action", "monitor")
     },
+    "test_endpoint": "ConnectorOperations.draftExtension sends an anonymous external probe after confirmation",
+    "Workspace.cancel_background_run": "JobOperations.cancel requests cancellation of an existing job after confirmation",
+    "Connector.test_endpoint": "ConnectorOperations.extension sends a brokered request to the external system after confirmation",
+    "Connector.propose_request_binding": "ConnectorOperations.extension proposes a request binding after confirmation; never saves it",
+    "Connector.verify_request_binding": "ConnectorOperations.extension sends verification requests after confirmation; never saves the binding",
 }
 
 # POST routes that compute an answer without changing anything the person owns.
@@ -158,6 +163,9 @@ def snake(name: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", "_", name.lstrip("_")).lower()
 
 
+WIRE_TYPE_MODULES = {"_reading_types", "_public_types"}
+
+
 class Package:
     """The package, its classes, and the routes each function reaches."""
 
@@ -168,10 +176,17 @@ class Package:
             for member in module.members.values():
                 if isinstance(member, griffe.Class) and not member.is_alias:
                     if member.name in self.classes:
+                        # Generated modules each carry the TypeSpec models they reach, so one model can appear twice.
+                        if self.classes[member.name].module.name in WIRE_TYPE_MODULES and module.name in WIRE_TYPE_MODULES:
+                            continue
                         raise SystemExit(f"Two classes named {member.name}; the surface keys classes by name")
                     self.classes[member.name] = member
+        # Generated wire models cross as values, never as host handles.
+        self.value_classes = {
+            name for name, cls in self.classes.items()
+            if cls.module.name in WIRE_TYPE_MODULES or any(str(base) in {"TypedDict", "typing.TypedDict"} for base in cls.bases)
+        }
         # A class that only subclasses a builtin (a link is a str) crosses as that builtin.
-        self.value_classes = {name for name, cls in self.classes.items() if cls.module.name == "_reading_types"}
         self.builtin_alias = {
             name: str(cls.bases[0])
             for name, cls in self.classes.items()
@@ -635,7 +650,8 @@ def build_stub(pkg: Package, surface: dict) -> str:
         "",
     ]
     contracts = (REPO_ROOT / "rootcause" / "_recipe_contracts.py").read_text().replace("from typing_extensions import", "from typing import")
-    return "\n".join(header) + "\n" + contracts + "\n" + text + "\n"
+    wire_types = (REPO_ROOT / "rootcause" / "_public_types.py").read_text().replace("from __future__ import annotations\n", "")
+    return "\n".join(header) + "\n" + contracts + "\n" + wire_types + "\n" + text + "\n"
 
 
 def build() -> tuple[str, str, Package]:

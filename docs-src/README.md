@@ -21,3 +21,4 @@ relative for GitBook.
   output.
 
 - [Readings, Excel and document extraction](sdk-readings-and-documents.md) covers file repair, workbook tables and document recipes.
+- [Background work and workspace discovery](sdk-background-and-discovery.md): jobs, usage, history, documentation and endpoint probes.

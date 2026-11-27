@@ -45,6 +45,12 @@ twin.ask("what happens to bookings if we cut trade shows entirely?")
 
 Repair CSV parsing, split Excel workbooks into tables, inspect formula findings, and extract or append document data with the [readings and documents guide](docs-src/sdk-readings-and-documents.md).
 
+## Background work and discovery
+
+Wait for or cancel background jobs, inspect organisation usage, find prepared datasets and application dependencies,
+search conversation history and product documentation, and probe HTTP endpoints through saved connectors.
+See [Background work and workspace discovery](docs-src/sdk-background-and-discovery.md).
+
 ## The power-user primitive
 
 Every simulation family is a wrapper over conditional sampling. The SDK exposes it raw:
