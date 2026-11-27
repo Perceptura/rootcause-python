@@ -35,6 +35,7 @@ from sdk_source import REPO_ROOT, load_package, package_functions
 OUT_DIR = REPO_ROOT / "rootcause" / "sandbox"
 SURFACE = OUT_DIR / "surface.json"
 STUB = OUT_DIR / "rootcause.pyi"
+RECIPE_OPERATIONS = json.loads((OUT_DIR / "recipe_operations.json").read_text())
 
 API_PREFIX = "/api/v1"
 HTTP_METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
@@ -86,6 +87,19 @@ KEPT_MUTATIONS = {
     "Group.update": "TwinOperations.updateEnvironmentGroup replaces membership after confirmation",
     "Group.rename": "TwinOperations.updateEnvironmentGroup renames a group after confirmation",
     "Group.delete": "TwinOperations.deleteEnvironmentGroup deletes a group after confirmation",
+    "Workspace.create_dataset": "TableOperations.createDataset creates a dataset after confirmation",
+    "Workspace.link_sources": "TableOperations.linkSources links sources into the workspace after confirmation",
+    "Dataset.update_definition": "TableOperations.updateDataset replaces the recipe definition after confirmation",
+    "Dataset.add_step": "RecipeOperations.addStep adds a recipe step after confirmation",
+    "Dataset.set_prep_override": "RecipeOperations.setPrepOverride sets a preparation override after confirmation",
+    "Dataset.clear_prep_override": "RecipeOperations.clearPrepOverride clears a preparation override after confirmation",
+    "Dataset.update_settings": "RecipeOperations.updateSettings changes recipe settings after confirmation",
+    "Dataset.set_version_setting": "RecipeOperations.setVersionSetting pins or follows an input version after confirmation",
+    "Dataset.build": "RecipeOperations.build freezes a new version after confirmation",
+    "Dataset.keep_materialised": "RecipeOperations.keepMaterialised keeps a version's rows after confirmation",
+    "Dataset.stop_keeping_materialised": "RecipeOperations.stopKeepingMaterialised releases a version's rows after confirmation",
+    "Dataset.archive": "RecipeOperations.archive archives the recipe after confirmation",
+    "Dataset.restore": "RecipeOperations.restore restores an archived recipe after confirmation",
     "Twin.predict": "SimulationOperations.execute stores a prediction run after confirmation",
     **{
         f"{cls}.{name}": "SimulationOperations.execute stores a simulation run after confirmation"
@@ -437,9 +451,21 @@ def describe(pkg: Package, fn: griffe.Function, cls: griffe.Class | None) -> dic
 
 
 def mutates(method: str, path: str) -> bool:
+    permission = recipe_permission(method, path)
+    if permission is not None:
+        return permission["access"] != "read"
     if method == "GET":
         return False
     return not (method == "POST" and path.rsplit("/", 1)[-1] in COMPUTE_POSTS)
+
+
+def recipe_permission(method: str, path: str) -> dict | None:
+    """Resolve a generated contract row independent of path parameter spelling."""
+    route = re.sub(r"\{[^{}]+\}", "{}", f"{method} {API_PREFIX}{path}")
+    for template, permission in RECIPE_OPERATIONS.items():
+        if re.sub(r"\{[^{}]+\}", "{}", template) == route:
+            return permission
+    return None
 
 
 def attribute_type(pkg: Package, attr: griffe.Attribute, cls: griffe.Class) -> str:
@@ -600,7 +626,8 @@ def build_stub(pkg: Package, surface: dict) -> str:
         *variables,
         "",
     ]
-    return "\n".join(header) + "\n" + text + "\n"
+    contracts = (REPO_ROOT / "rootcause" / "_recipe_contracts.py").read_text().replace("from typing_extensions import", "from typing import")
+    return "\n".join(header) + "\n" + contracts + "\n" + text + "\n"
 
 
 def build() -> tuple[str, str, Package]:

@@ -725,10 +725,393 @@
     },
     "Dataset": {
       "methods": {
+        "add_step": {
+          "params": [
+            {
+              "name": "step",
+              "type": "Operation",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "position",
+              "type": "int | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "idempotency_key",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "RecipeState",
+          "routes": [
+            [
+              "POST",
+              "/recipes/{dataset_id}/steps"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "archive": {
+          "params": [
+            {
+              "name": "idempotency_key",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "RecipeState",
+          "routes": [
+            [
+              "POST",
+              "/recipes/{dataset_id}/archive"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "build": {
+          "params": [
+            {
+              "name": "force",
+              "type": "bool",
+              "default": "False",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "on_stale",
+              "type": "OnStale | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "idempotency_key",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "BuildResponse",
+          "routes": [
+            [
+              "POST",
+              "/recipes/{dataset_id}/build"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "build_job": {
+          "params": [
+            {
+              "name": "job_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "JobStatus",
+          "routes": [
+            [
+              "GET",
+              "/recipes/jobs/{job_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "check_stale": {
+          "params": [
+            {
+              "name": "version_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "StaleCheck",
+          "routes": [
+            [
+              "POST",
+              "/recipes/versions/{version_id}/stale"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "clear_prep_override": {
+          "params": [
+            {
+              "name": "key",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "idempotency_key",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "RecipeState",
+          "routes": [
+            [
+              "DELETE",
+              "/recipes/{dataset_id}/prep-overrides/{quote_key_safe}"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "draft": {
+          "params": [],
+          "returns": "Draft",
+          "routes": [
+            [
+              "GET",
+              "/recipes/{dataset_id}/draft"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "holders": {
+          "params": [
+            {
+              "name": "version_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "HoldersResponse",
+          "routes": [
+            [
+              "GET",
+              "/recipes/versions/{version_id}/holders"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "keep_materialised": {
+          "params": [
+            {
+              "name": "version_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "idempotency_key",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "HoldersResponse",
+          "routes": [
+            [
+              "PUT",
+              "/recipes/versions/{version_id}/keep-materialised"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "link": {
           "params": [],
           "returns": "str",
           "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "prepare_rows": {
+          "params": [
+            {
+              "name": "version_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "output_fingerprint",
+              "type": "str | None",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "rows",
+              "type": "list[dict[str, Any]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "columns",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "pinned",
+              "type": "bool | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "PrepareRowsResponse",
+          "routes": [
+            [
+              "POST",
+              "/recipes/versions/{version_id}/prepare-rows"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "preview": {
+          "params": [
+            {
+              "name": "sample_rows",
+              "type": "int",
+              "default": "100",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "row_limit",
+              "type": "int",
+              "default": "100",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "PreviewResponse",
+          "routes": [
+            [
+              "POST",
+              "/recipes/{dataset_id}/preview"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "read_rows": {
+          "params": [
+            {
+              "name": "version_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "columns",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "offset",
+              "type": "int",
+              "default": "0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "limit",
+              "type": "int",
+              "default": "100",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "entity_filter",
+              "type": "dict[str, list[Any]] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "time_range",
+              "type": "TimeRange | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SliceResponse",
+          "routes": [
+            [
+              "POST",
+              "/recipes/versions/{version_id}/slice"
+            ]
+          ],
           "mutates": false,
           "long_running": false,
           "sandbox_return": "value"
@@ -763,6 +1146,134 @@
           "long_running": false,
           "sandbox_return": "value"
         },
+        "restore": {
+          "params": [
+            {
+              "name": "idempotency_key",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "RecipeState",
+          "routes": [
+            [
+              "POST",
+              "/recipes/{dataset_id}/restore"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "set_prep_override": {
+          "params": [
+            {
+              "name": "key",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "value",
+              "type": "PrepOverride",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "idempotency_key",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "RecipeState",
+          "routes": [
+            [
+              "PUT",
+              "/recipes/{dataset_id}/prep-overrides/{quote_key_safe}"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "set_version_setting": {
+          "params": [
+            {
+              "name": "container_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "mode",
+              "type": "ContainerVersionSettingBody",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "idempotency_key",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ContainerVersionSetting",
+          "routes": [
+            [
+              "PUT",
+              "/recipes/{dataset_id}/containers/{container_id}/version-setting"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "stop_keeping_materialised": {
+          "params": [
+            {
+              "name": "version_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "idempotency_key",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "HoldersResponse",
+          "routes": [
+            [
+              "DELETE",
+              "/recipes/versions/{version_id}/keep-materialised"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "to_frame": {
           "params": [],
           "returns": "list[dict[str, Any]]",
@@ -775,6 +1286,194 @@
           "mutates": false,
           "long_running": false,
           "sandbox_return": "records"
+        },
+        "trace_cells": {
+          "params": [
+            {
+              "name": "version_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "columns",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "offset",
+              "type": "int",
+              "default": "0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "limit",
+              "type": "int",
+              "default": "100",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "entity_filter",
+              "type": "dict[str, list[Any]] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "time_range",
+              "type": "TimeRange | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "TraceResponse",
+          "routes": [
+            [
+              "POST",
+              "/recipes/versions/{version_id}/trace"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "update_definition": {
+          "params": [
+            {
+              "name": "changes",
+              "type": "PublicDatasetUpdate",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "DatasetDocument",
+          "routes": [
+            [
+              "PATCH",
+              "/workspaces/{workspace_id}/datasets/{dataset_id}"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "update_settings": {
+          "params": [
+            {
+              "name": "settings",
+              "type": "SettingsPatchBody",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "idempotency_key",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "RecipeState",
+          "routes": [
+            [
+              "PATCH",
+              "/recipes/{dataset_id}/settings"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "version": {
+          "params": [
+            {
+              "name": "version_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "TableStateRecord",
+          "routes": [
+            [
+              "GET",
+              "/recipes/versions/{version_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "version_setting": {
+          "params": [
+            {
+              "name": "container_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "ContainerVersionSetting",
+          "routes": [
+            [
+              "GET",
+              "/recipes/{dataset_id}/containers/{container_id}/version-setting"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "versions": {
+          "params": [
+            {
+              "name": "cursor",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "limit",
+              "type": "int | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "VersionPage",
+          "routes": [
+            [
+              "GET",
+              "/recipes/{dataset_id}/versions"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
         }
       },
       "attributes": {
@@ -4629,6 +5328,90 @@
     },
     "Workspace": {
       "methods": {
+        "check_dataset": {
+          "params": [
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "sources",
+              "type": "list[PublicRecipeSource]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "operations",
+              "type": "list[Operation]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "CreateChecked",
+          "routes": [
+            [
+              "POST",
+              "/recipes/check"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "create_dataset": {
+          "params": [
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "sources",
+              "type": "list[PublicRecipeSource]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "operations",
+              "type": "list[Operation]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "idempotency_key",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "DatasetDocument",
+          "routes": [
+            [
+              "POST",
+              "/workspaces/{workspace_id}/datasets"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "create_twin": {
           "params": [
             {
@@ -4729,6 +5512,36 @@
           "long_running": false,
           "sandbox_return": "value"
         },
+        "link_sources": {
+          "params": [
+            {
+              "name": "source_ids",
+              "type": "list[str]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "parent_source_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "LinkSourcesResult",
+          "routes": [
+            [
+              "POST",
+              "/workspaces/{workspace_id}/sources/link"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "list_simulations": {
           "params": [
             {
@@ -4779,6 +5592,52 @@
           "mutates": false,
           "long_running": false,
           "sandbox_return": "handle"
+        },
+        "query_sql": {
+          "params": [
+            {
+              "name": "sql",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "table_ids",
+              "type": "list[str]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "limit",
+              "type": "int",
+              "default": "100",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "offset",
+              "type": "int | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "TableQueryResponse",
+          "routes": [
+            [
+              "POST",
+              "/recipes/query"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
         },
         "scored_rows": {
           "params": [
@@ -5045,6 +5904,19 @@
     "Group.update": "TwinOperations.updateEnvironmentGroup replaces membership after confirmation",
     "Group.rename": "TwinOperations.updateEnvironmentGroup renames a group after confirmation",
     "Group.delete": "TwinOperations.deleteEnvironmentGroup deletes a group after confirmation",
+    "Workspace.create_dataset": "TableOperations.createDataset creates a dataset after confirmation",
+    "Workspace.link_sources": "TableOperations.linkSources links sources into the workspace after confirmation",
+    "Dataset.update_definition": "TableOperations.updateDataset replaces the recipe definition after confirmation",
+    "Dataset.add_step": "RecipeOperations.addStep adds a recipe step after confirmation",
+    "Dataset.set_prep_override": "RecipeOperations.setPrepOverride sets a preparation override after confirmation",
+    "Dataset.clear_prep_override": "RecipeOperations.clearPrepOverride clears a preparation override after confirmation",
+    "Dataset.update_settings": "RecipeOperations.updateSettings changes recipe settings after confirmation",
+    "Dataset.set_version_setting": "RecipeOperations.setVersionSetting pins or follows an input version after confirmation",
+    "Dataset.build": "RecipeOperations.build freezes a new version after confirmation",
+    "Dataset.keep_materialised": "RecipeOperations.keepMaterialised keeps a version's rows after confirmation",
+    "Dataset.stop_keeping_materialised": "RecipeOperations.stopKeepingMaterialised releases a version's rows after confirmation",
+    "Dataset.archive": "RecipeOperations.archive archives the recipe after confirmation",
+    "Dataset.restore": "RecipeOperations.restore restores an archived recipe after confirmation",
     "Twin.predict": "SimulationOperations.execute stores a prediction run after confirmation",
     "Twin.forecast": "SimulationOperations.execute stores a simulation run after confirmation",
     "Twin.intervene": "SimulationOperations.execute stores a simulation run after confirmation",

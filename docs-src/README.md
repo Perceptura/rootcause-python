@@ -12,6 +12,7 @@ mkdocs build rewrites those to absolute docs.rootcause.ai URLs, and leaves them
 relative for GitBook.
 
 - `sdk-getting-started.md` is the top page: what the SDK is, plus the quickstart.
+- [sdk-recipes.md](sdk-recipes.md) covers source linking, recipe edits, builds, frozen versions, preparation and table SQL.
 - The API reference is not here: `scripts/generate_gitbook_reference.py` builds
   it from the docstrings on every pipeline run. It publishes a landing page at
   `sdk-api-reference.md`, the path the hand-written page used to occupy, plus one
