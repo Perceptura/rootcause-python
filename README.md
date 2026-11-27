@@ -40,6 +40,12 @@ fc.to_frame()                                # tidy long format, straight to pan
 twin.ask("what happens to bookings if we cut trade shows entirely?")
 ```
 
+## Background work and discovery
+
+Wait for or cancel background jobs, inspect organisation usage, find prepared datasets and application dependencies,
+search conversation history and product documentation, and probe HTTP endpoints through saved connectors.
+See [Background work and workspace discovery](docs-src/sdk-background-and-discovery.md).
+
 ## The power-user primitive
 
 Every simulation family is a wrapper over conditional sampling. The SDK exposes it raw:

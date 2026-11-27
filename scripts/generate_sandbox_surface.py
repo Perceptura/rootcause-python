@@ -65,7 +65,12 @@ EXCLUDED = {
 # Calls that change data but stay in the surface, because their ordinary use
 # reads. The host refuses the changing form; the note says which it is.
 KEPT_MUTATIONS = {
+    "test_endpoint": "Requires confirmation before sending an anonymous external probe",
     "workspace": "create=True is refused by the host: a script finds a workspace, it does not make one",
+    "Workspace.cancel_background_run": "Requires confirmation before requesting cancellation of an existing job",
+    "Connector.test_endpoint": "Requires confirmation before a brokered request reaches the external system",
+    "Connector.propose_request_binding": "Uses the write-scoped connector extension operation; never saves the proposal",
+    "Connector.verify_request_binding": "Requires confirmation before external verification requests; never saves the binding",
 }
 
 MUTATION = "changes data; scripts in this stage read and simulate only"
@@ -143,9 +148,12 @@ class Package:
     def class_of(self, annotation: object) -> griffe.Class | None:
         """The first package class an annotation names: `Source | None` is a Source."""
         for name in re.findall(r"[A-Za-z_]\w*", str(annotation or "")):
-            if name in self.classes and name not in self.builtin_alias:
+            if name in self.classes and name not in self.builtin_alias and not self.is_value_type(name):
                 return self.classes[name]
         return None
+
+    def is_value_type(self, name: str) -> bool:
+        return name in self.classes and any(str(base) in {"TypedDict", "typing.TypedDict"} for base in self.classes[name].bases)
 
     def member(self, cls: griffe.Class, name: str, after: griffe.Class | None = None) -> griffe.Object | None:
         """`name` on `cls` or the first base that has it; `after` skips up the MRO, as super() does."""
@@ -459,7 +467,7 @@ def build_surface(pkg: Package) -> dict:
     def reach(*annotations: object) -> None:
         for annotation in annotations:
             for name in re.findall(r"[A-Za-z_]\w*", str(annotation or "")):
-                if name in pkg.classes and name not in pkg.builtin_alias:
+                if name in pkg.classes and name not in pkg.builtin_alias and not pkg.is_value_type(name):
                     queue.append(pkg.classes[name])
 
     def add(qualified: str, fn: griffe.Function, cls: griffe.Class | None) -> dict | None:
@@ -572,7 +580,8 @@ def build_stub(pkg: Package, surface: dict) -> str:
         *variables,
         "",
     ]
-    return "\n".join(header) + "\n" + text + "\n"
+    wire_types = (REPO_ROOT / "rootcause" / "_public_types.py").read_text().replace("from __future__ import annotations\n", "")
+    return "\n".join(header) + "\n" + wire_types + "\n" + text + "\n"
 
 
 def build() -> tuple[str, str, Package]:

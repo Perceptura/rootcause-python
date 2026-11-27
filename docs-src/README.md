@@ -18,3 +18,5 @@ relative for GitBook.
   page per module under `sdk-reference/`. The argument tables come from the
   `Args:` sections in the SDK's own docstrings, so edit those rather than the
   output.
+
+- [Background work and workspace discovery](sdk-background-and-discovery.md): jobs, usage, history, documentation and endpoint probes.

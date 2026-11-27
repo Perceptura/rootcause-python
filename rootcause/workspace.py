@@ -1,12 +1,14 @@
 """Platform-mode handles: a workspace and the sources, views, and connectors in it."""
 
 import difflib
+import math
 import time
 from collections.abc import Callable, Iterator
-from typing import TYPE_CHECKING, Any, Generic, TypeVar
+from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast
 
 from rootcause import _guard
-from rootcause._http import Transport, expect, poll_job
+from rootcause._http import Transport, _poll, expect, poll_job
+from rootcause._public_types import ApiCatalog, ApiEndpoint, BackgroundJob, BackgroundJobCancellation, BindingVerification, RequestBinding, ResponseSample, RestApiProbeConfig, DatasetSearchItem, DatasetRecommendations, WorkspaceSystem, ConversationSearch, ConversationHistory, DocumentationMatch, DocumentationPage
 from rootcause.errors import (
     InvalidArgumentError,
     MalformedResponseError,
@@ -272,6 +274,101 @@ class Connector:
         """Validate that the stored credentials can reach the external system."""
         envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/test")
         return envelope.get("data", envelope)
+
+    def api_catalog(self) -> ApiCatalog | None:
+        """Read the saved REST endpoint catalog without making an external request.
+
+        Args:
+            None. This handle identifies the connector.
+
+        Returns:
+            The catalog and its typed endpoint entries, or None when none is
+            stored. Authentication settings are never returned.
+
+        Raises:
+            RootCauseApiError: The connector is inaccessible. Requires
+                `connectors:read` on this connector.
+
+        Example:
+            ```python
+            catalog = connector.api_catalog()
+            if catalog:
+                endpoint = next(e for e in catalog["endpoints"] if e["method"] == "GET")
+                print(connector.propose_request_binding(endpoint))
+            ```
+        """
+        result = self._transport.request("GET", f"/api/v1/connectors/{self.id}/catalog")
+        return cast(ApiCatalog | None, result.get("catalog"))
+
+    def test_endpoint(self, config: RestApiProbeConfig) -> ResponseSample:
+        """Read one response from a saved REST connector without importing it.
+
+        Args:
+            config: REST selection, including the path, parameter values and
+                optional data accessor. This handle supplies the connector id.
+
+        Returns:
+            The scrubbed response and candidate record locations with previews.
+
+        Raises:
+            RootCauseApiError: The connector is inaccessible or the probe fails.
+                Requires `connectors:write`; credentials remain in the broker.
+
+        Example:
+            ```python
+            sample = connector.test_endpoint({"type": "REST API", "path": "/items"})
+            print(sample["candidates"])
+            ```
+        """
+        result = self._transport.request("POST", f"/api/v1/connectors/{self.id}/extensions", json_body={"extension": {"name": "responseSample", "config": {**config, "connectorId": self.id}}}, max_attempts=1)
+        return cast(ResponseSample, result["sample"])
+
+    def propose_request_binding(self, endpoint: ApiEndpoint) -> RequestBinding | None:
+        """Propose how a catalog endpoint carries time, entity and location.
+
+        Args:
+            endpoint: A GET endpoint from the connector's API catalog.
+
+        Returns:
+            A candidate binding, or None when the catalog provides no binding.
+            The proposal is neither verified nor saved.
+
+        Raises:
+            RootCauseApiError: Access or the connector operation is refused.
+
+        Example:
+            ```python
+            binding = connector.propose_request_binding(endpoint)
+            if binding:
+                print(connector.verify_request_binding(endpoint, binding))
+            ```
+        """
+        result = self._transport.request("POST", f"/api/v1/connectors/{self.id}/extensions", json_body={"extension": {"name": "requestBindingPrefill", "endpoint": endpoint}}, max_attempts=1)
+        return cast(RequestBinding | None, result.get("binding"))
+
+    def verify_request_binding(self, endpoint: ApiEndpoint, binding: RequestBinding) -> BindingVerification:
+        """Verify a proposed request binding against the real API.
+
+        Args:
+            endpoint: Endpoint whose parameter names the binding uses.
+            binding: Candidate from `propose_request_binding`, or an edited
+                proposal based on the endpoint and its sample.
+
+        Returns:
+            Verification checks, sample rows and corrections. Nothing is saved.
+
+        Raises:
+            RootCauseApiError: The connector or its upstream API refuses the
+                probe. Requires `connectors:write` and host confirmation.
+
+        Example:
+            ```python
+            receipt = connector.verify_request_binding(endpoint, binding)
+            print(receipt["ok"], receipt["checks"])
+            ```
+        """
+        result = self._transport.request("POST", f"/api/v1/connectors/{self.id}/extensions", json_body={"extension": {"name": "requestBindingVerify", "endpoint": endpoint, "binding": binding}}, max_attempts=1)
+        return cast(BindingVerification, result["verification"])
 
     def browse(self, level: str, **context: str) -> Any:
         """Walk the external system's hierarchy one level at a time.
@@ -621,6 +718,225 @@ class Workspace:
 
     def twin(self, needle: str) -> Twin:
         return self.twins[needle]
+
+    def search_datasets(self, query: str = "", *, limit: int = 10) -> list[DatasetSearchItem]:
+        """Find datasets by their name or description.
+
+        Args:
+            query: Words to match. Empty lists recent datasets.
+            limit: Maximum results, from 1 to 50.
+
+        Returns:
+            Visible dataset identifiers and summaries.
+
+        Raises:
+            RootCauseApiError: The platform refuses the read or is unavailable.
+
+        Example:
+            >>> ws.search_datasets("orders")
+        """
+        return cast(list[DatasetSearchItem], self._transport.request("GET", f"/api/v1/workspaces/{self.id}/datasets/search", params={"query": query, "limit": limit})["data"])
+
+    def recommended_views(self) -> DatasetRecommendations:
+        """Find sources that can be joined or stacked.
+
+        Args:
+            None.
+
+        Returns:
+            Ontology recommendations; this does not create a dataset.
+
+        Raises:
+            RootCauseApiError: The platform refuses the read or is unavailable.
+
+        Example:
+            >>> ws.recommended_views()["recommendedViews"]
+        """
+        return cast(DatasetRecommendations, self._transport.request("GET", f"/api/v1/workspaces/{self.id}/datasets/recommended")["data"])
+
+    def describe_system(self) -> WorkspaceSystem:
+        """Describe the published application graph in this workspace.
+
+        Args:
+            None.
+
+        Returns:
+            Applications, their dependencies and any cycles.
+
+        Raises:
+            RootCauseApiError: The platform refuses the read or is unavailable.
+
+        Example:
+            >>> ws.describe_system()["nodes"]
+        """
+        return cast(WorkspaceSystem, self._transport.request("GET", f"/api/v1/workspaces/{self.id}/system"))
+
+    def search_conversations(self, query: str = "", *, limit: int = 10, exclude_session_id: str | None = None) -> ConversationSearch:
+        """Search recent conversation titles and message content.
+
+        Args:
+            query: Words to match in the latest 50 conversations.
+            limit: Maximum matches, from 1 to 50.
+            exclude_session_id: Optional current conversation to omit.
+
+        Returns:
+            Matching summaries and the number of conversations inspected.
+
+        Raises:
+            RootCauseApiError: The platform refuses the read or is unavailable.
+
+        Example:
+            >>> ws.search_conversations("revenue forecast")
+        """
+        params = {"query": query, "limit": limit}
+        if exclude_session_id is not None:
+            params["excludeSessionId"] = exclude_session_id
+        return cast(ConversationSearch, self._transport.request("GET", f"/api/v1/workspaces/{self.id}/conversations", params=params))
+
+    def conversation(self, session_id: str) -> ConversationHistory:
+        """Read a conversation in this workspace.
+
+        Args:
+            session_id: Identifier returned by search_conversations.
+
+        Returns:
+            Messages with their text and tool names, without tool inputs.
+
+        Raises:
+            RootCauseApiError: The platform refuses the read or is unavailable.
+
+        Example:
+            >>> ws.conversation("session-id")["messages"]
+        """
+        return cast(ConversationHistory, self._transport.request("GET", f"/api/v1/workspaces/{self.id}/conversations/{session_id}"))
+
+    def search_docs(self, query: str, *, limit: int = 5) -> list[DocumentationMatch]:
+        """Search the current RootCause product documentation.
+
+        Args:
+            query: Words to search.
+            limit: Maximum results, from 1 to 20.
+
+        Returns:
+            Matching page identifiers, URLs and snippets.
+
+        Raises:
+            RootCauseApiError: Access is refused or the service is unavailable.
+
+        Example:
+            >>> ws.search_docs("causal discovery")
+        """
+        return cast(list[DocumentationMatch], self._transport.request("GET", f"/api/v1/workspaces/{self.id}/documentation/search", params={"query": query, "limit": limit})["data"])
+
+
+    def documentation_page(self, page_id: str) -> DocumentationPage:
+        """Read a product documentation page.
+
+        Args:
+            page_id: Identifier returned by search_docs.
+
+        Returns:
+            Markdown up to 12000 characters and an explicit truncated flag.
+
+        Raises:
+            RootCauseApiError: Access is refused or the service is unavailable.
+
+        Example:
+            >>> ws.documentation_page("page-id")["markdown"]
+        """
+        return cast(DocumentationPage, self._transport.request("GET", f"/api/v1/workspaces/{self.id}/documentation/{page_id}"))
+
+
+    def background_runs(self, *, entity_id: str | None = None, active_only: bool = False, limit: int = 50) -> list[BackgroundJob]:
+        """List recent background work in this workspace.
+
+        Args:
+            entity_id: Restrict jobs to one source, dataset or twin.
+            active_only: Return only pending and running jobs.
+            limit: Maximum jobs to return, from 1 to 200.
+
+        Returns:
+            Jobs with their status, progress and stored results when available.
+
+        Raises:
+            RootCauseApiError: The credential cannot read this workspace's jobs.
+
+        Example:
+            ```python
+            for run in ws.background_runs(active_only=True):
+                print(run["id"], run["status"])
+            ```
+        """
+        params = {"activeOnly": str(active_only).lower(), "limit": limit}
+        if entity_id is not None:
+            params["entityId"] = entity_id
+        return cast(list[BackgroundJob], self._transport.request("GET", f"/api/v1/workspaces/{self.id}/jobs", params=params)["data"])
+
+    def background_run(self, run_id: str) -> BackgroundJob:
+        """Read a background job without waiting.
+
+        Args:
+            run_id: Job id returned by the operation that started it.
+
+        Returns:
+            Current status, progress, failure and stored result.
+
+        Raises:
+            RootCauseApiError: The job is missing or outside this workspace.
+
+        Example:
+            ```python
+            print(ws.background_run("run-id")["status"])
+            ```
+        """
+        return cast(BackgroundJob, self._transport.request("GET", f"/api/v1/workspaces/{self.id}/jobs/{run_id}")["data"])
+
+    def wait_for_background_run(self, run_id: str, *, timeout: float = 300.0) -> BackgroundJob:
+        """Wait for an existing job to complete, fail or be cancelled.
+
+        Args:
+            run_id: Job id to wait for; this never starts work again.
+            timeout: Positive finite number of seconds to wait.
+
+        Returns:
+            The terminal job, including its stored result or failure.
+
+        Raises:
+            ValueError: The timeout is not positive and finite.
+            JobTimeoutError: The wait expired; the job keeps running.
+            RootCauseApiError: Reading the job was refused.
+
+        Example:
+            ```python
+            run = ws.wait_for_background_run("run-id", timeout=600)
+            print(run["status"], run.get("result"))
+            ```
+        """
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError("timeout must be positive and finite")
+        return cast(BackgroundJob, _poll(self._transport, f"/api/v1/workspaces/{self.id}/jobs/{run_id}", run_id, "Job", label="background run", interval=1.0, timeout=timeout, raise_on_failure=False, registration_grace=0))
+
+    def cancel_background_run(self, run_id: str) -> BackgroundJobCancellation:
+        """Request cancellation of a background job.
+
+        Args:
+            run_id: Job to stop in this workspace.
+
+        Returns:
+            The cancellation acknowledgement and source-query outcome. Use
+            `wait_for_background_run` to establish the terminal status.
+
+        Raises:
+            RootCauseApiError: Cancellation is forbidden, unsupported, or the
+                job already ended. Requires the `jobs:cancel` scope.
+
+        Example:
+            ```python
+            ws.cancel_background_run("run-id")
+            print(ws.wait_for_background_run("run-id")["status"])
+            ```
+        """
+        return cast(BackgroundJobCancellation, self._transport.request("POST", f"/api/v1/workspaces/{self.id}/jobs/{run_id}/cancel", max_attempts=1)["data"])
 
     def upload(self, frame: "pd.DataFrame", name: str, *, wait: bool = True, timeout: float = 600.0) -> Source:
         """Upload a DataFrame as a new source (parquet on the wire, full ingest server-side).

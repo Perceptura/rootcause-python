@@ -414,6 +414,58 @@
       "long_running": false,
       "sandbox_return": "value"
     },
+    "test_endpoint": {
+      "params": [
+        {
+          "name": "base_url",
+          "type": "str",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": true
+        },
+        {
+          "name": "config",
+          "type": "RestApiProbeConfig",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        }
+      ],
+      "returns": "ResponseSample",
+      "routes": [
+        [
+          "POST",
+          "/connectors/drafts/extensions"
+        ]
+      ],
+      "mutates": true,
+      "long_running": false,
+      "sandbox_return": "value"
+    },
+    "usage": {
+      "params": [
+        {
+          "name": "query",
+          "type": "UsageQuery",
+          "default": null,
+          "kind": "positional_or_keyword",
+          "asset_id": false,
+          "egress": false
+        }
+      ],
+      "returns": "UsageReport",
+      "routes": [
+        [
+          "POST",
+          "/usage/query"
+        ]
+      ],
+      "mutates": false,
+      "long_running": false,
+      "sandbox_return": "value"
+    },
     "whoami": {
       "params": [],
       "returns": "dict[str, Any]",
@@ -661,6 +713,19 @@
     },
     "Connector": {
       "methods": {
+        "api_catalog": {
+          "params": [],
+          "returns": "ApiCatalog | None",
+          "routes": [
+            [
+              "GET",
+              "/connectors/{connector_id}/catalog"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "browse": {
           "params": [
             {
@@ -691,6 +756,28 @@
           "long_running": false,
           "sandbox_return": "value"
         },
+        "propose_request_binding": {
+          "params": [
+            {
+              "name": "endpoint",
+              "type": "ApiEndpoint",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "RequestBinding | None",
+          "routes": [
+            [
+              "POST",
+              "/connectors/{connector_id}/extensions"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "test": {
           "params": [],
           "returns": "dict[str, Any]",
@@ -701,6 +788,58 @@
             ]
           ],
           "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "test_endpoint": {
+          "params": [
+            {
+              "name": "config",
+              "type": "RestApiProbeConfig",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ResponseSample",
+          "routes": [
+            [
+              "POST",
+              "/connectors/{connector_id}/extensions"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "verify_request_binding": {
+          "params": [
+            {
+              "name": "endpoint",
+              "type": "ApiEndpoint",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "binding",
+              "type": "RequestBinding",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "BindingVerification",
+          "routes": [
+            [
+              "POST",
+              "/connectors/{connector_id}/extensions"
+            ]
+          ],
+          "mutates": true,
           "long_running": false,
           "sandbox_return": "value"
         }
@@ -4144,6 +4283,110 @@
     },
     "Workspace": {
       "methods": {
+        "background_run": {
+          "params": [
+            {
+              "name": "run_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "BackgroundJob",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/jobs/{run_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "background_runs": {
+          "params": [
+            {
+              "name": "entity_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "active_only",
+              "type": "bool",
+              "default": "False",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "limit",
+              "type": "int",
+              "default": "50",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "list[BackgroundJob]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/jobs"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "cancel_background_run": {
+          "params": [
+            {
+              "name": "run_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "BackgroundJobCancellation",
+          "routes": [
+            [
+              "POST",
+              "/workspaces/{workspace_id}/jobs/{run_id}/cancel"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "conversation": {
+          "params": [
+            {
+              "name": "session_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "ConversationHistory",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/conversations/{session_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "dataset": {
           "params": [
             {
@@ -4166,10 +4409,156 @@
           "long_running": false,
           "sandbox_return": "handle"
         },
+        "describe_system": {
+          "params": [],
+          "returns": "WorkspaceSystem",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/system"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "documentation_page": {
+          "params": [
+            {
+              "name": "page_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "DocumentationPage",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/documentation/{page_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "link": {
           "params": [],
           "returns": "str",
           "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "recommended_views": {
+          "params": [],
+          "returns": "DatasetRecommendations",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/datasets/recommended"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "search_conversations": {
+          "params": [
+            {
+              "name": "query",
+              "type": "str",
+              "default": "''",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "limit",
+              "type": "int",
+              "default": "10",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "exclude_session_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "ConversationSearch",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/conversations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "search_datasets": {
+          "params": [
+            {
+              "name": "query",
+              "type": "str",
+              "default": "''",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "limit",
+              "type": "int",
+              "default": "10",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "list[DatasetSearchItem]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/datasets/search"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "search_docs": {
+          "params": [
+            {
+              "name": "query",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "limit",
+              "type": "int",
+              "default": "5",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "list[DocumentationMatch]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/documentation/search"
+            ]
+          ],
           "mutates": false,
           "long_running": false,
           "sandbox_return": "value"
@@ -4217,6 +4606,36 @@
           "mutates": false,
           "long_running": false,
           "sandbox_return": "handle"
+        },
+        "wait_for_background_run": {
+          "params": [
+            {
+              "name": "run_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "300.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "BackgroundJob",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/jobs/{run_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": true,
+          "sandbox_return": "value"
         }
       },
       "attributes": {
@@ -4393,6 +4812,11 @@
     "render_widget": "renders notebook HTML; the page draws results with the platform's own views"
   },
   "notes": {
-    "workspace": "create=True is refused by the host: a script finds a workspace, it does not make one"
+    "test_endpoint": "Requires confirmation before sending an anonymous external probe",
+    "workspace": "create=True is refused by the host: a script finds a workspace, it does not make one",
+    "Workspace.cancel_background_run": "Requires confirmation before requesting cancellation of an existing job",
+    "Connector.test_endpoint": "Requires confirmation before a brokered request reaches the external system",
+    "Connector.propose_request_binding": "Uses the write-scoped connector extension operation; never saves the proposal",
+    "Connector.verify_request_binding": "Requires confirmation before external verification requests; never saves the binding"
   }
 }

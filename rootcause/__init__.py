@@ -22,9 +22,10 @@ to try next — arguments are checked before a request goes out, and no call
 raises an httpx, pyarrow or KeyError traceback of its own.
 """
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from rootcause import direct as _direct
+from rootcause._public_types import UsageQuery, UsageReport, RestApiProbeConfig, ResponseSample
 from rootcause._display import auto_apps
 from rootcause._http import Transport, resolve_transport
 from rootcause.errors import (
@@ -140,6 +141,47 @@ def whoami() -> dict[str, "Any"]:
     """
     envelope = _transport().request("GET", "/api/v1/me")
     return envelope.get("data", envelope)
+
+
+def test_endpoint(base_url: str, config: RestApiProbeConfig) -> ResponseSample:
+    """Sample a keyless API before registering a connector.
+
+    Args:
+        base_url: The HTTPS origin of the public API.
+        config: REST path, parameters and optional response accessor. Credentials
+            are not accepted; use a saved Connector for authenticated endpoints.
+
+    Returns:
+        A bounded raw sample and candidate paths containing records.
+
+    Raises:
+        RootCauseApiError: Access, the origin policy or the upstream API refuses
+            the probe. Requires connectors:write and sandbox confirmation.
+
+    Example:
+        >>> rc.test_endpoint("https://api.example.com", {"type": "REST API", "path": "/items"})
+    """
+    result = _transport().request("POST", "/api/v1/connectors/drafts/extensions", json_body={"draft": {"type": "REST API", "settings": {"url": base_url}}, "extension": {"name": "responseSample", "config": {**config, "connectorId": ""}}}, max_attempts=1)
+    return cast(ResponseSample, result["sample"])
+
+
+def usage(query: UsageQuery) -> UsageReport:
+    """Read organisation usage, cost, security or reliability.
+
+    Args:
+        query: Typed report selection and filters. windowDays is 1 to 90.
+        Requires organisation settings read access and an organisation credential.
+
+    Returns:
+        The selected report, discriminated by its mode field.
+
+    Raises:
+        RootCauseApiError: Access is refused or the service is unavailable.
+
+    Example:
+        >>> rc.usage({"mode": "totals", "windowDays": 7})
+    """
+    return cast(UsageReport, _transport().request("POST", "/api/v1/usage/query", json_body=query, max_attempts=1))
 
 
 def workspaces() -> "pd.DataFrame":
@@ -272,6 +314,8 @@ def render_widget(widget: dict[str, Any], theme: str = "light") -> str:
 
 
 __all__ = [
+    "test_endpoint",
+    "usage",
     "AnchorSqlError",
     "AnchorSqlResult",
     "AuthenticationError",

@@ -45,6 +45,7 @@ AUTHORED_PAGES = [
     "sdk-sources-from-connectors.md",
     "sdk-ontology-queries.md",
     "sdk-notebook-apps.md",
+    "sdk-background-and-discovery.md",
 ]
 
 # Link targets that resolve inside the GitBook docs but not inside this site.

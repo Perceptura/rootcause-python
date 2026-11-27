@@ -36,6 +36,7 @@ nav:
       - Sources from Connectors: sdk-sources-from-connectors.md
       - Ontology Queries: sdk-ontology-queries.md
       - Interactive Apps in Notebooks: sdk-notebook-apps.md
+      - Background Work and Discovery: sdk-background-and-discovery.md
   - Reference:
       - Top-level API: reference/index.md
       - Workspace and data: reference/workspace.md
