@@ -44,7 +44,7 @@ POLLER = "rootcause._http._poll"
 # Names whose reason to stay out of the sandbox the signature does not show,
 # keyed `Class.method` or by a bare name that holds wherever it appears.
 # Everything else is decided by rule in `exclusion()`: DataFrame arguments,
-# local paths, raw bytes and missing return types. Writes stay classified for host confirmation.
+# local paths, raw bytes, credentials, missing return types and unapproved writes.
 EXCLUDED = {
     "login": "credentials belong to the host; a script already runs as the person",
     "auto_apps": "a notebook display setting",
@@ -60,12 +60,38 @@ EXCLUDED = {
     "_Collection.__iter__": "lists every asset of its kind; a script names the assets it uses",
     "_Collection.__len__": "lists every asset of its kind; a script names the assets it uses",
     "_Collection.to_frame": "lists every asset of its kind; a script names the assets it uses",
+    **{
+        f"{cls}.summary": "the existing summary endpoint has no published operation"
+        for cls in ("SimulationResult", "ForecastResult", "PredictionResult")
+    },
 }
 
-# Calls that change data but stay in the surface, because their ordinary use
-# reads. The host refuses the changing form; the note says which it is.
+# Each admitted write names its published operation; confirmation belongs to the host.
 KEPT_MUTATIONS = {
     "workspace": "create=True is refused by the host: a script finds a workspace, it does not make one",
+    "Workspace.create_twin": "TwinOperations.create creates the requested twin after confirmation",
+    "Twin.delete": "TwinOperations.delete permanently deletes the requested twin after confirmation",
+    "Twin.discover": "TwinOperations.discover runs discovery after confirmation",
+    "Twin.train": "TwinOperations.train starts training after confirmation",
+    "Twin.retrain": "TwinOperations.createVersion and train derive and train a version after confirmation",
+    "Twin.new_version": "TwinOperations.createVersion derives a version after confirmation",
+    "Twin.set_roles": "TwinOperations.setRoles replaces variable roles after confirmation",
+    "Twin.score": "TwinOperations.scoreRows stores a scoring run after confirmation",
+    "Twin.score_prediction": "TwinOperations.scoreRows scores a saved prediction after confirmation",
+    "Graph.pin": "TwinOperations.patchFixedGraph requires an edge after confirmation",
+    "Graph.forbid": "TwinOperations.patchFixedGraph forbids an edge after confirmation",
+    "Graph.train": "TwinOperations.train starts training after confirmation",
+    "EnvSubset.save": "TwinOperations.createEnvironmentGroup saves membership after confirmation",
+    "Group.save": "TwinOperations.createEnvironmentGroup saves membership after confirmation",
+    "Group.update": "TwinOperations.updateEnvironmentGroup replaces membership after confirmation",
+    "Group.rename": "TwinOperations.updateEnvironmentGroup renames a group after confirmation",
+    "Group.delete": "TwinOperations.deleteEnvironmentGroup deletes a group after confirmation",
+    "Twin.predict": "SimulationOperations.execute stores a prediction run after confirmation",
+    **{
+        f"{cls}.{name}": "SimulationOperations.execute stores a simulation run after confirmation"
+        for cls in ("Twin", "EnvSubset", "Group")
+        for name in ("forecast", "intervene", "optimise", "root_cause", "explain", "anomalies", "best_action", "monitor")
+    },
 }
 
 # POST routes that compute an answer without changing anything the person owns.
@@ -365,6 +391,8 @@ def sandbox_return(pkg: Package, annotation: object, cls: griffe.Class | None = 
 
 def exclusion(qualified: str, fn: griffe.Function, params: list[griffe.Parameter]) -> str | None:
     """Why `fn` cannot run in the sandbox, or None when it can."""
+    if any(re.search(r"(?:^|_)(?:credentials?|password|secret|token|api_key)(?:$|_)", p.name) for p in params):
+        return "credentials belong to the host; a script never holds them"
     for key in (qualified, fn.name):
         if key in EXCLUDED:
             return EXCLUDED[key]
@@ -459,11 +487,14 @@ def build_surface(pkg: Package) -> dict:
     def add(qualified: str, fn: griffe.Function, cls: griffe.Class | None) -> dict | None:
         params = call_parameters(fn, cls)
         reason = exclusion(qualified, fn, params)
+        entry = None if reason else describe(pkg, fn, cls)
+        if entry and entry["mutates"] and qualified not in KEPT_MUTATIONS:
+            reason = "writes are excluded unless named with a published operation and a confirmation reason"
         if reason:
             surface["excluded"][qualified] = reason
             return None
         reach(fn.returns, *(p.annotation for p in params))
-        return describe(pkg, fn, cls)
+        return entry
 
     shadowed = package_functions(pkg.package)
     for name in pkg.package.exports or []:
@@ -488,6 +519,10 @@ def build_surface(pkg: Package) -> dict:
                 if entry:
                     methods[name] = entry
             elif isinstance(member, griffe.Attribute):
+                qualified = f"{cls.name}.{name}"
+                if qualified in EXCLUDED:
+                    surface["excluded"][qualified] = EXCLUDED[qualified]
+                    continue
                 kind = member.annotation if "property" in member.labels else attribute_type(pkg, member, cls)
                 reach(kind)
                 attributes[name] = {

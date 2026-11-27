@@ -2,7 +2,7 @@
 
 import pytest
 
-from rootcause.errors import RootCauseError
+from rootcause.errors import MalformedResponseError, RootCauseApiError, RootCauseError
 from rootcause.results import ScoreResult, SimulationResult
 from rootcause.twin import Group, Twin
 from rootcause.workspace import Workspace
@@ -19,6 +19,8 @@ def test_list_twins_walks_every_page(api, transport):
     twins = workspace.list_twins()
     assert [twin.id for twin in twins] == ["a", "b"]
     assert all(isinstance(twin, Twin) for twin in twins)
+    assert [twin.id for twin in workspace.twins] == [twin.id for twin in twins]
+    assert workspace.twin("B").id == "b"
 
 
 def test_score_prediction_keeps_selection_and_returns_score_handle(api, transport):
@@ -34,12 +36,18 @@ def test_score_prediction_keeps_selection_and_returns_score_handle(api, transpor
     assert "rows" not in body
 
 
-def test_read_run_uses_stored_summary_without_an_unpublished_summary_route(api, transport):
+def test_summary_keeps_the_existing_endpoint_and_caches_its_answer(api, transport):
     api.on("GET", "/api/v1/workspaces/ws/simulations/run", {"data": {"id": "run", "status": "completed", "resultsSummary": {"summary": "Revenue rose."}}})
+    api.on("GET", "/api/v1/workspaces/ws/simulations/run/summary", {"data": {"narrative": "Endpoint narrative."}})
     result = Workspace(transport, {"id": "ws"}).simulation("run")
     assert isinstance(result, SimulationResult)
-    assert result.summary == "Revenue rose."
-    assert len(api.requests) == 1
+    assert result.run["resultsSummary"]["summary"] == "Revenue rose."
+    assert result.summary == "Endpoint narrative."
+    assert result.summary == "Endpoint narrative."
+    assert [request.url.path for request in api.requests] == [
+        "/api/v1/workspaces/ws/simulations/run",
+        "/api/v1/workspaces/ws/simulations/run/summary",
+    ]
 
 
 def test_search_simulations_pages_and_preserves_filters(api, transport):
@@ -65,32 +73,37 @@ def test_open_scored_rows_returns_existing_paged_result(api, transport):
     assert result.digest["rowCount"] == 2
 
 
-def test_missing_summary_does_not_issue_a_request(api, transport):
+def test_missing_summary_endpoint_preserves_its_error(api, transport):
     api.on("GET", "/api/v1/workspaces/ws/simulations/run", {"data": {"id": "run"}})
-    assert Workspace(transport, {"id": "ws"}).simulation("run").summary == ""
-    assert len(api.requests) == 1
+    with pytest.raises(RootCauseApiError):
+        Workspace(transport, {"id": "ws"}).simulation("run").summary
+    assert api.requests[-1].url.path == "/api/v1/workspaces/ws/simulations/run/summary"
 
 
-def test_forced_deletes_send_the_public_reference_override(api, transport):
+def test_only_group_deletion_accepts_the_public_reference_override(api, transport):
     import httpx
 
     def deleted(request):
         assert request.url.params["force"] == "true"
         return httpx.Response(204)
 
-    api.on("DELETE", "/api/v1/workspaces/ws/digital-twins/twin", deleted)
+    api.on("DELETE", "/api/v1/workspaces/ws/digital-twins/twin", lambda request: httpx.Response(204))
     api.on("DELETE", "/api/v1/workspaces/ws/digital-twins/twin/environment-groups/group", deleted)
     twin = Twin(transport, "ws", {"id": "twin"})
     Group(twin, {"id": "group", "name": "Group"}).delete(force=True)
-    twin.delete(force=True)
+    with pytest.raises(TypeError):
+        twin.delete(force=True)
+    twin.delete()
+    assert not api.requests[-1].url.params
 
 
-def test_prediction_infers_targets_from_public_roles(api, transport):
+def test_prediction_with_public_roles_keeps_explicit_targets(api, transport):
     api.on("GET", "/api/v1/workspaces/ws/digital-twins/twin/versions/version/variable-roles", {"data": {"sources": ["tenure"], "targets": ["Churn"]}})
     api.on("POST", "/api/v1/workspaces/ws/simulations", {"data": {"runId": "prediction"}}, status=202)
     api.on("GET", "/api/v1/workspaces/ws/simulations/prediction", {"data": {"status": "completed"}})
     twin = Twin(transport, "ws", {"id": "twin", "type": "static"}, {"id": "version"})
-    twin.predict([{"tenure": 3}])
+    twin.predict([{"tenure": 3}], targets=["Churn"])
+    assert all("variable-roles" not in str(request.url) for request in api.requests)
     assert api.body_of("POST", "/simulations")["scenario"]["targetVars"] == ["Churn"]
 
 
@@ -98,7 +111,7 @@ def test_prediction_infers_targets_from_public_roles(api, transport):
 @pytest.mark.parametrize(
     ("roles", "targets"),
     [
-        ({"sources": ["tenure"], "targets": ["Churn", "revenue"]}, ["Churn", "revenue"]),
+        ({"Churn": "Target", "tenure": "input", "revenue": "OUTPUT", "profit": "outcome"}, ["Churn", "revenue", "profit"]),
         ({"Churn": "target", "tenure": "input", "revenue": "target"}, ["Churn", "revenue"]),
         ({"targets": "target", "sources": "input"}, ["targets"]),
     ],
@@ -120,7 +133,7 @@ def test_scenarios_infer_all_targets_from_version_roles(api, transport, kind, ro
 @pytest.mark.parametrize("kind", ["static", "temporal"])
 @pytest.mark.parametrize(
     "roles",
-    [None, [], {}, {"tenure": "input"}, {"targets": []}, {"targets": ["Churn", 1]}, {"targets": "Churn"}],
+    [None, [], {}, {"tenure": "input"}, {"targets": []}, {"targets": ["Churn", 1]}, {"targets": "Churn"}, {"sources": ["tenure"], "targets": ["Churn", "revenue"]}],
 )
 def test_unusable_roles_refuse_before_submitting_a_simulation(api, transport, kind, roles):
     path = "/api/v1/workspaces/ws/digital-twins/twin/versions/version/variable-roles"
@@ -134,3 +147,21 @@ def test_unusable_roles_refuse_before_submitting_a_simulation(api, transport, ki
             twin.forecast(horizon=4)
 
     assert [(request.method, request.url.path) for request in api.requests] == [("GET", path)]
+
+
+@pytest.mark.parametrize("kind", ["twins", "simulations"])
+@pytest.mark.parametrize("cursors", [[None], ["same", "same"], ["first", "second", "first"]])
+def test_lists_refuse_missing_or_repeated_cursors(api, transport, kind, cursors):
+    import httpx
+
+    replies = iter(cursors)
+
+    def page(request):
+        return httpx.Response(200, json={"data": [], "pagination": {"hasMore": True, "cursor": next(replies)}})
+
+    path = "digital-twins" if kind == "twins" else "simulations"
+    api.on("GET", f"/api/v1/workspaces/ws/{path}", page)
+    workspace = Workspace(transport, {"id": "ws"})
+    with pytest.raises(MalformedResponseError, match="pagination cursor"):
+        workspace.list_twins() if kind == "twins" else workspace.list_simulations()
+    assert len(api.requests) == len(cursors)

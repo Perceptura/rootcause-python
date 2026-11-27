@@ -339,4 +339,4 @@ group.rename("Laptop pilot")
 group.update({"Product": "iPhone"})
 ```
 
-Use environment columns and values from your twin. `group.delete()` removes the group; an application reference refuses deletion unless you explicitly pass `force=True`. `twin.delete(force=True)` has the same override for a referenced twin. Force deletion leaves those application references needing repair.
+Use environment columns and values from your twin. `group.delete()` removes the group; an application reference refuses deletion unless you explicitly pass `force=True`. Force deletion of a group leaves those application references needing repair. `twin.delete()` has no override for a referenced twin.

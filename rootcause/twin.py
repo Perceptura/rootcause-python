@@ -152,28 +152,28 @@ class Twin:
     def graph(self) -> Graph:
         return Graph(self)
 
-    def delete(self, *, force: bool = False) -> None:
+    def delete(self) -> None:
         """Delete this twin's models, versions, runs and record permanently.
 
+        Requires the ``digital-twins:delete`` scope. There is no undo.
         Running discovery and simulation workflows are cancelled first.
 
         Args:
-            force: Delete even when an application references this twin. Those
-                references must then be repaired before the application can run.
+            None.
 
         Returns:
             None after the server confirms deletion.
 
         Raises:
             RootCauseApiError: The twin is absent, access is denied, or an
-                application still references it and ``force`` is false.
+                application still references it.
 
         Example:
             ```python
             twin.delete()
             ```
         """
-        self._transport.request("DELETE", self._twin_path(), params={"force": "true"} if force else None)
+        self._transport.request("DELETE", self._twin_path())
 
     def rename(self, name: str) -> "Twin":
         """Rename this twin in place. Requires the `digital-twins:write` scope.
@@ -1623,10 +1623,12 @@ class Twin:
         envelope = self._transport.request("GET", f"{self._version_path()}/variable-roles")
         roles = envelope.get("data", envelope)
         if isinstance(roles, dict):
-            targets = roles.get("targets")
-            if not isinstance(targets, list):
-                targets = [name for name, role in roles.items() if role == "target"]
-            if targets and all(isinstance(target, str) for target in targets):
+            targets = [
+                variable
+                for variable, role in roles.items()
+                if isinstance(role, str) and role.lower() in {"target", "output", "outcome"}
+            ]
+            if targets:
                 return targets
         raise RootCauseError(
             "Could not infer target variables from the version's variable roles; pass targets=[...]"

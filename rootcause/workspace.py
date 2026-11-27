@@ -560,9 +560,23 @@ class Workspace:
     def name(self) -> str:
         return str(self.doc.get("name", self.id))
 
-    def _list(self, path: str) -> list[dict[str, Any]]:
-        envelope = self._transport.request("GET", f"/api/v1/workspaces/{self.id}{path}")
-        return list(envelope.get("data", []))
+    def _list(self, path: str, params: dict[str, str] | None = None) -> list[dict[str, Any]]:
+        query = dict(params or {})
+        docs: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        while True:
+            envelope = self._transport.request(
+                "GET", f"/api/v1/workspaces/{self.id}{path}", params=query or None,
+            )
+            docs.extend(envelope.get("data", []))
+            page = envelope.get("pagination", {})
+            if not page.get("hasMore"):
+                return docs
+            cursor = page.get("cursor")
+            if not cursor or cursor in seen:
+                raise MalformedResponseError("The list did not advance its pagination cursor")
+            seen.add(cursor)
+            query["cursor"] = cursor
 
     @property
     def sources(self) -> _Collection[Source]:
@@ -642,22 +656,7 @@ class Workspace:
                 print(twin.name, twin.kind)
             ```
         """
-        twins: list[Twin] = []
-        cursor: str | None = None
-        seen: set[str] = set()
-        while True:
-            envelope = self._transport.request(
-                "GET", f"/api/v1/workspaces/{self.id}/digital-twins",
-                params={"cursor": cursor} if cursor else None,
-            )
-            twins.extend(Twin(self._transport, self.id, doc) for doc in envelope.get("data", []))
-            page = envelope.get("pagination", {})
-            if not page.get("hasMore"):
-                return twins
-            cursor = page.get("cursor")
-            if not cursor or cursor in seen:
-                raise MalformedResponseError("The twin list did not advance its pagination cursor")
-            seen.add(cursor)
+        return list(self.twins)
 
     def list_simulations(
         self, *, twin_id: str | None = None, scenario_type: str | None = None,
@@ -680,28 +679,16 @@ class Workspace:
         Example:
             ```python
             for run in ws.list_simulations(twin_id=twin.id, status="completed"):
-                print(run.run_id, run.summary)
+                print(run.run_id, run.run["status"])
             ```
         """
         params = {key: value for key, value in {
             "digitalTwinId": twin_id, "scenarioType": scenario_type, "status": status,
         }.items() if value is not None}
-        results: list[SimulationResult] = []
-        seen: set[str] = set()
-        while True:
-            envelope = self._transport.request(
-                "GET", f"/api/v1/workspaces/{self.id}/simulations", params=params,
-            )
-            results.extend(SimulationResult(self._transport, self.id, doc["id"], doc, doc.get("scenario"))
-                           for doc in envelope.get("data", []))
-            page = envelope.get("pagination", {})
-            if not page.get("hasMore"):
-                return results
-            cursor = page.get("cursor")
-            if not cursor or cursor in seen:
-                raise MalformedResponseError("The simulation list did not advance its pagination cursor")
-            seen.add(cursor)
-            params["cursor"] = cursor
+        return [
+            SimulationResult(self._transport, self.id, doc["id"], doc, doc.get("scenario"))
+            for doc in self._list("/simulations", params)
+        ]
 
     def scored_rows(self, run_id: str) -> ScoreResult:
         """Open the complete row recommendations of an earlier scoring run.
@@ -732,7 +719,7 @@ class Workspace:
             run_id: The simulation run identifier in this workspace.
 
         Returns:
-            A result handle with the stored run, scenario and summary.
+            A result handle with the stored run and scenario.
 
         Raises:
             RootCauseApiError: The run is absent or inaccessible.
@@ -740,7 +727,7 @@ class Workspace:
         Example:
             ```python
             result = ws.simulation("run-id")
-            print(result.summary)
+            print(result.run["status"])
             print(result.to_frame())
             ```
         """

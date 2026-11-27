@@ -125,6 +125,38 @@ def test_the_stub_has_no_decorators_and_types_frames_as_records(built):
     assert "    def forecast(self, horizon: int," in stub
 
 
+def test_sandbox_mutations_are_named_and_do_not_admit_other_areas(surface):
+    for class_name, entry in surface["classes"].items():
+        for name, method in entry["methods"].items():
+            if method["mutates"]:
+                assert surface["notes"][f"{class_name}.{name}"]
+    for name in [
+        "Workspace.add_connector", "Connector.import_table", "Connector.import_query",
+        "Connector.run_import", "Connector.direct_query_table", "Connector.create_direct_query_source",
+        "Source.delete", "Dataset.delete", "Ontology.override", "Ontology.revert",
+        "Concept.override", "Concept.revert", "Twin.rename", "Twin.run_pipeline", "Twin.update", "Twin.ask",
+    ]:
+        assert surface["excluded"][name]
+        class_name, method = name.split(".")
+        assert method not in surface["classes"][class_name]["methods"]
+    assert "credentials" in surface["excluded"]["Workspace.add_connector"]
+
+
+@pytest.mark.parametrize("parameter", ["credentials", "password", "client_secret", "access_token", "api_key"])
+def test_credential_arguments_are_excluded_even_for_an_admitted_write(parameter):
+    import griffe
+
+    module = griffe.visit("example", Path("example.py"), f"def train({parameter}: str) -> str: ...")
+    function = module.members["train"]
+    assert "credentials" in generate_sandbox_surface.exclusion("Twin.train", function, list(function.parameters))
+
+
+def test_unpublished_summary_properties_are_not_promised_to_sandbox_scripts(surface):
+    for class_name in ["SimulationResult", "ForecastResult", "PredictionResult"]:
+        assert "summary" not in surface["classes"][class_name]["attributes"]
+        assert surface["excluded"][f"{class_name}.summary"]
+
+
 def test_the_routes_cover_every_request_a_forecast_makes(api, transport, surface, monkeypatch):
     """The static routes against a real call: nothing the SDK sends is missing from the surface."""
     workspace_id, twin_id = "ws1", "tw1"

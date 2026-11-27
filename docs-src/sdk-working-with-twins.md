@@ -18,7 +18,7 @@ twin.discover()
 twin.train()
 ```
 
-Creation does not train automatically. Discovery and training wait for their jobs and return the existing graph and twin handles. Set named outcomes with `twin.set_roles(targets=["Churn"])` before discovery when the question calls for them. The credential needs twin read, write and execute access, plus `jobs:read` for polling. Code-mode hosts confirm writes before executing them.
+Creation does not train automatically. Discovery and training wait for their jobs and return the existing graph and twin handles. Set named outcomes with `twin.set_roles(targets=["Churn"])` before discovery when the question calls for them. The credential needs twin read, write and execute access, plus `jobs:read` for polling. The sandbox marks these calls as writes. Code-mode execution still refuses writes until the host confirmation gate is connected.
 
 ## Find an earlier simulation
 
@@ -26,11 +26,11 @@ Creation does not train automatically. Discovery and training wait for their job
 runs = ws.list_simulations(twin_id=twin.id, status="completed", scenario_type="prediction")
 if runs:
     saved = ws.simulation(runs[0].run_id)
-    print(saved.summary)
+    print(saved.run["status"])
     print(saved.to_frame())
 ```
 
-The list follows every matching page. `summary` reads the stored narrative; it is an empty string when the run has none. The result's outputs remain available through `to_frame()`.
+The list follows every matching page. Read the stored run through `run` and its outputs through `to_frame()`. The existing `summary` property calls a separate endpoint that the current public API does not serve; this SDK publication does not change that behaviour.
 
 ## The causal graph
 
@@ -366,7 +366,7 @@ Conditions scope any intervention to a subpopulation: `where={"region": "EMEA"}`
 >>> result = twin.intervene({"marketing_spend": rc.pct(+25)}, outcomes=["revenue", "leads"])
 >>> result
 SimulationResult(intervention, run=VSL59DI43QnsTWDcVszak, status=completed)
->>> result.summary       # the narrative digest
+>>> result.run           # the stored run metadata
 >>> result.to_frame()    # tabular results
 ```
 
