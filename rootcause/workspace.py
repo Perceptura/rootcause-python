@@ -18,9 +18,9 @@ from rootcause.errors import (
 from rootcause.ontology import Ontology
 from rootcause.twin import Twin
 from rootcause._recipe_contracts import (
-    BuildResponse, ContainerVersionSetting, ContainerVersionSettingBody, CreateChecked, DefinitionSaved, Draft,
+    BuildResponse, ContainerVersionSetting, ContainerVersionSettingBody, CreateChecked, DatasetDocument, Draft,
     HoldersResponse, JobStatus, LinkSourcesResult, OnStale, Operation, PrepOverride, PrepareRowsResponse, PreviewResponse,
-    PublicRecipeDefinition, PublicRecipeSource, RecipeState, SettingsPatchBody,
+    PublicDatasetUpdate, PublicRecipeSource, RecipeState, SettingsPatchBody,
     SliceResponse, StaleCheck, TableQueryResponse, TableStateRecord, TimeRange, TraceResponse, VersionPage,
 )
 
@@ -303,20 +303,21 @@ class Dataset:
             body["position"] = position
         return cast(RecipeState, self._transport.request("POST", f"{self._recipe_path()}/steps", json_body=body, headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
 
-    def update_definition(self, changes: PublicRecipeDefinition, *, idempotency_key: str | None = None) -> DefinitionSaved:
+    def update_definition(self, changes: PublicDatasetUpdate) -> DatasetDocument:
         """Save name, sources and operations together under one validation.
 
         Args:
-            changes: Changed fields; expectedUpdatedAt detects concurrent edits.
-            idempotency_key: Reuse this key for retries of this edit.
+            changes: Name, description, tags, sources, operations or anchorConceptId.
+                A null description or anchorConceptId clears that field.
         Returns:
-            Saved state and any warnings from the recipe engine.
+            The refreshed dataset document, including its public id and name.
         Raises:
-            RootCauseApiError: Validation, access or optimistic concurrency failed.
+            RootCauseApiError: Validation or access refused the update.
         Example:
             >>> ds.update_definition({"name": "Clean orders"})
         """
-        return cast(DefinitionSaved, self._transport.request("PATCH", self._recipe_path(), json_body=changes, headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
+        envelope = self._transport.request("PATCH", self._path(), json_body=changes)
+        return cast(DatasetDocument, envelope.get("data", envelope))
 
     def build(self, *, force: bool = False, on_stale: OnStale | None = None, idempotency_key: str | None = None) -> BuildResponse:
         """Build a frozen version, returning a handle when work is still running.
@@ -1042,7 +1043,8 @@ class Workspace:
         body: dict[str, Any] = {"sourceIds": source_ids}
         if parent_source_id is not None:
             body["parentSourceId"] = parent_source_id
-        return cast(LinkSourcesResult, self._transport.request("POST", f"/api/v1/workspaces/{self.id}/sources/link", json_body=body))
+        envelope = self._transport.request("POST", f"/api/v1/workspaces/{self.id}/sources/link", json_body=body)
+        return cast(LinkSourcesResult, envelope.get("data", envelope))
 
     def check_dataset(self, name: str, sources: list[PublicRecipeSource], operations: list[Operation]) -> CreateChecked:
         """Validate a recipe definition without creating or building a dataset.
@@ -1060,22 +1062,24 @@ class Workspace:
         """
         return cast(CreateChecked, self._transport.request("POST", "/api/v1/recipes/check", json_body={"workspaceId": self.id, "name": name, "sources": sources, "operations": operations}))
 
-    def create_dataset(self, name: str, sources: list[PublicRecipeSource], operations: list[Operation], *, idempotency_key: str | None = None) -> DefinitionSaved:
+    def create_dataset(self, name: str, sources: list[PublicRecipeSource], operations: list[Operation], *, idempotency_key: str | None = None) -> DatasetDocument:
         """Create a dataset through the recipe service's single writer.
 
         Args:
             name: Name for the dataset.
-            sources: Accessible source or recipe inputs.
+            sources: Source or recipe inputs. For selected concepts, include the
+                conceptVersions returned by a current dataset read.
             operations: Authored steps; sourceId names an input or earlier step.
             idempotency_key: Reuse this key for retries of this creation.
         Returns:
-            The saved state, including its recipeId, and engine warnings.
+            The saved dataset document, including its public id and name.
         Raises:
             RootCauseApiError: Access or validation refused the creation.
         Example:
             >>> saved = ws.create_dataset("First orders", [{"id": "orders", "type": "DATASET", "conceptIds": []}], [{"id": "first", "sourceId": "orders", "config": {"type": "LIMIT", "n": 25}}])
         """
-        return cast(DefinitionSaved, self._transport.request("POST", "/api/v1/recipes", json_body={"workspaceId": self.id, "name": name, "sources": sources, "operations": operations}, headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
+        envelope = self._transport.request("POST", f"/api/v1/workspaces/{self.id}/datasets", json_body={"name": name, "sources": sources, "operations": operations}, headers={"Idempotency-Key": idempotency_key or str(uuid4())})
+        return cast(DatasetDocument, envelope.get("data", envelope))
 
     def upload(self, frame: "pd.DataFrame", name: str, *, wait: bool = True, timeout: float = 600.0) -> Source:
         """Upload a DataFrame as a new source (parquet on the wire, full ingest server-side).

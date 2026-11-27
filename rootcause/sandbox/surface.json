@@ -1353,26 +1353,18 @@
           "params": [
             {
               "name": "changes",
-              "type": "PublicRecipeDefinition",
+              "type": "PublicDatasetUpdate",
               "default": null,
               "kind": "positional_or_keyword",
               "asset_id": false,
               "egress": false
-            },
-            {
-              "name": "idempotency_key",
-              "type": "str | None",
-              "default": "None",
-              "kind": "keyword_only",
-              "asset_id": false,
-              "egress": false
             }
           ],
-          "returns": "DefinitionSaved",
+          "returns": "DatasetDocument",
           "routes": [
             [
               "PATCH",
-              "/recipes/{dataset_id}"
+              "/workspaces/{workspace_id}/datasets/{dataset_id}"
             ]
           ],
           "mutates": true,
@@ -4924,11 +4916,11 @@
               "egress": false
             }
           ],
-          "returns": "DefinitionSaved",
+          "returns": "DatasetDocument",
           "routes": [
             [
               "POST",
-              "/recipes"
+              "/workspaces/{workspace_id}/datasets"
             ]
           ],
           "mutates": true,

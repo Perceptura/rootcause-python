@@ -561,8 +561,24 @@ CyclicPattern = TypedDict('CyclicPattern', {
 
 CyclicShape = Literal['calendar', 'window', 'seasonal', 'single_bucket']
 
+DatasetDocument = TypedDict('DatasetDocument', {
+    'id': str,
+    'name': str,
+    'description': NotRequired[Union[str, None]],
+    'tags': NotRequired[Union[list[str], None]],
+    'anchorConceptId': NotRequired[Union[str, None]],
+})
+
+DatasetDocumentResponse = TypedDict('DatasetDocumentResponse', {
+    'data': 'DatasetDocument',
+})
+
 DatasetOutputSchema = TypedDict('DatasetOutputSchema', {
     'schemaEntries': list['TableColumn'],
+})
+
+DatasetOutputSchemaResponse = TypedDict('DatasetOutputSchemaResponse', {
+    'data': 'DatasetOutputSchema',
 })
 
 DateDiffOperation = TypedDict('DateDiffOperation', {
@@ -594,13 +610,6 @@ DatetimeSerial = Literal['excel1900']
 DecimalMark = Literal['.', ',']
 
 DecodePatch = Union['DelimitedDecodePatch', 'WorkbookDecodePatch', 'JsonDecodePatch', 'ParquetDecodePatch', 'DocumentTableDecodePatch']
-
-DefinitionSaved = TypedDict('DefinitionSaved', {
-    'state': 'RecipeState',
-    'warnings': list[Any],
-    'shapeChanged': NotRequired[bool],
-    'draft': NotRequired[Union[dict[str, Any], None]],
-})
 
 DelimitedDecodePatch = TypedDict('DelimitedDecodePatch', {
     'kind': Literal['delimited'],
@@ -1209,6 +1218,10 @@ LinkSourcesRequestBody = TypedDict('LinkSourcesRequestBody', {
     'parentSourceId': NotRequired[Union[str, None]],
 })
 
+LinkSourcesResponse = TypedDict('LinkSourcesResponse', {
+    'data': 'LinkSourcesResult',
+})
+
 LinkSourcesResult = TypedDict('LinkSourcesResult', {
     'linked': int,
     'alreadyLinked': int,
@@ -1601,6 +1614,42 @@ Principal = TypedDict('Principal', {
 })
 
 PrincipalKind = Literal['user', 'key', 'system']
+
+PublicDatasetCreate = TypedDict('PublicDatasetCreate', {
+    'name': str,
+    'sources': list['PublicRecipeSource'],
+    'operations': list['Operation'],
+    'description': NotRequired[Union[str, None]],
+    'tags': NotRequired[Union[list[str], None]],
+    'anchorConceptId': NotRequired[Union[str, None]],
+})
+
+PublicDatasetCreateBody = TypedDict('PublicDatasetCreateBody', {
+    'name': str,
+    'sources': list['PublicRecipeSource'],
+    'operations': list['Operation'],
+    'description': NotRequired[Union[str, None]],
+    'tags': NotRequired[Union[list[str], None]],
+    'anchorConceptId': NotRequired[Union[str, None]],
+})
+
+PublicDatasetUpdate = TypedDict('PublicDatasetUpdate', {
+    'name': NotRequired[str],
+    'description': NotRequired[Union[str, None]],
+    'sources': NotRequired[list['PublicRecipeSource']],
+    'operations': NotRequired[list['Operation']],
+    'tags': NotRequired[list[str]],
+    'anchorConceptId': NotRequired[Union[str, None]],
+})
+
+PublicDatasetUpdateBody = TypedDict('PublicDatasetUpdateBody', {
+    'name': NotRequired[str],
+    'description': NotRequired[Union[str, None]],
+    'sources': NotRequired[list['PublicRecipeSource']],
+    'operations': NotRequired[list['Operation']],
+    'tags': NotRequired[list[str]],
+    'anchorConceptId': NotRequired[Union[str, None]],
+})
 
 PublicRecipeCreate = TypedDict('PublicRecipeCreate', {
     'workspaceId': str,
@@ -2616,7 +2665,7 @@ class Dataset:
     def stop_keeping_materialised(self, version_id: str, *, idempotency_key: str | None = ...) -> HoldersResponse: ...
     def to_frame(self) -> list[dict[str, Any]]: ...
     def trace_cells(self, version_id: str, columns: list[str] | None = ..., *, offset: int = ..., limit: int = ..., entity_filter: dict[str, list[Any]] | None = ..., time_range: TimeRange | None = ...) -> TraceResponse: ...
-    def update_definition(self, changes: PublicRecipeDefinition, *, idempotency_key: str | None = ...) -> DefinitionSaved: ...
+    def update_definition(self, changes: PublicDatasetUpdate) -> DatasetDocument: ...
     def update_settings(self, settings: SettingsPatchBody, *, idempotency_key: str | None = ...) -> RecipeState: ...
     def version(self, version_id: str) -> TableStateRecord: ...
     def version_setting(self, container_id: str) -> ContainerVersionSetting: ...
@@ -2799,7 +2848,7 @@ class Workspace:
     sources: _Collection[Source]
     twins: _Collection[Twin]
     def check_dataset(self, name: str, sources: list[PublicRecipeSource], operations: list[Operation]) -> CreateChecked: ...
-    def create_dataset(self, name: str, sources: list[PublicRecipeSource], operations: list[Operation], *, idempotency_key: str | None = ...) -> DefinitionSaved: ...
+    def create_dataset(self, name: str, sources: list[PublicRecipeSource], operations: list[Operation], *, idempotency_key: str | None = ...) -> DatasetDocument: ...
     def dataset(self, needle: str) -> Dataset: ...
     def link(self) -> str: ...
     def link_sources(self, source_ids: list[str], *, parent_source_id: str | None = ...) -> LinkSourcesResult: ...

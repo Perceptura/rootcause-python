@@ -110,9 +110,25 @@ def test_query_sql_names_every_table_and_retains_receipts(api, transport):
 
 def test_link_sources_retains_partial_adoption_information(api, transport):
     response = {"linked": 1, "alreadyLinked": 2, "adoptionFailed": True}
-    api.on("POST", "/api/v1/workspaces/ws1/sources/link", response)
+    api.on("POST", "/api/v1/workspaces/ws1/sources/link", {"data": response})
     assert Workspace(transport, {"id": "ws1"}).link_sources(["source1"], parent_source_id="folder1") == response
     assert api.body_of("POST", "/link") == {"sourceIds": ["source1"], "parentSourceId": "folder1"}
+
+
+def test_create_dataset_uses_the_workspace_owner_and_document_envelope(api, transport):
+    response = {"id": "created", "name": "Orders", "sources": [], "operations": []}
+    api.on("POST", "/api/v1/workspaces/ws1/datasets", {"data": response})
+    assert Workspace(transport, {"id": "ws1"}).create_dataset("Orders", [], [], idempotency_key="create-key") == response
+    assert api.body_of("POST", "/datasets") == {"name": "Orders", "sources": [], "operations": []}
+    assert api.requests[0].headers["Idempotency-Key"] == "create-key"
+
+
+def test_update_definition_keeps_null_clears_and_anchor_on_the_workspace_owner(api, transport):
+    response = {"id": "recipe1", "name": "Orders", "description": "", "anchorConceptId": "anchor1"}
+    api.on("PATCH", "/api/v1/workspaces/ws1/datasets/recipe1", {"data": response})
+    changes = {"description": None, "anchorConceptId": "anchor1"}
+    assert dataset(transport).update_definition(changes) == response
+    assert api.body_of("PATCH", "/recipe1") == changes
 
 
 def test_recipe_writes_are_classified_and_reads_do_not_ask_for_confirmation():
@@ -120,8 +136,11 @@ def test_recipe_writes_are_classified_and_reads_do_not_ask_for_confirmation():
 
     surface = json.loads(build()[0])
     assert surface["classes"]["Workspace"]["methods"]["link_sources"]["mutates"] is True
+    create = surface["classes"]["Workspace"]["methods"]["create_dataset"]
+    assert create["mutates"] is True
+    assert create["routes"]
     methods = surface["classes"]["Dataset"]["methods"]
-    for name in ("build", "add_step", "set_prep_override", "clear_prep_override", "update_settings", "set_version_setting"):
+    for name in ("build", "add_step", "set_prep_override", "clear_prep_override", "update_settings", "set_version_setting", "update_definition"):
         assert methods[name]["mutates"] is True
         assert methods[name]["routes"]
     for name in ("draft", "version", "versions", "read_rows", "prepare_rows", "trace_cells"):

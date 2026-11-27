@@ -552,8 +552,24 @@ CyclicPattern = TypedDict('CyclicPattern', {
 
 CyclicShape = Literal['calendar', 'window', 'seasonal', 'single_bucket']
 
+DatasetDocument = TypedDict('DatasetDocument', {
+    'id': str,
+    'name': str,
+    'description': NotRequired[Union[str, None]],
+    'tags': NotRequired[Union[list[str], None]],
+    'anchorConceptId': NotRequired[Union[str, None]],
+})
+
+DatasetDocumentResponse = TypedDict('DatasetDocumentResponse', {
+    'data': 'DatasetDocument',
+})
+
 DatasetOutputSchema = TypedDict('DatasetOutputSchema', {
     'schemaEntries': list['TableColumn'],
+})
+
+DatasetOutputSchemaResponse = TypedDict('DatasetOutputSchemaResponse', {
+    'data': 'DatasetOutputSchema',
 })
 
 DateDiffOperation = TypedDict('DateDiffOperation', {
@@ -585,13 +601,6 @@ DatetimeSerial = Literal['excel1900']
 DecimalMark = Literal['.', ',']
 
 DecodePatch = Union['DelimitedDecodePatch', 'WorkbookDecodePatch', 'JsonDecodePatch', 'ParquetDecodePatch', 'DocumentTableDecodePatch']
-
-DefinitionSaved = TypedDict('DefinitionSaved', {
-    'state': 'RecipeState',
-    'warnings': list[Any],
-    'shapeChanged': NotRequired[bool],
-    'draft': NotRequired[Union[dict[str, Any], None]],
-})
 
 DelimitedDecodePatch = TypedDict('DelimitedDecodePatch', {
     'kind': Literal['delimited'],
@@ -1200,6 +1209,10 @@ LinkSourcesRequestBody = TypedDict('LinkSourcesRequestBody', {
     'parentSourceId': NotRequired[Union[str, None]],
 })
 
+LinkSourcesResponse = TypedDict('LinkSourcesResponse', {
+    'data': 'LinkSourcesResult',
+})
+
 LinkSourcesResult = TypedDict('LinkSourcesResult', {
     'linked': int,
     'alreadyLinked': int,
@@ -1592,6 +1605,42 @@ Principal = TypedDict('Principal', {
 })
 
 PrincipalKind = Literal['user', 'key', 'system']
+
+PublicDatasetCreate = TypedDict('PublicDatasetCreate', {
+    'name': str,
+    'sources': list['PublicRecipeSource'],
+    'operations': list['Operation'],
+    'description': NotRequired[Union[str, None]],
+    'tags': NotRequired[Union[list[str], None]],
+    'anchorConceptId': NotRequired[Union[str, None]],
+})
+
+PublicDatasetCreateBody = TypedDict('PublicDatasetCreateBody', {
+    'name': str,
+    'sources': list['PublicRecipeSource'],
+    'operations': list['Operation'],
+    'description': NotRequired[Union[str, None]],
+    'tags': NotRequired[Union[list[str], None]],
+    'anchorConceptId': NotRequired[Union[str, None]],
+})
+
+PublicDatasetUpdate = TypedDict('PublicDatasetUpdate', {
+    'name': NotRequired[str],
+    'description': NotRequired[Union[str, None]],
+    'sources': NotRequired[list['PublicRecipeSource']],
+    'operations': NotRequired[list['Operation']],
+    'tags': NotRequired[list[str]],
+    'anchorConceptId': NotRequired[Union[str, None]],
+})
+
+PublicDatasetUpdateBody = TypedDict('PublicDatasetUpdateBody', {
+    'name': NotRequired[str],
+    'description': NotRequired[Union[str, None]],
+    'sources': NotRequired[list['PublicRecipeSource']],
+    'operations': NotRequired[list['Operation']],
+    'tags': NotRequired[list[str]],
+    'anchorConceptId': NotRequired[Union[str, None]],
+})
 
 PublicRecipeCreate = TypedDict('PublicRecipeCreate', {
     'workspaceId': str,

@@ -37,11 +37,16 @@ steps = [{"id": "sample", "sourceId": source.id,
 checked = ws.check_dataset("Orders sample", inputs, steps)
 saved = ws.create_dataset("Orders sample", inputs, steps,
                           idempotency_key="orders-sample-create")
-sample = ws.dataset(saved["state"]["recipeId"])
+sample = ws.dataset(saved["id"])
 ```
 
 `check_dataset` checks the same definition without saving it. Creation assigns
-identity and ownership on the server. Existing organisation sources can be
+identity and ownership on the server and returns the saved dataset document,
+with its identifier in `id`. When selecting concepts, include exactly one
+`conceptVersions` entry per `conceptId`, copied from a current read.
+`ds.update_definition({"description": None, "anchorConceptId": None})` clears
+those fields through the workspace dataset endpoint; it returns the refreshed
+document. Existing organisation sources can be
 linked into the workspace with `ws.link_sources([source_id])`. Check the result's
 `adoptionFailed` flag: the links can succeed while ontology adoption fails.
 

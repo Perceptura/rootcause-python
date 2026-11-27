@@ -83,19 +83,13 @@
       "datasets:read"
     ]
   },
-  "PATCH /api/v1/recipes/{recipeId}": {
-    "access": "write",
-    "scopes": [
-      "datasets:write"
-    ]
-  },
   "PATCH /api/v1/recipes/{recipeId}/settings": {
     "access": "write",
     "scopes": [
       "datasets:write"
     ]
   },
-  "POST /api/v1/recipes": {
+  "PATCH /api/v1/workspaces/{workspaceId}/datasets/{datasetId}": {
     "access": "write",
     "scopes": [
       "datasets:write"
@@ -192,6 +186,12 @@
     ]
   },
   "POST /api/v1/recipes/{recipeId}/steps": {
+    "access": "write",
+    "scopes": [
+      "datasets:write"
+    ]
+  },
+  "POST /api/v1/workspaces/{workspaceId}/datasets": {
     "access": "write",
     "scopes": [
       "datasets:write"
