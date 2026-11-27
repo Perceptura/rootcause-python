@@ -51,6 +51,13 @@ Wait for or cancel background jobs, inspect organisation usage, find prepared da
 search conversation history and product documentation, and probe HTTP endpoints through saved connectors.
 See [Background work and workspace discovery](docs-src/sdk-background-and-discovery.md).
 
+## Connected data
+
+Discover sources and connectors, mount a scope, resync stored tables, materialise a
+selection and copy mounted files. Register REST APIs and open their secure credential
+form; move, share and unlink workspace sources or choose ordering columns. See the
+[connector guide](docs-src/sdk-sources-from-connectors.md) for examples and write-confirmation behaviour.
+
 ## The power-user primitive
 
 Every simulation family is a wrapper over conditional sampling. The SDK exposes it raw:

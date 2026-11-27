@@ -43,6 +43,7 @@ SECTIONS: list[tuple[str, str, str, str]] = [
     ("workspaces", "Workspaces and data", "rootcause.workspace", "Workspaces and what lives in them: sources, data views, connectors."),
     ("twin", "Twin", "rootcause.twin", "Digital twins: forecast, simulate, intervene, score, update."),
     ("graph", "Graph", "rootcause.graph", "Discovered causal graphs, and the domain knowledge pinned onto them."),
+    ("connector-contracts", "Connector contracts", "rootcause.connector_contracts", "Generated request and result types for connector and source operations."),
     ("results", "Results", "rootcause.results", "The result objects twin operations hand back."),
     ("ontology", "Ontology", "rootcause.ontology", "Ontology concepts and queries over them."),
     ("interventions", "Interventions", "rootcause.interventions", "The intervention and metric helpers."),

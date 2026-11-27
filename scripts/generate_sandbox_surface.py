@@ -47,6 +47,7 @@ POLLER = "rootcause._http._poll"
 # Everything else is decided by rule in `exclusion()`: DataFrame arguments,
 # local paths, raw bytes, credentials, missing return types and unapproved writes.
 EXCLUDED = {
+    "Workspace.add_connector": "connector credentials belong in the secure credential flow; scripts use register_connector or an existing connector",
     "login": "credentials belong to the host; a script already runs as the person",
     "auto_apps": "a notebook display setting",
     "render_widget": "renders notebook HTML; the page draws results with the platform's own views",
@@ -74,6 +75,17 @@ KEPT_MUTATIONS = {
     "Source.create_tables": "ReadingOperations.createTables creates tables after confirmation",
     "Workspace.documents_to_dataset": "DocumentExtractionOperations.extract starts extraction after confirmation",
     "Workspace.append_documents_to_extraction": "DocumentExtractionOperations.append appends documents after confirmation",
+    "Connector.mount": "ConnectorOperations.mount mounts or changes the connector's scope in the workspace after confirmation",
+    "Connector.unmount": "ConnectorOperations.unmount removes the workspace's mount, deleting unused relation sources, after confirmation",
+    "Connector.sync": "ConnectorOperations.sync starts a resync of a connector table after confirmation",
+    "Connector.materialise": "ConnectorOperations.materialise stores or updates a selection as a table after confirmation",
+    "Connector.copy": "ConnectorOperations.copy copies a mounted file into RootCause after confirmation",
+    "Connector.credential_flow": "ConnectorSetupOperations.credentialFlow opens the secure sign-in form after confirmation; it carries no secret",
+    "Workspace.register_connector": "ConnectorSetupOperations.register registers a REST API connector without credentials after confirmation",
+    "Workspace.move_source": "SourceCommandOperations.move moves a link, creates or renames a folder, or renames a source after confirmation",
+    "Workspace.unlink_sources": "SourceCommandOperations.unlink removes source links from the workspace after confirmation",
+    "Workspace.share_source": "SourceCommandOperations.share replaces a source's grants after confirmation",
+    "Workspace.set_ordering_columns": "SourceCommandOperations.setOrderingColumns sets ordering columns on live connector tables after confirmation",
     "workspace": "create=True is refused by the host: a script finds a workspace, it does not make one",
     "Workspace.create_twin": "TwinOperations.create creates the requested twin after confirmation",
     "Twin.delete": "TwinOperations.delete permanently deletes the requested twin after confirmation",
@@ -128,6 +140,7 @@ COMPUTE_POSTS = {
     "query",                 # Anchor SQL
     "preview-query",         # connector SQL preview, nothing stored
     "test",                  # connector credential check
+    "browse", "browse_sources", "describe", "preview", "estimate",
     "resolve",               # environment and group membership resolution
     "slice",                 # graph slice over a subset of environments
 }
@@ -174,7 +187,7 @@ class Package:
         self.classes: dict[str, griffe.Class] = {}
         for module in [package, *package.modules.values()]:
             for member in module.members.values():
-                if isinstance(member, griffe.Class) and not member.is_alias:
+                if isinstance(member, griffe.Class) and not member.is_alias and module.name != "connector_contracts":
                     if member.name in self.classes:
                         # Generated modules each carry the TypeSpec models they reach, so one model can appear twice.
                         if self.classes[member.name].module.name in WIRE_TYPE_MODULES and module.name in WIRE_TYPE_MODULES:
@@ -651,7 +664,8 @@ def build_stub(pkg: Package, surface: dict) -> str:
     ]
     contracts = (REPO_ROOT / "rootcause" / "_recipe_contracts.py").read_text().replace("from typing_extensions import", "from typing import")
     wire_types = (REPO_ROOT / "rootcause" / "_public_types.py").read_text().replace("from __future__ import annotations\n", "")
-    return "\n".join(header) + "\n" + contracts + "\n" + wire_types + "\n" + text + "\n"
+    connector_types = (REPO_ROOT / "rootcause" / "connector_contracts.py").read_text().replace("from __future__ import annotations\n", "")
+    return "\n".join(header) + "\n" + contracts + "\n" + wire_types + "\n" + connector_types + "\n" + text + "\n"
 
 
 def build() -> tuple[str, str, Package]:

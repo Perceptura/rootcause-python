@@ -729,27 +729,298 @@
         "browse": {
           "params": [
             {
-              "name": "level",
+              "name": "at",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "cursor",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "limit",
+              "type": "int",
+              "default": "500",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ConnectorBrowsePage",
+          "routes": [
+            [
+              "POST",
+              "/connectors/{connector_id}/browse"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "copy": {
+          "params": [
+            {
+              "name": "table_id",
               "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "command_id",
+              "type": "str",
+              "default": null,
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "MountedFileCopy",
+          "routes": [
+            [
+              "POST",
+              "/connectors/{connector_id}/copies"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "copy_state": {
+          "params": [
+            {
+              "name": "table_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "MountedFileCopy",
+          "routes": [
+            [
+              "GET",
+              "/connectors/{connector_id}/copies/{table_path}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "credential_flow": {
+          "params": [],
+          "returns": "ConnectorCredentialFlow",
+          "routes": [
+            [
+              "POST",
+              "/connectors/{connector_id}/credential-flow"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "describe": {
+          "params": [
+            {
+              "name": "at",
+              "type": "list[str]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ConnectorRelation",
+          "routes": [
+            [
+              "POST",
+              "/connectors/{connector_id}/describe"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "estimate": {
+          "params": [
+            {
+              "name": "include",
+              "type": "list[list[str]] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "exclude",
+              "type": "list[list[str]] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ConnectorEstimate",
+          "routes": [
+            [
+              "POST",
+              "/connectors/{connector_id}/estimate"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "materialise": {
+          "params": [
+            {
+              "name": "selection",
+              "type": "ConnectorSelection",
               "default": null,
               "kind": "positional_or_keyword",
               "asset_id": false,
               "egress": false
             },
             {
-              "name": "context",
+              "name": "command_id",
               "type": "str",
-              "default": "{}",
-              "kind": "var_keyword",
+              "default": null,
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "mode",
+              "type": "MaterialiseMode",
+              "default": "'store'",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "table_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "name",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "parent_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "write_mode",
+              "type": "WriteMode | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "key_columns",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "keyword_only",
               "asset_id": false,
               "egress": false
             }
           ],
-          "returns": "Any",
+          "returns": "ConnectorRun",
           "routes": [
             [
-              "GET",
-              "/connectors/{connector_id}/browse"
+              "POST",
+              "/connectors/{connector_id}/materialise"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "mount": {
+          "params": [
+            {
+              "name": "command_id",
+              "type": "str",
+              "default": null,
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "include",
+              "type": "list[list[str]] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "exclude",
+              "type": "list[list[str]] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ConnectorMount",
+          "routes": [
+            [
+              "POST",
+              "/connectors/{connector_id}/mount"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "preview": {
+          "params": [
+            {
+              "name": "selection",
+              "type": "ConnectorSelection",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "limit",
+              "type": "int",
+              "default": "50",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ConnectorPreview",
+          "routes": [
+            [
+              "POST",
+              "/connectors/{connector_id}/preview"
             ]
           ],
           "mutates": false,
@@ -778,9 +1049,47 @@
           "long_running": false,
           "sandbox_return": "value"
         },
+        "sync": {
+          "params": [
+            {
+              "name": "table_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "command_id",
+              "type": "str",
+              "default": null,
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "accept_schema_change",
+              "type": "bool",
+              "default": "False",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ConnectorRun",
+          "routes": [
+            [
+              "POST",
+              "/connectors/{connector_id}/sync"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "test": {
           "params": [],
-          "returns": "dict[str, Any]",
+          "returns": "ConnectorHealth",
           "routes": [
             [
               "POST",
@@ -807,6 +1116,28 @@
             [
               "POST",
               "/connectors/{connector_id}/extensions"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "unmount": {
+          "params": [
+            {
+              "name": "command_id",
+              "type": "str",
+              "default": null,
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "ConnectorUnmounted",
+          "routes": [
+            [
+              "POST",
+              "/connectors/{connector_id}/unmount"
             ]
           ],
           "mutates": true,
@@ -5777,6 +6108,60 @@
           "long_running": false,
           "sandbox_return": "value"
         },
+        "browse_sources": {
+          "params": [
+            {
+              "name": "view",
+              "type": "SourceCatalogView",
+              "default": "'workspace'",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "parent_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "search",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "cursor",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "limit",
+              "type": "int",
+              "default": "50",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SourceCatalogPage",
+          "routes": [
+            [
+              "POST",
+              "/connectors/catalogue/browse"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "cancel_background_run": {
           "params": [
             {
@@ -6165,6 +6550,28 @@
           "long_running": false,
           "sandbox_return": "handle"
         },
+        "move_source": {
+          "params": [
+            {
+              "name": "request",
+              "type": "PublicMoveCommand",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "MoveCommandResult",
+          "routes": [
+            [
+              "POST",
+              "/sources/commands/move"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "preview_document_extraction": {
           "params": [
             {
@@ -6245,6 +6652,44 @@
           "mutates": false,
           "long_running": false,
           "sandbox_return": "value"
+        },
+        "register_connector": {
+          "params": [
+            {
+              "name": "spec_url",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": true
+            },
+            {
+              "name": "catalog",
+              "type": "ApiCatalog | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "name",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Connector",
+          "routes": [
+            [
+              "POST",
+              "/connectors/registrations/register"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "handle"
         },
         "scored_rows": {
           "params": [
@@ -6361,6 +6806,50 @@
           "long_running": false,
           "sandbox_return": "value"
         },
+        "set_ordering_columns": {
+          "params": [
+            {
+              "name": "columns",
+              "type": "list[OrderingColumnChoice]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "SetOrderingColumnsResult",
+          "routes": [
+            [
+              "POST",
+              "/sources/commands/ordering-columns"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "share_source": {
+          "params": [
+            {
+              "name": "request",
+              "type": "PublicShareCommand",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "PublicShareResult",
+          "routes": [
+            [
+              "POST",
+              "/sources/commands/share"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "simulation": {
           "params": [
             {
@@ -6404,6 +6893,28 @@
           "mutates": false,
           "long_running": false,
           "sandbox_return": "handle"
+        },
+        "source_grants": {
+          "params": [
+            {
+              "name": "source_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "PublicShareResult",
+          "routes": [
+            [
+              "GET",
+              "/sources/commands/share/{target}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
         },
         "suggest_document_entity_types": {
           "params": [
@@ -6470,6 +6981,28 @@
           "mutates": false,
           "long_running": false,
           "sandbox_return": "handle"
+        },
+        "unlink_sources": {
+          "params": [
+            {
+              "name": "source_ids",
+              "type": "list[str]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "UnlinkCommandResult",
+          "routes": [
+            [
+              "POST",
+              "/sources/commands/unlink"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
         },
         "wait_for_background_run": {
           "params": [
@@ -6652,7 +7185,7 @@
     "Twin.save": "reads or writes local files, and a script has no filesystem",
     "Twin.studio": "a notebook view",
     "Twin.update": "writes are excluded unless named with a published operation and a confirmation reason",
-    "Workspace.add_connector": "credentials belong to the host; a script never holds them",
+    "Workspace.add_connector": "connector credentials belong in the secure credential flow; scripts use register_connector or an existing connector",
     "Workspace.upload": "takes a DataFrame, which a script cannot build",
     "_Collection.__iter__": "lists every asset of its kind; a script names the assets it uses",
     "_Collection.__len__": "lists every asset of its kind; a script names the assets it uses",
@@ -6670,6 +7203,17 @@
     "Source.create_tables": "ReadingOperations.createTables creates tables after confirmation",
     "Workspace.documents_to_dataset": "DocumentExtractionOperations.extract starts extraction after confirmation",
     "Workspace.append_documents_to_extraction": "DocumentExtractionOperations.append appends documents after confirmation",
+    "Connector.mount": "ConnectorOperations.mount mounts or changes the connector's scope in the workspace after confirmation",
+    "Connector.unmount": "ConnectorOperations.unmount removes the workspace's mount, deleting unused relation sources, after confirmation",
+    "Connector.sync": "ConnectorOperations.sync starts a resync of a connector table after confirmation",
+    "Connector.materialise": "ConnectorOperations.materialise stores or updates a selection as a table after confirmation",
+    "Connector.copy": "ConnectorOperations.copy copies a mounted file into RootCause after confirmation",
+    "Connector.credential_flow": "ConnectorSetupOperations.credentialFlow opens the secure sign-in form after confirmation; it carries no secret",
+    "Workspace.register_connector": "ConnectorSetupOperations.register registers a REST API connector without credentials after confirmation",
+    "Workspace.move_source": "SourceCommandOperations.move moves a link, creates or renames a folder, or renames a source after confirmation",
+    "Workspace.unlink_sources": "SourceCommandOperations.unlink removes source links from the workspace after confirmation",
+    "Workspace.share_source": "SourceCommandOperations.share replaces a source's grants after confirmation",
+    "Workspace.set_ordering_columns": "SourceCommandOperations.setOrderingColumns sets ordering columns on live connector tables after confirmation",
     "workspace": "create=True is refused by the host: a script finds a workspace, it does not make one",
     "Workspace.create_twin": "TwinOperations.create creates the requested twin after confirmation",
     "Twin.delete": "TwinOperations.delete permanently deletes the requested twin after confirmation",
