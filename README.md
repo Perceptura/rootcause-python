@@ -65,6 +65,10 @@ onto.sql('SELECT time(month), avg("revenue") GROUP BY time(month)').to_frame()
 onto.sql("SHOW CONCEPTS").to_frame()
 ```
 
+## Workspace twins and saved runs
+
+Discover and train workspace twins, save environment groups, search earlier simulations and score prediction rows through the public API. `ws.list_twins()`, `ws.list_simulations()`, `ws.simulation(run_id)` and `ws.scored_rows(run_id)` return typed handles. See [Working with Digital Twins](docs-src/sdk-working-with-twins.md) and [Temporal and Panel Twins](docs-src/sdk-temporal-and-panel-twins.md).
+
 ## Portable twins
 
 ```python

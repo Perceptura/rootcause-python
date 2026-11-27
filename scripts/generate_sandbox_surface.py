@@ -44,7 +44,7 @@ POLLER = "rootcause._http._poll"
 # Names whose reason to stay out of the sandbox the signature does not show,
 # keyed `Class.method` or by a bare name that holds wherever it appears.
 # Everything else is decided by rule in `exclusion()`: DataFrame arguments,
-# local paths, raw bytes, missing return types, and any call that changes data.
+# local paths, raw bytes and missing return types. Writes stay classified for host confirmation.
 EXCLUDED = {
     "login": "credentials belong to the host; a script already runs as the person",
     "auto_apps": "a notebook display setting",
@@ -68,14 +68,10 @@ KEPT_MUTATIONS = {
     "workspace": "create=True is refused by the host: a script finds a workspace, it does not make one",
 }
 
-MUTATION = "changes data; scripts in this stage read and simulate only"
-
 # POST routes that compute an answer without changing anything the person owns.
 # The method alone cannot tell a simulation from a create, and the routes do not
 # say, so they are named here by their last segment.
 COMPUTE_POSTS = {
-    "simulations",           # simulation and scoring runs
-    "score",
     "sample",
     "scenario-from-query",   # turns a question into a scenario, stores nothing
     "query",                 # Anchor SQL
@@ -367,7 +363,7 @@ def sandbox_return(pkg: Package, annotation: object, cls: griffe.Class | None = 
     return "handle" if parameters & set(re.findall(r"\w+", str(annotation))) else "value"
 
 
-def exclusion(qualified: str, fn: griffe.Function, params: list[griffe.Parameter], changes: bool) -> str | None:
+def exclusion(qualified: str, fn: griffe.Function, params: list[griffe.Parameter]) -> str | None:
     """Why `fn` cannot run in the sandbox, or None when it can."""
     for key in (qualified, fn.name):
         if key in EXCLUDED:
@@ -384,8 +380,6 @@ def exclusion(qualified: str, fn: griffe.Function, params: list[griffe.Parameter
         return "takes a DataFrame, which a script cannot build"
     if re.search(r"\bbytes\b", returns):
         return "returns raw bytes"
-    if changes and qualified not in KEPT_MUTATIONS:
-        return MUTATION
     return None
 
 
@@ -464,8 +458,7 @@ def build_surface(pkg: Package) -> dict:
 
     def add(qualified: str, fn: griffe.Function, cls: griffe.Class | None) -> dict | None:
         params = call_parameters(fn, cls)
-        changes = any(mutates(m, p) for m, p, _ in pkg.routes(fn, cls))
-        reason = exclusion(qualified, fn, params, changes)
+        reason = exclusion(qualified, fn, params)
         if reason:
             surface["excluded"][qualified] = reason
             return None

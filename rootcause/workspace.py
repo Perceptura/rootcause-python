@@ -15,6 +15,7 @@ from rootcause.errors import (
 )
 from rootcause.ontology import Ontology
 from rootcause.twin import Twin
+from rootcause.results import ScoreResult, SimulationResult
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -621,6 +622,131 @@ class Workspace:
 
     def twin(self, needle: str) -> Twin:
         return self.twins[needle]
+
+    def list_twins(self) -> list[Twin]:
+        """List every digital twin in this workspace, following public API pages.
+
+        Args:
+            None.
+
+        Returns:
+            Twin handles in the server's order.
+
+        Raises:
+            RootCauseApiError: Access is denied or the public API refuses a page.
+            MalformedResponseError: The server repeats a pagination cursor.
+
+        Example:
+            ```python
+            for twin in ws.list_twins():
+                print(twin.name, twin.kind)
+            ```
+        """
+        twins: list[Twin] = []
+        cursor: str | None = None
+        seen: set[str] = set()
+        while True:
+            envelope = self._transport.request(
+                "GET", f"/api/v1/workspaces/{self.id}/digital-twins",
+                params={"cursor": cursor} if cursor else None,
+            )
+            twins.extend(Twin(self._transport, self.id, doc) for doc in envelope.get("data", []))
+            page = envelope.get("pagination", {})
+            if not page.get("hasMore"):
+                return twins
+            cursor = page.get("cursor")
+            if not cursor or cursor in seen:
+                raise MalformedResponseError("The twin list did not advance its pagination cursor")
+            seen.add(cursor)
+
+    def list_simulations(
+        self, *, twin_id: str | None = None, scenario_type: str | None = None,
+        status: str | None = None,
+    ) -> list[SimulationResult]:
+        """Find stored simulations, newest first, following every result page.
+
+        Args:
+            twin_id: Restrict the search to this twin.
+            scenario_type: Scenario family, for example ``prediction``.
+            status: Run status, for example ``completed``.
+
+        Returns:
+            Result handles for every matching stored run.
+
+        Raises:
+            RootCauseApiError: A filter is invalid or the workspace is inaccessible.
+            MalformedResponseError: Pagination does not advance.
+
+        Example:
+            ```python
+            for run in ws.list_simulations(twin_id=twin.id, status="completed"):
+                print(run.run_id, run.summary)
+            ```
+        """
+        params = {key: value for key, value in {
+            "digitalTwinId": twin_id, "scenarioType": scenario_type, "status": status,
+        }.items() if value is not None}
+        results: list[SimulationResult] = []
+        seen: set[str] = set()
+        while True:
+            envelope = self._transport.request(
+                "GET", f"/api/v1/workspaces/{self.id}/simulations", params=params,
+            )
+            results.extend(SimulationResult(self._transport, self.id, doc["id"], doc, doc.get("scenario"))
+                           for doc in envelope.get("data", []))
+            page = envelope.get("pagination", {})
+            if not page.get("hasMore"):
+                return results
+            cursor = page.get("cursor")
+            if not cursor or cursor in seen:
+                raise MalformedResponseError("The simulation list did not advance its pagination cursor")
+            seen.add(cursor)
+            params["cursor"] = cursor
+
+    def scored_rows(self, run_id: str) -> ScoreResult:
+        """Open the complete row recommendations of an earlier scoring run.
+
+        Args:
+            run_id: The scoring simulation identifier in this workspace.
+
+        Returns:
+            A lazy result handle; ``digest`` reads counts and ``to_frame()`` pages rows.
+
+        Raises:
+            RootCauseApiError: On reading the handle, the run is absent, unfinished,
+                inaccessible or has no scoring results.
+
+        Example:
+            ```python
+            scored = ws.scored_rows("run-id")
+            print(scored.digest)
+            print(scored.to_frame())
+            ```
+        """
+        return ScoreResult(self._transport, self.id, run_id)
+
+    def simulation(self, run_id: str) -> SimulationResult:
+        """Open a stored simulation run without starting another run.
+
+        Args:
+            run_id: The simulation run identifier in this workspace.
+
+        Returns:
+            A result handle with the stored run, scenario and summary.
+
+        Raises:
+            RootCauseApiError: The run is absent or inaccessible.
+
+        Example:
+            ```python
+            result = ws.simulation("run-id")
+            print(result.summary)
+            print(result.to_frame())
+            ```
+        """
+        envelope = self._transport.request("GET", f"/api/v1/workspaces/{self.id}/simulations/{run_id}")
+        doc = envelope.get("data", envelope)
+        return SimulationResult(self._transport, self.id, run_id, doc, doc.get("scenario"))
 
     def upload(self, frame: "pd.DataFrame", name: str, *, wait: bool = True, timeout: float = 600.0) -> Source:
         """Upload a DataFrame as a new source (parquet on the wire, full ingest server-side).

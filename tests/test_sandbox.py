@@ -97,7 +97,7 @@ def test_the_surface_reads_its_answers_from_the_annotations(surface):
     assert functions["workspaces"]["sandbox_return"] == "records"
     assert functions["set"]["routes"] == [] and functions["set"]["sandbox_return"] == "value"
     forecast = classes["Twin"]["methods"]["forecast"]
-    assert (forecast["long_running"], forecast["mutates"], forecast["returns"]) == (True, False, "ForecastResult")
+    assert (forecast["long_running"], forecast["mutates"], forecast["returns"]) == (True, True, "ForecastResult")
     assert ["POST", "/workspaces/{workspace_id}/simulations"] in forecast["routes"]
     assert classes["ForecastResult"]["methods"]["to_frame"]["sandbox_return"] == "records"
     assert classes["_Collection"]["methods"]["__getitem__"]["sandbox_return"] == "handle"
@@ -109,8 +109,10 @@ def test_what_cannot_run_in_the_sandbox_is_excluded_with_a_reason(surface):
     excluded = surface["excluded"]
     for name in ["login", "discover", "load_twin", "Twin.save", "Twin.console", "Workspace.upload", "Source.extend"]:
         assert excluded[name]
-    assert excluded["Twin.train"] == generate_sandbox_surface.MUTATION
-    assert "train" not in surface["classes"]["Twin"]["methods"]
+    for class_name, method in [("Twin", "train"), ("Workspace", "create_twin"), ("EnvSubset", "save"), ("Group", "update"), ("Group", "delete")]:
+        entry = surface["classes"][class_name]["methods"][method]
+        assert entry["mutates"] is True
+        assert entry["routes"]
     assert "__iter__" not in surface["classes"]["_Collection"]["methods"]
     assert not any(name.startswith("_") for name in surface["functions"])
 

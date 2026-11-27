@@ -124,14 +124,10 @@ class SimulationResult:
 
     @property
     def summary(self) -> str:
+        """The run's stored narrative, or an empty string when none was recorded."""
         if self._summary is None:
-            envelope = self._transport.request(
-                "GET", f"/api/v1/workspaces/{self._workspace_id}/simulations/{self.run_id}/summary"
-            )
-            data = envelope.get("data", envelope)
-            self._summary = data if isinstance(data, str) else str(
-                data.get("summary") or data.get("narrative") or data
-            )
+            summary = self.run.get("resultsSummary") or {}
+            self._summary = str(summary.get("summary") or "")
         return self._summary
 
     def to_frame(self, path: str | None = None) -> "pd.DataFrame":

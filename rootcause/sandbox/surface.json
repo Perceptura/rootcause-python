@@ -603,6 +603,44 @@
           "long_running": false,
           "sandbox_return": "value"
         },
+        "override": {
+          "params": [
+            {
+              "name": "metadata",
+              "type": "dict[str, Any] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "overrides",
+              "type": "Any",
+              "default": "{}",
+              "kind": "var_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Concept",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts/{concept_id}"
+            ],
+            [
+              "PUT",
+              "/workspaces/{workspace_id}/ontology/concepts/{concept_id}"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
         "refresh": {
           "params": [],
           "returns": "Concept",
@@ -613,6 +651,36 @@
             ]
           ],
           "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "revert": {
+          "params": [
+            {
+              "name": "fields",
+              "type": "str",
+              "default": "()",
+              "kind": "var_positional",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Concept",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts/{concept_id}"
+            ],
+            [
+              "PUT",
+              "/workspaces/{workspace_id}/ontology/concepts/{concept_id}"
+            ]
+          ],
+          "mutates": true,
           "long_running": false,
           "sandbox_return": "handle"
         }
@@ -691,6 +759,348 @@
           "long_running": false,
           "sandbox_return": "value"
         },
+        "create_direct_query_source": {
+          "params": [
+            {
+              "name": "config",
+              "type": "dict[str, Any]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "ordering_column",
+              "type": "str",
+              "default": null,
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "append_only",
+              "type": "bool",
+              "default": "False",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "statement_timeout_seconds",
+              "type": "int | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "max_rows_scanned",
+              "type": "int | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "relation",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "parent_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "Source",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/sources/{source_id}"
+            ],
+            [
+              "POST",
+              "/connectors/{connector_id}/direct-query"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "direct_query_table": {
+          "params": [
+            {
+              "name": "table",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "ordering_column",
+              "type": "str",
+              "default": null,
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "name",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "database",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "schema",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "warehouse",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "append_only",
+              "type": "bool",
+              "default": "False",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "statement_timeout_seconds",
+              "type": "int | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "max_rows_scanned",
+              "type": "int | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "relation",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "parent_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "Source",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/sources/{source_id}"
+            ],
+            [
+              "POST",
+              "/connectors/{connector_id}/direct-query"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "import_query": {
+          "params": [
+            {
+              "name": "query",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "name",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "config",
+              "type": "Any",
+              "default": "{}",
+              "kind": "var_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Source",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/jobs/{job_id}"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/sources"
+            ],
+            [
+              "POST",
+              "/connectors/{connector_id}/import"
+            ]
+          ],
+          "mutates": true,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "import_table": {
+          "params": [
+            {
+              "name": "table",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "name",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "config",
+              "type": "Any",
+              "default": "{}",
+              "kind": "var_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Source",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/jobs/{job_id}"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/sources"
+            ],
+            [
+              "POST",
+              "/connectors/{connector_id}/import"
+            ]
+          ],
+          "mutates": true,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "run_import": {
+          "params": [
+            {
+              "name": "config",
+              "type": "dict[str, Any]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "dataset_name",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Source",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/jobs/{job_id}"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/sources"
+            ],
+            [
+              "POST",
+              "/connectors/{connector_id}/import"
+            ]
+          ],
+          "mutates": true,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
         "test": {
           "params": [],
           "returns": "dict[str, Any]",
@@ -725,6 +1135,19 @@
     },
     "Dataset": {
       "methods": {
+        "delete": {
+          "params": [],
+          "returns": "None",
+          "routes": [
+            [
+              "DELETE",
+              "/workspaces/{workspace_id}/datasets/{dataset_id}"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "link": {
           "params": [],
           "returns": "str",
@@ -903,7 +1326,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -969,7 +1392,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -1048,7 +1471,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -1126,7 +1549,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -1192,7 +1615,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -1295,7 +1718,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -1377,7 +1800,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -1443,7 +1866,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -1498,6 +1921,40 @@
             ]
           ],
           "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "save": {
+          "params": [
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Group",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/environment-groups"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments/resolve"
+            ]
+          ],
+          "mutates": true,
           "long_running": false,
           "sandbox_return": "handle"
         }
@@ -1644,12 +2101,7 @@
         "summary": {
           "type": "str",
           "sandbox_return": "value",
-          "routes": [
-            [
-              "GET",
-              "/workspaces/{workspace_id}/simulations/{run_id}/summary"
-            ]
-          ]
+          "routes": []
         },
         "tables": {
           "type": "list[str]",
@@ -1691,6 +2143,40 @@
           "long_running": false,
           "sandbox_return": "records"
         },
+        "forbid": {
+          "params": [
+            {
+              "name": "cause",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "effect",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Graph",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "PATCH",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/graph/fixed"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
         "link": {
           "params": [],
           "returns": "Any",
@@ -1704,12 +2190,80 @@
           "long_running": false,
           "sandbox_return": "value"
         },
+        "pin": {
+          "params": [
+            {
+              "name": "cause",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "effect",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Graph",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "PATCH",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/graph/fixed"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
         "refresh": {
           "params": [],
           "returns": "Graph",
           "routes": [],
           "mutates": false,
           "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "train": {
+          "params": [
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "7200.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Twin",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/jobs/{job_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/train"
+            ]
+          ],
+          "mutates": true,
+          "long_running": true,
           "sandbox_return": "handle"
         }
       },
@@ -1838,7 +2392,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -1900,7 +2454,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -1922,6 +2476,28 @@
             ]
           ],
           "mutates": false,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "delete": {
+          "params": [
+            {
+              "name": "force",
+              "type": "bool",
+              "default": "False",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "None",
+          "routes": [
+            [
+              "DELETE",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/environment-groups/{group_id}"
+            ]
+          ],
+          "mutates": true,
           "long_running": false,
           "sandbox_return": "value"
         },
@@ -1975,7 +2551,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -2049,7 +2625,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -2111,7 +2687,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -2210,7 +2786,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -2288,8 +2864,30 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "rename": {
+          "params": [
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Group",
+          "routes": [
+            [
+              "PATCH",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/environment-groups/{group_id}"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
           "sandbox_return": "handle"
         },
         "root_cause": {
@@ -2350,7 +2948,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -2405,6 +3003,78 @@
             ]
           ],
           "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "save": {
+          "params": [
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Group",
+          "routes": [
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/environment-groups"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "update": {
+          "params": [
+            {
+              "name": "environments",
+              "type": "str | dict[str, str]",
+              "default": "()",
+              "kind": "var_positional",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "where",
+              "type": "list[tuple] | dict[str, Any] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "definition",
+              "type": "dict[str, Any] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Group",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments"
+            ],
+            [
+              "PATCH",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/environment-groups/{group_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/environments/resolve"
+            ]
+          ],
+          "mutates": true,
           "long_running": false,
           "sandbox_return": "handle"
         }
@@ -2579,6 +3249,90 @@
           "long_running": false,
           "sandbox_return": "handle"
         },
+        "override": {
+          "params": [
+            {
+              "name": "concept",
+              "type": "str | Concept",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "metadata",
+              "type": "dict[str, Any] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "overrides",
+              "type": "Any",
+              "default": "{}",
+              "kind": "var_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "dict[str, Any]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts/{concept_id}"
+            ],
+            [
+              "PUT",
+              "/workspaces/{workspace_id}/ontology/concepts/{concept_id}"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "revert": {
+          "params": [
+            {
+              "name": "concept",
+              "type": "str | Concept",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "fields",
+              "type": "str",
+              "default": "()",
+              "kind": "var_positional",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "dict[str, Any]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/ontology/concepts/{concept_id}"
+            ],
+            [
+              "PUT",
+              "/workspaces/{workspace_id}/ontology/concepts/{concept_id}"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "sql": {
           "params": [
             {
@@ -2733,12 +3487,7 @@
         "summary": {
           "type": "str",
           "sandbox_return": "value",
-          "routes": [
-            [
-              "GET",
-              "/workspaces/{workspace_id}/simulations/{run_id}/summary"
-            ]
-          ]
+          "routes": []
         },
         "tables": {
           "type": "list[str]",
@@ -2931,12 +3680,7 @@
         "summary": {
           "type": "str",
           "sandbox_return": "value",
-          "routes": [
-            [
-              "GET",
-              "/workspaces/{workspace_id}/simulations/{run_id}/summary"
-            ]
-          ]
+          "routes": []
         },
         "tables": {
           "type": "list[str]",
@@ -2952,6 +3696,28 @@
     },
     "Source": {
       "methods": {
+        "delete": {
+          "params": [
+            {
+              "name": "force",
+              "type": "bool",
+              "default": "False",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "None",
+          "routes": [
+            [
+              "DELETE",
+              "/workspaces/{workspace_id}/sources/{source_id}"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "link": {
           "params": [],
           "returns": "str",
@@ -3134,7 +3900,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -3176,7 +3942,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -3276,7 +4042,71 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "delete": {
+          "params": [
+            {
+              "name": "force",
+              "type": "bool",
+              "default": "False",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "None",
+          "routes": [
+            [
+              "DELETE",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "discover": {
+          "params": [
+            {
+              "name": "webhook_url",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": true
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Graph",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/jobs/{job_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/discover"
+            ]
+          ],
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -3380,7 +4210,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -3462,7 +4292,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -3554,7 +4384,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -3661,8 +4491,50 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "new_version": {
+          "params": [
+            {
+              "name": "bump",
+              "type": "str",
+              "default": "'patch'",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "base_version_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "dataset_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "Twin",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
           "sandbox_return": "handle"
         },
         "optimise": {
@@ -3747,7 +4619,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -3805,7 +4677,75 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "rename": {
+          "params": [
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Twin",
+          "routes": [
+            [
+              "PATCH",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "retrain": {
+          "params": [
+            {
+              "name": "bump",
+              "type": "str",
+              "default": "'patch'",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "7200.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Twin",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/jobs/{job_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/train"
+            ]
+          ],
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -3875,7 +4815,49 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "run_pipeline": {
+          "params": [
+            {
+              "name": "webhook_url",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": true
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "7200.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Twin",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/jobs/{job_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/run-pipeline"
+            ]
+          ],
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -4003,7 +4985,211 @@
               "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/score"
             ]
           ],
-          "mutates": false,
+          "mutates": true,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "score_prediction": {
+          "params": [
+            {
+              "name": "run_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "targets",
+              "type": "list[dict[str, Any]]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "from_rows",
+              "type": "list[int] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "below",
+              "type": "float | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "max_changes",
+              "type": "int",
+              "default": "3",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "constraints",
+              "type": "dict[str, Any] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "ScoreResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/score"
+            ]
+          ],
+          "mutates": true,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "set_roles": {
+          "params": [
+            {
+              "name": "targets",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "sources",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "dict[str, Any]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/variable-roles"
+            ],
+            [
+              "PUT",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/variable-roles"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "train": {
+          "params": [
+            {
+              "name": "webhook_url",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": true
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "7200.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Twin",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/jobs/{job_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/train"
+            ]
+          ],
+          "mutates": true,
+          "long_running": true,
+          "sandbox_return": "handle"
+        },
+        "update": {
+          "params": [
+            {
+              "name": "webhook_url",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": true
+            },
+            {
+              "name": "timeout",
+              "type": "float",
+              "default": "3600.0",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "UpdateResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}"
+            ],
+            [
+              "GET",
+              "/workspaces/{workspace_id}/jobs/{job_id}"
+            ],
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins/{twin_id}/versions/{version_id}/update-model"
+            ]
+          ],
+          "mutates": true,
           "long_running": true,
           "sandbox_return": "handle"
         }
@@ -4142,8 +5328,146 @@
         }
       }
     },
+    "UpdateResult": {
+      "methods": {},
+      "attributes": {
+        "job": {
+          "type": "dict[str, Any]",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "reasons": {
+          "type": "list",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "retrain_required": {
+          "type": "bool",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "rows_assimilated": {
+          "type": "Any",
+          "sandbox_return": "value",
+          "routes": []
+        },
+        "status": {
+          "type": "str",
+          "sandbox_return": "value",
+          "routes": []
+        }
+      }
+    },
     "Workspace": {
       "methods": {
+        "add_connector": {
+          "params": [
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "type",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "credentials",
+              "type": "Any",
+              "default": "{}",
+              "kind": "var_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Connector",
+          "routes": [
+            [
+              "POST",
+              "/connectors"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "create_twin": {
+          "params": [
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "kind",
+              "type": "str",
+              "default": "'static'",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "dataset_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "source_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "time_column",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "environment_columns",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "tags",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "Twin",
+          "routes": [
+            [
+              "POST",
+              "/workspaces/{workspace_id}/digital-twins"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
         "dataset": {
           "params": [
             {
@@ -4173,6 +5497,96 @@
           "mutates": false,
           "long_running": false,
           "sandbox_return": "value"
+        },
+        "list_simulations": {
+          "params": [
+            {
+              "name": "twin_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": true,
+              "egress": false
+            },
+            {
+              "name": "scenario_type",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "status",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "list[SimulationResult]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "list_twins": {
+          "params": [],
+          "returns": "list[Twin]",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/digital-twins"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "scored_rows": {
+          "params": [
+            {
+              "name": "run_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "ScoreResult",
+          "routes": [],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
+        },
+        "simulation": {
+          "params": [
+            {
+              "name": "run_id",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
+            }
+          ],
+          "returns": "SimulationResult",
+          "routes": [
+            [
+              "GET",
+              "/workspaces/{workspace_id}/simulations/{run_id}"
+            ]
+          ],
+          "mutates": false,
+          "long_running": false,
+          "sandbox_return": "handle"
         },
         "source": {
           "params": [
@@ -4337,50 +5751,20 @@
     }
   },
   "excluded": {
-    "Concept.override": "changes data; scripts in this stage read and simulate only",
-    "Concept.revert": "changes data; scripts in this stage read and simulate only",
-    "Connector.create_direct_query_source": "changes data; scripts in this stage read and simulate only",
-    "Connector.direct_query_table": "changes data; scripts in this stage read and simulate only",
-    "Connector.import_query": "changes data; scripts in this stage read and simulate only",
-    "Connector.import_table": "changes data; scripts in this stage read and simulate only",
     "Connector.query": "runs SQL against an external database, outside the platform's own data",
-    "Connector.run_import": "changes data; scripts in this stage read and simulate only",
-    "Dataset.delete": "changes data; scripts in this stage read and simulate only",
-    "EnvSubset.save": "changes data; scripts in this stage read and simulate only",
     "ForecastResult.export": "returns raw bytes",
-    "Graph.forbid": "changes data; scripts in this stage read and simulate only",
-    "Graph.pin": "changes data; scripts in this stage read and simulate only",
     "Graph.to_networkx": "has no return annotation, so nothing says how its result would cross",
     "Graph.to_numpy": "has no return annotation, so nothing says how its result would cross",
-    "Graph.train": "changes data; scripts in this stage read and simulate only",
-    "Group.delete": "changes data; scripts in this stage read and simulate only",
-    "Group.rename": "changes data; scripts in this stage read and simulate only",
-    "Group.save": "changes data; scripts in this stage read and simulate only",
-    "Group.update": "changes data; scripts in this stage read and simulate only",
     "Ontology.ask": "always raises; it only points old code at its replacement",
-    "Ontology.override": "changes data; scripts in this stage read and simulate only",
     "Ontology.query": "always raises; it only points old code at its replacement",
-    "Ontology.revert": "changes data; scripts in this stage read and simulate only",
     "PredictionResult.export": "returns raw bytes",
     "SimulationResult.export": "returns raw bytes",
-    "Source.delete": "changes data; scripts in this stage read and simulate only",
     "Source.extend": "takes a DataFrame, which a script cannot build",
     "Twin.console": "a notebook view",
-    "Twin.delete": "changes data; scripts in this stage read and simulate only",
-    "Twin.discover": "changes data; scripts in this stage read and simulate only",
-    "Twin.new_version": "changes data; scripts in this stage read and simulate only",
-    "Twin.rename": "changes data; scripts in this stage read and simulate only",
-    "Twin.retrain": "changes data; scripts in this stage read and simulate only",
     "Twin.review": "a notebook view",
-    "Twin.run_pipeline": "changes data; scripts in this stage read and simulate only",
     "Twin.sankey": "a notebook view",
     "Twin.save": "reads or writes local files, and a script has no filesystem",
-    "Twin.set_roles": "changes data; scripts in this stage read and simulate only",
     "Twin.studio": "a notebook view",
-    "Twin.train": "changes data; scripts in this stage read and simulate only",
-    "Twin.update": "changes data; scripts in this stage read and simulate only",
-    "Workspace.add_connector": "changes data; scripts in this stage read and simulate only",
-    "Workspace.create_twin": "changes data; scripts in this stage read and simulate only",
     "Workspace.upload": "takes a DataFrame, which a script cannot build",
     "_Collection.__iter__": "lists every asset of its kind; a script names the assets it uses",
     "_Collection.__len__": "lists every asset of its kind; a script names the assets it uses",

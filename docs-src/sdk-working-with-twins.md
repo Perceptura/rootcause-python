@@ -2,6 +2,36 @@
 
 This guide covers the full twin lifecycle: inspecting a discovered graph, encoding domain knowledge, training, asking a trained twin every question the platform can answer, sampling raw draws, and moving trained twins between environments. Outputs shown are real transcripts.
 
+## Find, create and train a workspace twin
+
+List the workspace's twins before starting a new model. `list_twins()` follows pagination and returns handles:
+
+```python
+import rootcause as rc
+
+ws = rc.workspace("Retail")
+for existing in ws.list_twins():
+    print(existing.name, existing.kind)
+
+twin = ws.create_twin("Customer model", source_id=ws.source("Customers").id)
+twin.discover()
+twin.train()
+```
+
+Creation does not train automatically. Discovery and training wait for their jobs and return the existing graph and twin handles. Set named outcomes with `twin.set_roles(targets=["Churn"])` before discovery when the question calls for them. The credential needs twin read, write and execute access, plus `jobs:read` for polling. Code-mode hosts confirm writes before executing them.
+
+## Find an earlier simulation
+
+```python
+runs = ws.list_simulations(twin_id=twin.id, status="completed", scenario_type="prediction")
+if runs:
+    saved = ws.simulation(runs[0].run_id)
+    print(saved.summary)
+    print(saved.to_frame())
+```
+
+The list follows every matching page. `summary` reads the stored narrative; it is an empty string when the run has none. The result's outputs remain available through `to_frame()`.
+
 ## The causal graph
 
 Discovery returns a `Graph`. Its edges are a DataFrame, and the adjacency matrix comes labelled:
@@ -113,6 +143,14 @@ Every simulation family the platform's New Simulation wizard offers has a verb h
 The `row` column is the position of the input record each prediction answers for, so the frame joins straight back onto the one you asked about. A second target adds a `variable` column instead of dropping a series, and `confidence=` sets the interval width.
 
 Targets are inferred from the version's variable roles when you leave `targets` off. Prediction reads one row at a time, so it is a static-twin verb: a temporal twin projects forward with `forecast` instead, and says so rather than guessing.
+
+Use the version's declared outcomes without repeating their names:
+
+```python
+result = twin.predict(at_risk)
+```
+
+Both `predict` and `forecast` use all declared targets in their stored order. If the roles do not supply a usable target list, the SDK asks for `targets=[...]` before submitting a simulation.
 
 ### Explanation
 
@@ -226,6 +264,27 @@ Point the trained model at rows and ask what it would take to change each one's 
 ```
 
 This is `best_action` per row rather than per twin: same counterfactual engine, but a dedicated batch endpoint that answers for a register of rows at once and labels each verdict. Static trained twins only; a non-variable column (like `customer` above) becomes the row label. `max_changes=` caps how much each counterfactual may touch, and `constraints=` locks variables the business cannot move.
+
+### Score the rows from an earlier prediction
+
+A prediction's saved rows can be scored directly. `from_rows` selects zero-based row positions and `below` selects rows below the requested confidence threshold; omit them to use the saved run's rows.
+
+```python
+prediction = twin.predict([{"tenure": 3, "MonthlyCharges": 92}], targets=["Churn"])
+scored = twin.score_prediction(
+    prediction.run_id,
+    targets=[{"variable": "Churn", "value": "No"}],
+    from_rows=[0],
+    max_changes=2,
+)
+print(scored.digest)
+print(scored.to_frame())
+
+reopened = ws.scored_rows(scored.run_id)
+print(reopened.to_frame())
+```
+
+Use the names and categories of your model. A closest-only recommendation did not reach the goal. Read every change and its certainty, preserving the returned row labels; an empty change list can also mean the baseline already meets the target.
 
 ## Sweeps
 
