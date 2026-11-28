@@ -459,11 +459,13 @@ def _poll(
     label: str,
     interval: float,
     timeout: float,
+    raise_on_failure: bool = True,
+    registration_grace: float = DISPATCH_GRACE,
 ) -> dict[str, Any]:
     """Block until a job or run reaches a terminal state, drawing a progress line."""
     progress = _Progress(label)
     deadline = time.monotonic() + timeout
-    grace_deadline = time.monotonic() + DISPATCH_GRACE
+    grace_deadline = time.monotonic() + registration_grace
     try:
         while True:
             try:
@@ -478,7 +480,7 @@ def _poll(
             progress.update(status, doc.get("progress"))
             if status in TERMINAL_STATES:
                 progress.done()
-                if status != "completed":
+                if status != "completed" and raise_on_failure:
                     raise JobFailedError(identifier, status, doc.get("error") or doc.get("message") or None)
                 return doc
             if time.monotonic() > deadline:

@@ -323,3 +323,20 @@ Download the temporal and panel notebook
 
 - [Interactive Apps in Notebooks](sdk-notebook-apps.md): the twin console works on panel twins too
 - [Python API Reference](sdk-api-reference.md): full signatures for every verb on `Twin`, `EnvSubset` and `Group`
+
+## Save and manage an environment group
+
+A saved group is a membership rule resolved against each twin version. Earlier simulation runs retain their frozen memberships after the group changes.
+
+```python
+twin = ws.twin("Sales panel")
+print(twin.environments)
+group = twin.env({"Product": "Macbook Pro Laptop"}).save("Laptop focus")
+print([saved.name for saved in twin.groups])
+print(group.environments)
+print(group.adjacency())
+group.rename("Laptop pilot")
+group.update({"Product": "iPhone"})
+```
+
+Use environment columns and values from your twin. `group.delete()` removes the group; an application reference refuses deletion unless you explicitly pass `force=True`. Force deletion of a group leaves those application references needing repair. `twin.delete()` has no override for a referenced twin.

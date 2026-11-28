@@ -106,7 +106,11 @@ build:
         sed -i -E "s/^version = \".*\"/version = \"$CI_COMMIT_TAG\"/" pyproject.toml
         grep -E '^version = ' pyproject.toml
       fi
-    - pip install build twine
+    # The sandbox surface records the SDK version, so it is rebuilt after the
+    # version is pinned. Its content otherwise matches the committed files,
+    # which tests/test_sandbox.py holds to a fresh generation.
+    - pip install build twine griffe
+    - python scripts/generate_sandbox_surface.py
     - python -m build
     - twine check --strict dist/*
     - ls -l dist/

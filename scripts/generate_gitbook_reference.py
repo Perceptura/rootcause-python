@@ -18,8 +18,7 @@ import sys
 from pathlib import Path
 
 import griffe
-
-REPO_ROOT = Path(__file__).resolve().parent.parent
+from sdk_source import load_package
 
 TITLE = "Python SDK: API Reference"
 INDEX_NAME = "sdk-api-reference.md"
@@ -44,9 +43,11 @@ SECTIONS: list[tuple[str, str, str, str]] = [
     ("workspaces", "Workspaces and data", "rootcause.workspace", "Workspaces and what lives in them: sources, data views, connectors."),
     ("twin", "Twin", "rootcause.twin", "Digital twins: forecast, simulate, intervene, score, update."),
     ("graph", "Graph", "rootcause.graph", "Discovered causal graphs, and the domain knowledge pinned onto them."),
+    ("connector-contracts", "Connector contracts", "rootcause.connector_contracts", "Generated request and result types for connector and source operations."),
     ("results", "Results", "rootcause.results", "The result objects twin operations hand back."),
     ("ontology", "Ontology", "rootcause.ontology", "Ontology concepts and queries over them."),
     ("interventions", "Interventions", "rootcause.interventions", "The intervention and metric helpers."),
+    ("ask", "Asking the user", "rootcause.ask", "Typed interactive prompts (`rc.ask`) and field builders (`rc.fields`)."),
     ("notebook-apps", "Notebook apps", "rootcause.jupyter", "Notebook host for the platform's interactive app bundles. Requires the `jupyter` extra."),
     ("exceptions", "Exceptions", "rootcause.errors", "The exception hierarchy every call raises from."),
 ]
@@ -58,7 +59,7 @@ EXCLUDE = {"compile_where", "compile_do"}
 # Names re-exported into `rootcause` but documented under their own module.
 TOP_LEVEL_ONLY_FUNCTIONS = [
     "login", "whoami", "workspaces", "workspace", "discover", "load_twin", "render_widget",
-    "auto_apps",
+    "auto_apps", "endpoint", "endpoints", "ask",
 ]
 
 
@@ -310,12 +311,7 @@ def tidy(lines: list[str]) -> str:
 
 def build() -> dict[str, str]:
     """The whole reference, as {relative path: markdown}."""
-    package = griffe.load(
-        "rootcause",
-        docstring_parser=griffe.Parser.google,
-        resolve_aliases=True,
-        search_paths=[str(REPO_ROOT)],
-    )
+    package = load_package()
     targets = anchor_map(package)
 
     index = [BANNER, "", f"# {TITLE}", ""]

@@ -25,6 +25,9 @@ nothing below mentions a workspace until the next section does.
 
 ## Platform mode
 
+The SDK covers source linking, dataset recipes, builds, frozen versions,
+preparation overrides and table SQL. See the [recipe guide](docs-src/sdk-recipes.md).
+
 The same classes work against everything your team builds in the RootCause UI:
 
 ```python
@@ -40,6 +43,21 @@ fc.to_frame()                                # tidy long format, straight to pan
 twin.ask("what happens to bookings if we cut trade shows entirely?")
 ```
 
+Repair CSV parsing, split Excel workbooks into tables, inspect formula findings, and extract or append document data with the [readings and documents guide](docs-src/sdk-readings-and-documents.md).
+
+## Background work and discovery
+
+Wait for or cancel background jobs, inspect organisation usage, find prepared datasets and application dependencies,
+search conversation history and product documentation, and probe HTTP endpoints through saved connectors.
+See [Background work and workspace discovery](docs-src/sdk-background-and-discovery.md).
+
+## Connected data
+
+Discover sources and connectors, mount a scope, resync stored tables, materialise a
+selection and copy mounted files. Register REST APIs and open their secure credential
+form; move, share and unlink workspace sources or choose ordering columns. See the
+[connector guide](docs-src/sdk-sources-from-connectors.md) for examples and write-confirmation behaviour.
+
 ## The power-user primitive
 
 Every simulation family is a wrapper over conditional sampling. The SDK exposes it raw:
@@ -53,6 +71,11 @@ Interventions: `rc.set(value)`, `rc.pct(+15)`, `rc.add(-5)`, `rc.prob("yes", 0.8
 
 ## Ontology queries
 
+Inspect concepts and their graph, preview and apply ontology commands, search and attach foundational
+ontologies, read version facts, override column meaning, resolve places, and start location enrichment.
+Place lookup requires a deployment serving the geocoding operation. See the
+[ontology guide](docs-src/sdk-ontology-queries.md) for examples and access requirements.
+
 Anchor SQL: SQL over concepts, not tables. Concepts go by quoted name and the
 ontology plans the joins — no FROM tables, no JOINs:
 
@@ -65,6 +88,10 @@ onto.sql('SELECT time(month), avg("revenue") GROUP BY time(month)').to_frame()
 onto.sql("SHOW CONCEPTS").to_frame()
 ```
 
+## Workspace twins and saved runs
+
+Discover and train workspace twins, save environment groups, search earlier simulations and score prediction rows through the public API. `ws.list_twins()`, `ws.list_simulations()`, `ws.simulation(run_id)` and `ws.scored_rows(run_id)` return typed handles. See [Working with Digital Twins](docs-src/sdk-working-with-twins.md) and [Temporal and Panel Twins](docs-src/sdk-temporal-and-panel-twins.md).
+
 ## Portable twins
 
 ```python
@@ -75,6 +102,25 @@ twin2 = rc.load_twin("c8.rctwin")            # later, anywhere, same auth
 ## Authentication
 
 `rc.login()` resolves credentials in order: explicit `api_key="pk_…"` → `ROOTCAUSE_API_KEY` / `ROOTCAUSE_BASE_URL` env vars → cached OAuth token in `~/.rootcause/` → interactive browser login (PKCE; remote kernels get a paste-the-code fallback). Create API keys under **Organisation → API** on your platform.
+
+## Scripts in the sandbox
+
+An app is an `app.py` written against this SDK, run by the platform in Monty, a
+sandboxed Python subset, while the real SDK runs outside the sandbox as the
+person. `@rc.endpoint` marks the top-level functions the app's page can call.
+
+What a sandboxed script may call is generated from this package's annotations
+and ships in the wheel under `rootcause/sandbox/` (read it with
+`importlib.resources.files("rootcause.sandbox")`):
+
+- `surface.json`: each function, method and attribute with its parameters, the
+  REST routes it reaches, whether it changes data or waits on a job, and how its
+  result crosses (`handle`, `records` for a DataFrame, or `value`). What cannot
+  run in the sandbox is under `excluded`, with the reason.
+- `rootcause.pyi`: the stub a script is type-checked against.
+
+Both are generated, never edited: after changing the package, run
+`mise run sandbox:surface`. A test fails when the committed files drift.
 
 ## Releasing
 

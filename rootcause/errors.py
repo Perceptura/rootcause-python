@@ -27,6 +27,14 @@ class InvalidArgumentError(RootCauseError, ValueError):
     """An argument could not be used as passed, caught before any request went out."""
 
 
+class AskDeclined(RootCauseError, PermissionError):
+    """The person declined an `rc.ask(...)` prompt or refused a write approval."""
+
+
+class AskTimedOut(RootCauseError, TimeoutError):
+    """Nobody answered an `rc.ask(...)` prompt or write approval before its timeout."""
+
+
 _STATUS_HINTS = {
     401: "Check the API key (ROOTCAUSE_API_KEY) or run rc.login() again.",
     403: "The credential lacks a scope for this operation — rc.whoami() shows what it carries.",

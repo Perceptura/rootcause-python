@@ -20,6 +20,8 @@ from rootcause.results import (
 if TYPE_CHECKING:
     import pandas as pd
 
+    from rootcause.workspace import Source
+
 PANEL_KINDS = {"multi-environment-temporal", "multi-environment-static"}
 TEMPORAL_KINDS = {"temporal", "multi-environment-temporal"}
 PREDICT_KINDS = {"static", "multi-environment-static"}
@@ -136,7 +138,7 @@ class Twin:
         self._version_doc = envelope.get("data", envelope)
 
     @property
-    def source(self) -> "Any":
+    def source(self) -> "Source | None":
         """The raw source backing this version, or None when it trains off a dataset."""
         source_id = self.version.get("sourceId")
         if not source_id:
@@ -151,11 +153,25 @@ class Twin:
         return Graph(self)
 
     def delete(self) -> None:
-        """Delete this twin permanently: models, versions, runs and record.
+        """Delete this twin's models, versions, runs and record permanently.
 
-        Running discovery or simulation workflows are cancelled first. There is
-        no undo — the platform's own delete confirmation exists for a reason.
-        Requires the `digital-twins:delete` scope.
+        Requires the ``digital-twins:delete`` scope. There is no undo.
+        Running discovery and simulation workflows are cancelled first.
+
+        Args:
+            None.
+
+        Returns:
+            None after the server confirms deletion.
+
+        Raises:
+            RootCauseApiError: The twin is absent, access is denied, or an
+                application still references it.
+
+        Example:
+            ```python
+            twin.delete()
+            ```
         """
         self._transport.request("DELETE", self._twin_path())
 
@@ -510,6 +526,62 @@ class Twin:
             body["constraints"] = constraints
         if webhook_url:
             body["webhookUrl"] = webhook_url
+        return self._score(body, timeout)
+
+    def score_prediction(
+        self,
+        run_id: str,
+        targets: list[dict[str, Any]],
+        *,
+        from_rows: list[int] | None = None,
+        below: float | None = None,
+        max_changes: int = 3,
+        constraints: dict[str, Any] | None = None,
+        timeout: float = 3600.0,
+    ) -> ScoreResult:
+        """Find actions for rows of a completed prediction, without resending rows.
+
+        Args:
+            run_id: A completed prediction run on this twin.
+            targets: Outcomes to reach, for example variable and value pairs.
+            from_rows: Zero-based prediction row positions; omit to select by risk.
+            below: Probability threshold for risk selection, between zero and one.
+            max_changes: Maximum number of changes per row.
+            constraints: Per-variable limits on changes.
+            timeout: Maximum seconds to wait for scoring.
+
+        Returns:
+            A ScoreResult with the stored verdicts and per-row changes.
+
+        Raises:
+            InvalidArgumentError: No targets were supplied.
+            RootCauseApiError: The prediction, targets or selected rows are refused.
+            RootCauseError: The scoring run fails or times out.
+
+        Example:
+            ```python
+            score = twin.score_prediction(
+                "prediction-id", [{"variable": "renewed", "value": True}],
+                below=0.6,
+            )
+            print(score.to_frame())
+            ```
+        """
+        if not targets:
+            raise InvalidArgumentError("targets= must name at least one outcome")
+        body: dict[str, Any] = {
+            "fromRunId": run_id, "targets": targets,
+            "maxChanges": _guard.positive(max_changes, "max_changes"),
+        }
+        if from_rows is not None:
+            body["fromRows"] = from_rows
+        if below is not None:
+            body["below"] = below
+        if constraints is not None:
+            body["constraints"] = constraints
+        return self._score(body, timeout)
+
+    def _score(self, body: dict[str, Any], timeout: float) -> ScoreResult:
         envelope = self._transport.request("POST", f"{self._version_path()}/score", json_body=body)
         run_id = expect(envelope, "runId", "scoring run")
         poll_run(self._transport, self._workspace_id, run_id, label=f"score {self.name}", timeout=timeout)
@@ -633,7 +705,8 @@ class Twin:
 
         Raises:
             RootCauseError: The twin is not temporal, or `aggregate` was passed
-                for a twin that is not a panel twin.
+                for a twin that is not a panel twin, or omitted targets could
+                not be inferred from the version's variable roles.
         """
         scenario = self._forecast_scenario(horizon, targets, environments, confidence, origin_timestamp, aggregate)
         result = self._run_scenario(scenario, timeout=timeout)
@@ -665,7 +738,9 @@ class Twin:
             A [`PredictionResult`](#predictionresult), one row per input record.
 
         Raises:
-            RootCauseError: The twin is temporal, where `forecast()` is the verb.
+            RootCauseError: The twin is temporal, where `forecast()` is the verb,
+                or omitted targets could not be inferred from the version's
+                variable roles.
 
         Examples:
             >>> twin.predict([{"tenure": 3, "MonthlyCharges": 85.0}], targets=["Churn"])
@@ -2104,14 +2179,27 @@ class Group(EnvSubset):
             definition = self.twin.env(*environments, where=where)._definition()
         return self._patch({"definition": definition})
 
-    def delete(self) -> None:
-        """Delete the group from the twin.
+    def delete(self, *, force: bool = False) -> None:
+        """Delete this saved group; earlier runs keep their membership snapshots.
 
-        Nothing downstream goes with it: runs scoped to the group keep their
-        snapshots. Deleting a group that is already gone is a no-op.
+        Args:
+            force: Delete even when an application references the group. Those
+                steps then need a replacement group before they can run.
+
+        Returns:
+            None. A group that is already absent is also complete.
+
+        Raises:
+            RootCauseApiError: Access is denied or an application references the
+                group and ``force`` is false.
+
+        Example:
+            ```python
+            twin.group("Pilot stores").delete()
+            ```
         """
         try:
-            self.twin._transport.request("DELETE", self._path())
+            self.twin._transport.request("DELETE", self._path(), params={"force": "true"} if force else None)
         except RootCauseApiError as error:
             if error.status != 404:
                 raise

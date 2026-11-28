@@ -31,14 +31,18 @@ theme:
 nav:
   - Getting started: index.md
   - Guides:
+      - Sources, Datasets and Recipes: sdk-recipes.md
       - Working with Digital Twins: sdk-working-with-twins.md
       - Temporal and Panel Twins: sdk-temporal-and-panel-twins.md
+      - Readings, Excel and Documents: sdk-readings-and-documents.md
       - Sources from Connectors: sdk-sources-from-connectors.md
       - Ontology Queries: sdk-ontology-queries.md
       - Interactive Apps in Notebooks: sdk-notebook-apps.md
+      - Background Work and Discovery: sdk-background-and-discovery.md
   - Reference:
       - Top-level API: reference/index.md
       - Workspace and data: reference/workspace.md
+      - Connector contracts: reference/connector-contracts.md
       - Twin: reference/twin.md
       - Graph: reference/graph.md
       - Results: reference/results.md

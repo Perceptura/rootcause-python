@@ -40,11 +40,14 @@ def banner(source: str) -> str:
 # between them need no rewriting.
 INDEX_SOURCE = "sdk-getting-started.md"
 AUTHORED_PAGES = [
+    "sdk-recipes.md",
     "sdk-working-with-twins.md",
     "sdk-temporal-and-panel-twins.md",
     "sdk-sources-from-connectors.md",
+    "sdk-readings-and-documents.md",
     "sdk-ontology-queries.md",
     "sdk-notebook-apps.md",
+    "sdk-background-and-discovery.md",
 ]
 
 # Link targets that resolve inside the GitBook docs but not inside this site.
@@ -69,6 +72,7 @@ REFERENCE_PAGES: list[tuple[str, str, str, str]] = [
      "The module-level surface: session, workspace lookup, direct-mode entry points."),
     ("reference/workspace.md", "Workspace and data", "rootcause.workspace",
      "Workspaces and the data that lives in them: sources, data views, connectors."),
+    ("reference/connector-contracts.md", "Connector contracts", "rootcause.connector_contracts", "Generated request and result types for connector and source operations."),
     ("reference/twin.md", "Twin", "rootcause.twin",
      "Digital twins: forecast, simulate, intervene, score, update."),
     ("reference/graph.md", "Graph", "rootcause.graph",

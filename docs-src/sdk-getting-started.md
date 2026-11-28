@@ -133,9 +133,14 @@ Workspaces, sources, datasets, twins, the ontology, and simulation/forecast/scor
 
 ## Next steps
 
+* [Sources, Datasets and Recipes](sdk-recipes.md): link sources, edit recipes, build and compare frozen versions
+* [Readings, Excel and document extraction](sdk-readings-and-documents.md): repair CSV parsing, split workbooks, extract and append documents
+* [Background work and workspace discovery](sdk-background-and-discovery.md): wait or cancel, usage, prepared data, history and endpoint probes
+* [Sources from Connectors](sdk-sources-from-connectors.md): browse, mount, resync, materialise and copy connected data
 * [Working with Digital Twins](sdk-working-with-twins.md): training, a verb per simulation family, raw sampling, portable twins
 * [Temporal and Panel Twins](sdk-temporal-and-panel-twins.md): time series, environments, forecasts with attribution
-* [Ontology Queries](sdk-ontology-queries.md): the semantic layer from Python
+* [Ontology Queries](sdk-ontology-queries.md): query and repair concepts, attach curated data, correct column meaning and enrich locations
+* [Asking the User](sdk-ask.md): typed `rc.ask(...)` forms, workspace resource and column pickers, and `AskDeclined` / `AskTimedOut` handling
 * [Interactive Apps in Notebooks](sdk-notebook-apps.md): the consoles Claude renders, under your cells
 * [Python API Reference](sdk-api-reference.md): every public function and class
 * [REST API Reference](../api-and-integrations/rest-api-reference/): the HTTP surface the SDK is built on

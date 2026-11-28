@@ -117,19 +117,14 @@ def test_connector_query_surfaces_database_errors(api, transport):
     assert "salez" in str(exc.value)
 
 
-def test_add_connector_wraps_credentials_with_type(api, transport):
+def test_add_connector_sends_only_metadata(api, transport):
     from rootcause.workspace import Workspace
 
     api.on("POST", "/api/v1/connectors", {"data": {"id": "conn-9", "name": "Warehouse", "type": "PostgreSQL"}})
     ws = Workspace(transport, {"id": WS, "name": "Demo"})
-
-    connector = ws.add_connector("Warehouse", "PostgreSQL", host="db.internal", port=5432,
-                                 database="warehouse", username="demo", password="secret")
-
+    connector = ws.add_connector("Warehouse", "PostgreSQL")
     assert connector.id == "conn-9"
-    body = api.body_of("POST", "/api/v1/connectors")
-    assert body["credentials"]["type"] == "PostgreSQL"
-    assert body["credentials"]["host"] == "db.internal"
+    assert api.body_of("POST", "/api/v1/connectors") == {"name": "Warehouse", "type": "PostgreSQL"}
 
 
 def test_import_query_sends_flat_config_and_name(api, transport):
