@@ -450,7 +450,10 @@ class Dataset:
         return pd.DataFrame(entries)
 
     def to_frame(self) -> "pd.DataFrame":
-        blob = self._transport.request_bytes("GET", f"{self._path()}/export/parquet")
+        """The rows of the dataset's latest built version (`latestVersionId`), or its latest rows before its first build."""
+        version = self.doc.get("latestVersionId")
+        params = {"recipeVersionId": version} if version else None
+        blob = self._transport.request_bytes("GET", f"{self._path()}/export/parquet", params=params)
         return _guard.from_parquet(blob, f'dataset "{self.name}"')
 
     def records(self, limit: int = 100, cursor: str | None = None) -> list[dict[str, Any]]:
