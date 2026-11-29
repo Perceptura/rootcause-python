@@ -1617,16 +1617,10 @@ class Twin:
         return SimulationResult(self._transport, self._workspace_id, run_id, run_doc, scenario)
 
     def _infer_targets(self) -> list[str]:
-        envelope = self._transport.request("GET", f"{self._version_path()}/variable-roles")
-        roles = envelope.get("data", envelope)
-        if isinstance(roles, dict):
-            targets = [
-                variable
-                for variable, role in roles.items()
-                if isinstance(role, str) and role.lower() in {"target", "output", "outcome"}
-            ]
-            if targets:
-                return targets
+        roles = self.roles
+        targets = roles.get("targets") if isinstance(roles, dict) else None
+        if isinstance(targets, list) and targets and all(isinstance(target, str) and target for target in targets):
+            return targets
         raise RootCauseError(
             "Could not infer target variables from the version's variable roles; pass targets=[...]"
         )

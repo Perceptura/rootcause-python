@@ -90,12 +90,43 @@ def test_predict_infers_targets_from_variable_roles(run, transport):
     run.on(
         "GET",
         "/api/v1/workspaces/ws1/digital-twins/dt1/versions/v1/variable-roles",
-        {"data": {"Churn": "target", "tenure": "input"}},
+        {"data": {"sources": ["tenure"], "targets": ["Churn"]}},
     )
 
     _twin(transport).predict([{"tenure": 3}])
 
     assert _scenario(run)["targetVars"] == ["Churn"]
+
+
+def test_forecast_without_targets_sends_the_roles_targets(run, transport):
+    """The platform answers variable-roles as VariableRoles: `{sources, targets}`."""
+    run.on(
+        "GET",
+        "/api/v1/workspaces/ws1/digital-twins/dt1/versions/v1/variable-roles",
+        {"data": {"sources": ["price", "promo"], "targets": ["sales", "returns"]}},
+    )
+
+    _twin(transport, "temporal").forecast(horizon=4)
+
+    scenario = _scenario(run)
+    assert scenario["targetVars"] == ["sales", "returns"]
+    assert scenario["forecastH"] == 4
+
+
+@pytest.mark.parametrize(
+    "roles",
+    [
+        {"sources": ["price"], "targets": []},
+        {"sources": ["price"]},
+        {"Churn": "target"},
+    ],
+)
+def test_forecast_refuses_before_submitting_when_roles_name_no_target(api, transport, roles):
+    api.on("GET", "/api/v1/workspaces/ws1/digital-twins/dt1/versions/v1/variable-roles", {"data": roles})
+
+    with pytest.raises(RootCauseError, match="pass targets="):
+        _twin(transport, "temporal").forecast(horizon=4)
+    assert all(request.method == "GET" for request in api.requests)
 
 
 @pytest.mark.parametrize(

@@ -150,7 +150,7 @@ Use the version's declared outcomes without repeating their names:
 result = twin.predict(at_risk)
 ```
 
-Both `predict` and `forecast` use all declared targets in their stored order. If the roles do not supply a usable target list, the SDK asks for `targets=[...]` before submitting a simulation.
+Both `predict` and `forecast` use every name in `twin.roles["targets"]`, in its stored order. If the roles do not supply a usable target list, the SDK asks for `targets=[...]` before submitting a simulation.
 
 ### Explanation
 
