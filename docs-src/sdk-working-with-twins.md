@@ -18,7 +18,7 @@ twin.discover()
 twin.train()
 ```
 
-Creation does not train automatically. Discovery and training wait for their jobs and return the existing graph and twin handles. Set named outcomes with `twin.set_roles(targets=["Churn"])` before discovery when the question calls for them. The credential needs twin read, write and execute access, plus `jobs:read` for polling. The sandbox marks these calls as writes. Code-mode execution still refuses writes until the host confirmation gate is connected.
+Creation does not train automatically. Discovery and training wait for their jobs and return the existing graph and twin handles. Set named outcomes with `twin.set_roles(targets=["Churn"])` before discovery when the question calls for them. The credential needs twin read, write and execute access, plus `jobs:read` for polling. The sandbox marks these calls as `heavy` writes, and `twin.delete()` as `destructive`; running a simulation is not a write. Code-mode execution still refuses writes until the host confirmation gate is connected.
 
 ## Find an earlier simulation
 
