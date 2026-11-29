@@ -29,6 +29,8 @@ def generate(spec: dict) -> tuple[str, str]:
         if "const" in schema:
             return f"Literal[{schema['const']!r}]"
         kind = schema.get("type")
+        if kind == "array" and "prefixItems" in schema:
+            return "tuple[" + ", ".join(annotation(item) for item in schema["prefixItems"]) + "]"
         if kind == "array":
             return f"list[{annotation(schema.get('items', {}))}]"
         if kind == "object" or "additionalProperties" in schema:

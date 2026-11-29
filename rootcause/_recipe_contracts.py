@@ -35,6 +35,41 @@ AggregationFunction = TypedDict('AggregationFunction', {
 
 AggregationFunctionType = Union['AggregateForecastMode', 'KeepType', 'MedianOrCount', Literal['countDistinct', 'categoryShare']]
 
+AnchorOption = TypedDict('AnchorOption', {
+    'conceptId': str,
+    'name': str,
+    'kind': 'AnchorOptionKind',
+    'source': NotRequired[Union[str, None]],
+    'values': NotRequired[Union[int, None]],
+    'via': NotRequired[Union[str, None]],
+    'grains': NotRequired[Union[list['BuilderTimeGrain'], None]],
+    'unavailableGrains': NotRequired[list['UnavailableGrain']],
+    'levels': NotRequired[Union[list['BuilderPlaceLevel'], None]],
+    'span': NotRequired[Union['PlanSpan', None]],
+    'selected': NotRequired[bool],
+    'unavailable': NotRequired[Union['AnchorUnavailable', None]],
+    'places': NotRequired[Union['AnchorPlaces', None]],
+})
+
+AnchorOptionKind = Literal['time', 'entity', 'location']
+
+AnchorPlaceLevel = TypedDict('AnchorPlaceLevel', {
+    'level': 'BuilderPlaceLevel',
+    'values': NotRequired[list['PlaceValue']],
+})
+
+AnchorPlaces = TypedDict('AnchorPlaces', {
+    'concept': str,
+    'levels': NotRequired[list['AnchorPlaceLevel']],
+})
+
+AnchorUnavailable = TypedDict('AnchorUnavailable', {
+    'code': 'AnchorUnavailableCode',
+    'reason': str,
+})
+
+AnchorUnavailableCode = Literal['no_join_path', 'outcome_not_resolvable', 'metric_anchor']
+
 ArrayAggregateOperation = TypedDict('ArrayAggregateOperation', {
     'type': NotRequired[Literal['ARRAY_AGGREGATE']],
     'column': str,
@@ -119,6 +154,59 @@ BuildRequestBody = TypedDict('BuildRequestBody', {
 })
 
 BuildResponse = Union['BuiltTableState', 'BuildJob']
+
+BuilderAnchor = TypedDict('BuilderAnchor', {
+    'conceptId': str,
+    'mode': NotRequired['BuilderAnchorMode'],
+    'grain': NotRequired[Union['BuilderGrain', None]],
+    'role': NotRequired[Union['BuilderAnchorRole', None]],
+    'filter': NotRequired[Union['BuilderAnchorFilter', None]],
+})
+
+BuilderAnchorFilter = Union['BuilderTimeFilter', 'BuilderRegionFilter', 'BuilderRadiusFilter', 'BuilderValuesFilter']
+
+BuilderAnchorMode = Literal['group', 'filter']
+
+BuilderAnchorRole = Literal['rows', 'environment']
+
+BuilderGrain = Union['BuilderTimeGrain', 'BuilderPlaceLevel']
+
+BuilderPlaceLevel = Literal['city', 'county', 'region', 'country', 'continent']
+
+BuilderRadiusFilter = TypedDict('BuilderRadiusFilter', {
+    'kind': Literal['radius'],
+    'place': NotRequired[Union[str, None]],
+    'lat': NotRequired[Union[float, None]],
+    'lon': NotRequired[Union[float, None]],
+    'km': float,
+})
+
+BuilderRegionFilter = TypedDict('BuilderRegionFilter', {
+    'kind': Literal['region'],
+    'level': 'BuilderPlaceLevel',
+    'values': list[str],
+})
+
+BuilderSpec = TypedDict('BuilderSpec', {
+    'version': NotRequired[int],
+    'outcomes': NotRequired[list[str]],
+    'anchors': NotRequired[list['BuilderAnchor']],
+    'exclude': NotRequired[list[str]],
+    'aggregations': NotRequired[dict[str, Any]],
+})
+
+BuilderTimeFilter = TypedDict('BuilderTimeFilter', {
+    'kind': Literal['time'],
+    'from': NotRequired[Union[str, None]],
+    'to': NotRequired[Union[str, None]],
+})
+
+BuilderTimeGrain = Literal['day', 'week', 'month', 'quarter', 'year']
+
+BuilderValuesFilter = TypedDict('BuilderValuesFilter', {
+    'kind': Literal['values'],
+    'values': list[str],
+})
 
 BuiltState = TypedDict('BuiltState', {
     'trigger': 'VersionTrigger',
@@ -701,6 +789,8 @@ DigestInputs = TypedDict('DigestInputs', {
 DigestScheme = Literal['concept']
 
 DigitGrouping = Union['DecimalMark', Literal[' ', "'", 'none']]
+
+DigitalTwinType = Literal['static', 'temporal', 'multi-environment-temporal', 'multi-environment-static']
 
 DistinctFact = TypedDict('DistinctFact', {
     'count': int,
@@ -1496,6 +1586,112 @@ PlaceShapesFact = TypedDict('PlaceShapesFact', {
     'continent': NotRequired[Union[int, None]],
 })
 
+PlaceValue = TypedDict('PlaceValue', {
+    'value': str,
+    'count': NotRequired[Union[int, None]],
+})
+
+PlanCheck = TypedDict('PlanCheck', {
+    'ok': bool,
+    'message': str,
+    'step': 'PlanStep',
+})
+
+PlanColumn = TypedDict('PlanColumn', {
+    'conceptId': str,
+    'name': str,
+    'role': 'PlanColumnRole',
+    'source': NotRequired[Union[str, None]],
+    'arrives': 'PlanColumnArrival',
+    'repeatedAcross': NotRequired[list[str]],
+    'kind': NotRequired[Union['PlanColumnKind', None]],
+    'aggregation': NotRequired[Union['PlanColumnAggregation', None]],
+    'derivedAggregation': NotRequired[Union['PlanColumnAggregation', None]],
+    'reason': NotRequired[str],
+    'included': NotRequired[bool],
+})
+
+PlanColumnAggregation = Literal['sum', 'avg', 'last', 'min', 'max', 'count', 'first', 'formula', 'as_is']
+
+PlanColumnArrival = Literal['native', 'rolled_up', 'attribute', 'recomputed']
+
+PlanColumnKind = Literal['flow', 'level', 'cumulative', 'stock', 'metric', 'attribute', 'key']
+
+PlanColumnRole = Literal['key', 'environment', 'rows', 'outcome', 'column']
+
+PlanConceptReason = TypedDict('PlanConceptReason', {
+    'conceptId': str,
+    'name': str,
+    'reason': str,
+})
+
+PlanCoverage = TypedDict('PlanCoverage', {
+    'source': str,
+    'from': str,
+    'to': str,
+    'outcome': bool,
+})
+
+PlanNote = TypedDict('PlanNote', {
+    'code': 'PlanNoteCode',
+    'message': str,
+    'concepts': NotRequired[list[str]],
+})
+
+PlanNoteCode = Literal['untouched_by_filter', 'determined_anchor']
+
+PlanOutcome = TypedDict('PlanOutcome', {
+    'conceptId': str,
+    'name': str,
+    'kind': Literal['measure', 'metric'],
+    'nativeGrain': NotRequired[list[str]],
+    'sources': NotRequired[list[str]],
+})
+
+PlanResponse = TypedDict('PlanResponse', {
+    'outcomes': NotRequired[list['PlanOutcome']],
+    'anchorOptions': NotRequired[list['AnchorOption']],
+    'coverage': NotRequired[list['PlanCoverage']],
+    'shape': NotRequired[Union['PlanShape', None]],
+    'columns': NotRequired[list['PlanColumn']],
+    'collapsed': NotRequired[list['PlanConceptReason']],
+    'unavailable': NotRequired[list['PlanConceptReason']],
+    'warnings': NotRequired[list['PlanWarning']],
+    'notes': NotRequired[list['PlanNote']],
+    'checks': NotRequired[list['PlanCheck']],
+    'sql': NotRequired[Union[str, None]],
+    'spec': 'BuilderSpec',
+    'errors': NotRequired[list['SpecProblem']],
+})
+
+PlanShape = TypedDict('PlanShape', {
+    'kind': 'PlanShapeKind',
+    'label': str,
+    'rowEstimate': NotRequired[Union[int, None]],
+    'rowEstimateExact': NotRequired[bool],
+    'description': str,
+    'environments': NotRequired[Union['ShapeEnvironments', None]],
+    'steps': NotRequired[Union['ShapeSteps', None]],
+    'rowAnchor': NotRequired[Union[str, None]],
+    'twinType': 'DigitalTwinType',
+})
+
+PlanShapeKind = Literal['time_series', 'panel_time', 'cross_section', 'panel_static']
+
+PlanSpan = TypedDict('PlanSpan', {
+    'from': str,
+    'to': str,
+})
+
+PlanStep = int
+
+PlanWarning = TypedDict('PlanWarning', {
+    'code': 'PlanWarningCode',
+    'message': str,
+})
+
+PlanWarningCode = Literal['too_few_steps', 'too_few_rows', 'filters_leave_nothing', 'no_outcome_rows_in_range']
+
 PrepOverride = Union[dict[str, Any], Literal[False]]
 
 PrepOverrideRequest = TypedDict('PrepOverrideRequest', {
@@ -1606,6 +1802,16 @@ Principal = TypedDict('Principal', {
 
 PrincipalKind = Literal['user', 'key', 'system']
 
+PublicAnchorSqlDataset = TypedDict('PublicAnchorSqlDataset', {
+    'name': str,
+    'anchorSql': str,
+})
+
+PublicAnchorSqlDatasetBody = TypedDict('PublicAnchorSqlDatasetBody', {
+    'name': str,
+    'anchorSql': str,
+})
+
 PublicDatasetCreate = TypedDict('PublicDatasetCreate', {
     'name': str,
     'sources': list['PublicRecipeSource'],
@@ -1640,6 +1846,26 @@ PublicDatasetUpdateBody = TypedDict('PublicDatasetUpdateBody', {
     'operations': NotRequired[list['Operation']],
     'tags': NotRequired[list[str]],
     'anchorConceptId': NotRequired[Union[str, None]],
+})
+
+PublicQuickBuild = TypedDict('PublicQuickBuild', {
+    'name': str,
+    'spec': 'BuilderSpec',
+    'intoDatasetId': NotRequired[Union[str, None]],
+})
+
+PublicQuickBuildBody = TypedDict('PublicQuickBuildBody', {
+    'name': str,
+    'spec': 'BuilderSpec',
+    'intoDatasetId': NotRequired[Union[str, None]],
+})
+
+PublicQuickBuildPlan = TypedDict('PublicQuickBuildPlan', {
+    'spec': 'BuilderSpec',
+})
+
+PublicQuickBuildPlanBody = TypedDict('PublicQuickBuildPlanBody', {
+    'spec': 'BuilderSpec',
 })
 
 PublicRecipeCreate = TypedDict('PublicRecipeCreate', {
@@ -1685,6 +1911,23 @@ PublicRecipeTableSource = TypedDict('PublicRecipeTableSource', {
     'type': Literal['DATASET'],
     'conceptIds': list[str],
     'conceptVersions': NotRequired[Union[dict[str, Any], None]],
+})
+
+QuickBuildDataResponse = TypedDict('QuickBuildDataResponse', {
+    'data': 'QuickBuildResponse',
+})
+
+QuickBuildPlanResponse = TypedDict('QuickBuildPlanResponse', {
+    'data': 'PlanResponse',
+})
+
+QuickBuildResponse = TypedDict('QuickBuildResponse', {
+    'datasetId': str,
+    'name': str,
+    'sql': str,
+    'grain': str,
+    'twinType': NotRequired[Union['DigitalTwinType', None]],
+    'rowEstimate': NotRequired[Union[int, None]],
 })
 
 RandomPart = TypedDict('RandomPart', {
@@ -2042,6 +2285,16 @@ SettingsPatchBody = TypedDict('SettingsPatchBody', {
     'clearHoldout': NotRequired[Union[bool, None]],
 })
 
+ShapeEnvironments = TypedDict('ShapeEnvironments', {
+    'by': list[str],
+    'count': NotRequired[Union[int, None]],
+})
+
+ShapeSteps = TypedDict('ShapeSteps', {
+    'grain': 'BuilderTimeGrain',
+    'count': NotRequired[Union[int, None]],
+})
+
 SizeDistributionFact = TypedDict('SizeDistributionFact', {
     'empty': int,
     'oneToThree': int,
@@ -2112,6 +2365,14 @@ SourceProfile = TypedDict('SourceProfile', {
     'rowCount': NotRequired[Union[int, None]],
     'bytes': NotRequired[Union[int, None]],
     'distinct': NotRequired[Union[dict[str, Any], None]],
+})
+
+SpecProblem = TypedDict('SpecProblem', {
+    'code': str,
+    'message': str,
+    'fix': NotRequired[Union[str, None]],
+    'step': 'PlanStep',
+    'conceptId': NotRequired[Union[str, None]],
 })
 
 SplitColumnOperation = TypedDict('SplitColumnOperation', {
@@ -2481,6 +2742,11 @@ TypeFact = TypedDict('TypeFact', {
     'logical': 'SchemaType',
     'stored': str,
     'unread': int,
+})
+
+UnavailableGrain = TypedDict('UnavailableGrain', {
+    'grain': str,
+    'reason': str,
 })
 
 UnmatchedRuleType = Literal['error', 'drop', 'append']
