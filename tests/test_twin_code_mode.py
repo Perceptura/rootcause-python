@@ -2,7 +2,11 @@
 
 import pytest
 
-from rootcause.errors import MalformedResponseError, RootCauseApiError, RootCauseError
+from rootcause.errors import (
+    InvalidArgumentError,
+    MalformedResponseError,
+    RootCauseApiError,
+)
 from rootcause.results import ScoreResult, SimulationResult
 from rootcause.twin import Group, Twin
 from rootcause.workspace import Workspace
@@ -111,9 +115,9 @@ def test_prediction_with_public_roles_keeps_explicit_targets(api, transport):
 @pytest.mark.parametrize(
     ("roles", "targets"),
     [
-        ({"Churn": "Target", "tenure": "input", "revenue": "OUTPUT", "profit": "outcome"}, ["Churn", "revenue", "profit"]),
-        ({"Churn": "target", "tenure": "input", "revenue": "target"}, ["Churn", "revenue"]),
-        ({"targets": "target", "sources": "input"}, ["targets"]),
+        ({"sources": ["tenure"], "targets": ["Churn", "revenue", "profit"]}, ["Churn", "revenue", "profit"]),
+        ({"sources": [], "targets": ["revenue", "Churn"]}, ["revenue", "Churn"]),
+        ({"targets": ["Churn"]}, ["Churn"]),
     ],
 )
 def test_scenarios_infer_all_targets_from_version_roles(api, transport, kind, roles, targets):
@@ -133,14 +137,24 @@ def test_scenarios_infer_all_targets_from_version_roles(api, transport, kind, ro
 @pytest.mark.parametrize("kind", ["static", "temporal"])
 @pytest.mark.parametrize(
     "roles",
-    [None, [], {}, {"tenure": "input"}, {"targets": []}, {"targets": ["Churn", 1]}, {"targets": "Churn"}, {"sources": ["tenure"], "targets": ["Churn", "revenue"]}],
+    [
+        None,
+        [],
+        {},
+        {"sources": ["tenure"]},
+        {"sources": ["tenure"], "targets": []},
+        {"targets": ["Churn", 1]},
+        {"targets": ["Churn", ""]},
+        {"targets": "Churn"},
+        {"Churn": "target", "tenure": "input"},
+    ],
 )
 def test_unusable_roles_refuse_before_submitting_a_simulation(api, transport, kind, roles):
     path = "/api/v1/workspaces/ws/digital-twins/twin/versions/version/variable-roles"
     api.on("GET", path, {"data": roles})
     twin = Twin(transport, "ws", {"id": "twin", "type": kind}, {"id": "version"})
 
-    with pytest.raises(RootCauseError, match="Could not infer target variables"):
+    with pytest.raises(InvalidArgumentError, match=r"Could not infer target variables.*pass targets=\[\.\.\.\]"):
         if kind == "static":
             twin.predict([{"tenure": 3}])
         else:

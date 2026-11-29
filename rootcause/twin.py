@@ -702,8 +702,9 @@ class Twin:
 
         Raises:
             RootCauseError: The twin is not temporal, or `aggregate` was passed
-                for a twin that is not a panel twin, or omitted targets could
-                not be inferred from the version's variable roles.
+                for a twin that is not a panel twin.
+            InvalidArgumentError: `targets` was omitted and the version's
+                variable roles name no target.
         """
         scenario = self._forecast_scenario(horizon, targets, environments, confidence, origin_timestamp, aggregate)
         result = self._run_scenario(scenario, timeout=timeout)
@@ -735,9 +736,9 @@ class Twin:
             A [`PredictionResult`](#predictionresult), one row per input record.
 
         Raises:
-            RootCauseError: The twin is temporal, where `forecast()` is the verb,
-                or omitted targets could not be inferred from the version's
-                variable roles.
+            RootCauseError: The twin is temporal, where `forecast()` is the verb.
+            InvalidArgumentError: `targets` was omitted and the version's
+                variable roles name no target.
 
         Examples:
             >>> twin.predict([{"tenure": 3, "MonthlyCharges": 85.0}], targets=["Churn"])
@@ -1617,17 +1618,11 @@ class Twin:
         return SimulationResult(self._transport, self._workspace_id, run_id, run_doc, scenario)
 
     def _infer_targets(self) -> list[str]:
-        envelope = self._transport.request("GET", f"{self._version_path()}/variable-roles")
-        roles = envelope.get("data", envelope)
-        if isinstance(roles, dict):
-            targets = [
-                variable
-                for variable, role in roles.items()
-                if isinstance(role, str) and role.lower() in {"target", "output", "outcome"}
-            ]
-            if targets:
-                return targets
-        raise RootCauseError(
+        roles = self.roles
+        targets = roles.get("targets") if isinstance(roles, dict) else None
+        if isinstance(targets, list) and targets and all(isinstance(target, str) and target for target in targets):
+            return targets
+        raise InvalidArgumentError(
             "Could not infer target variables from the version's variable roles; pass targets=[...]"
         )
 

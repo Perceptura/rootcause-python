@@ -228,7 +228,7 @@ def test_the_routes_cover_every_request_a_forecast_makes(api, transport, surface
     api.on("GET", "/api/v1/workspaces", {"data": [{"id": workspace_id, "name": "Retail"}]})
     api.on("GET", f"/api/v1/workspaces/{workspace_id}/digital-twins", {"data": [{"id": twin_id, "name": "Sales", "type": "temporal"}]})
     api.on("GET", f"{twin_path}/versions", {"data": [{"id": "v1", "createdAt": "2026-01-01"}]})
-    api.on("GET", f"{twin_path}/versions/v1/variable-roles", {"data": {"sales": "target"}})
+    api.on("GET", f"{twin_path}/versions/v1/variable-roles", {"data": {"sources": [], "targets": ["sales"]}})
     api.on("POST", f"/api/v1/workspaces/{workspace_id}/simulations", {"data": {"runId": "r1"}})
     api.on("GET", f"/api/v1/workspaces/{workspace_id}/simulations/r1", {"data": {"status": "completed"}})
     monkeypatch.setitem(rc._session, "transport", transport)
