@@ -197,6 +197,26 @@
       "datasets:write"
     ]
   },
+  "POST /api/v1/workspaces/{workspaceId}/datasets/anchor-sql": {
+    "access": "write",
+    "scopes": [
+      "datasets:write",
+      "ontology:read"
+    ]
+  },
+  "POST /api/v1/workspaces/{workspaceId}/datasets/plan": {
+    "access": "read",
+    "scopes": [
+      "ontology:read"
+    ]
+  },
+  "POST /api/v1/workspaces/{workspaceId}/datasets/quick-build": {
+    "access": "write",
+    "scopes": [
+      "datasets:write",
+      "ontology:read"
+    ]
+  },
   "POST /api/v1/workspaces/{workspaceId}/sources/link": {
     "access": "write",
     "scopes": [

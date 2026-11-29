@@ -4368,6 +4368,36 @@
           "long_running": false,
           "sandbox_return": "value"
         },
+        "save_as_dataset": {
+          "params": [
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "statement",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "DatasetDocument",
+          "routes": [
+            [
+              "POST",
+              "/workspaces/{workspace_id}/datasets/anchor-sql"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "search_library": {
           "params": [
             {
@@ -6690,6 +6720,44 @@
           "long_running": false,
           "sandbox_return": "value"
         },
+        "create_dataset_from_plan": {
+          "params": [
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "plan",
+              "type": "PlanResponse | BuilderSpec",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "into",
+              "type": "str | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "QuickBuildResponse",
+          "routes": [
+            [
+              "POST",
+              "/workspaces/{workspace_id}/datasets/quick-build"
+            ]
+          ],
+          "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
         "create_twin": {
           "params": [
             {
@@ -6969,6 +7037,52 @@
             ]
           ],
           "mutates": true,
+          "long_running": false,
+          "sandbox_return": "value"
+        },
+        "plan_dataset": {
+          "params": [
+            {
+              "name": "outcomes",
+              "type": "list[str]",
+              "default": null,
+              "kind": "positional_or_keyword",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "anchors",
+              "type": "list[str | BuilderAnchor] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "exclude",
+              "type": "list[str] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            },
+            {
+              "name": "aggregations",
+              "type": "dict[str, str] | None",
+              "default": "None",
+              "kind": "keyword_only",
+              "asset_id": false,
+              "egress": false
+            }
+          ],
+          "returns": "PlanResponse",
+          "routes": [
+            [
+              "POST",
+              "/workspaces/{workspace_id}/datasets/plan"
+            ]
+          ],
+          "mutates": false,
           "long_running": false,
           "sandbox_return": "value"
         },
@@ -7595,7 +7709,8 @@
     "endpoints": "the host reads an app's endpoints from app.py; a script has no use for the registry",
     "load_twin": "reads or writes local files, and a script has no filesystem",
     "login": "credentials belong to the host; a script never holds them",
-    "render_widget": "renders notebook HTML; the page draws results with the platform's own views"
+    "render_widget": "renders notebook HTML; the page draws results with the platform's own views",
+    "set_ask_handler": "the host answers rc.ask; a script cannot replace the ask handler"
   },
   "notes": {
     "Source.apply_reading": "ReadingOperations.apply changes the reading after confirmation",
@@ -7618,6 +7733,7 @@
     "Ontology.attach": "OntologyPublicOperations.attachLibrary attaches a Library package after confirmation",
     "Ontology.override_fact": "OntologyPublicOperations.overrideFact changes a column fact after confirmation",
     "Ontology.enrich_location": "OntologyPublicOperations.enrichLocation starts geocoding a location column after confirmation",
+    "Ontology.save_as_dataset": "TableOperations.saveAnchorSqlDataset saves an Anchor SQL statement as a dataset after confirmation",
     "workspace": "create=True is refused by the host: a script finds a workspace, it does not make one",
     "Workspace.create_twin": "TwinOperations.create creates the requested twin after confirmation",
     "Twin.delete": "TwinOperations.delete permanently deletes the requested twin after confirmation",
@@ -7637,6 +7753,7 @@
     "Group.rename": "TwinOperations.updateEnvironmentGroup renames a group after confirmation",
     "Group.delete": "TwinOperations.deleteEnvironmentGroup deletes a group after confirmation",
     "Workspace.create_dataset": "TableOperations.createDataset creates a dataset after confirmation",
+    "Workspace.create_dataset_from_plan": "TableOperations.quickBuild saves a planned Quick build as a dataset after confirmation",
     "Workspace.link_sources": "TableOperations.linkSources links sources into the workspace after confirmation",
     "Dataset.update_definition": "TableOperations.updateDataset replaces the recipe definition after confirmation",
     "Dataset.add_step": "RecipeOperations.addStep adds a recipe step after confirmation",

@@ -34,8 +34,8 @@ from rootcause.ontology import Ontology
 from rootcause.twin import Twin
 from rootcause.results import ScoreResult, SimulationResult
 from rootcause._recipe_contracts import (
-    BuildResponse, ContainerVersionSetting, ContainerVersionSettingBody, CreateChecked, DatasetDocument, Draft,
-    HoldersResponse, JobStatus, LinkSourcesResult, OnStale, Operation, PrepOverride, PrepareRowsResponse, PreviewResponse,
+    BuildResponse, BuilderAnchor, BuilderSpec, ContainerVersionSetting, ContainerVersionSettingBody, CreateChecked,
+    DatasetDocument, Draft, HoldersResponse, PlanResponse, QuickBuildResponse, JobStatus, LinkSourcesResult, OnStale, Operation, PrepOverride, PrepareRowsResponse, PreviewResponse,
     PublicDatasetUpdate, PublicRecipeSource, RecipeState, SettingsPatchBody,
     SliceResponse, StaleCheck, TableQueryResponse, TableStateRecord, TimeRange, TraceResponse, VersionPage,
 )
@@ -1989,6 +1989,78 @@ class Workspace:
         """
         envelope = self._transport.request("POST", f"/api/v1/workspaces/{self.id}/datasets", json_body={"name": name, "sources": sources, "operations": operations}, headers={"Idempotency-Key": idempotency_key or str(uuid4())})
         return cast(DatasetDocument, envelope.get("data", envelope))
+
+    def plan_dataset(
+        self,
+        outcomes: list[str],
+        *,
+        anchors: list[str | BuilderAnchor] | None = None,
+        exclude: list[str] | None = None,
+        aggregations: dict[str, str] | None = None,
+    ) -> PlanResponse:
+        """Plan a causal dataset (Quick build) from what to explain and what to analyse it across.
+
+        Nothing is run or saved. Outcomes alone list the anchors they allow in
+        `anchorOptions` (dates, entities, places), with the reason any is not
+        allowed; with anchors the plan previews the dataset's `shape` (grain,
+        row estimate, twin type), its `columns` and the Anchor SQL it compiles
+        to. Problems that stop it compiling are in `errors`, each with a fix.
+
+        Args:
+            outcomes: Measures, categories, yes/no columns or metrics to
+                explain, by name, schemaFieldName or concept id.
+            anchors: Date, entity or place concepts to group by, as names or
+                ids, or `{"conceptId": ..., "grain": "week"}` dicts that also
+                set a grain, a filter or `mode="filter"` to scope without
+                grouping.
+            exclude: Concepts to leave out of the dataset.
+            aggregations: An aggregation per concept (sum, avg, min, max,
+                last, first, count); the rest take their derived one.
+
+        Returns:
+            The plan. Pass it to [`create_dataset_from_plan`](#create_dataset_from_plan)
+            to save it.
+
+        Raises:
+            RootCauseApiError: An outcome does not resolve or the platform
+                refuses the read.
+
+        Example:
+            >>> ws.plan_dataset(["Sales"])["anchorOptions"]
+            >>> plan = ws.plan_dataset(["Sales"], anchors=[{"conceptId": "Date", "grain": "week"}, "Store"])
+        """
+        spec: BuilderSpec = {
+            "outcomes": outcomes,
+            "anchors": [{"conceptId": anchor} if isinstance(anchor, str) else anchor for anchor in anchors or []],
+            "exclude": exclude or [],
+            "aggregations": aggregations or {},
+        }
+        return cast(PlanResponse, self._transport.request("POST", f"/api/v1/workspaces/{self.id}/datasets/plan", json_body={"spec": spec})["data"])
+
+    def create_dataset_from_plan(self, name: str, plan: PlanResponse | BuilderSpec, *, into: str | None = None) -> QuickBuildResponse:
+        """Save a planned Quick build as a dataset that carries its spec.
+
+        Args:
+            name: Name for the dataset.
+            plan: A plan from [`plan_dataset`](#plan_dataset), or its `spec`.
+            into: The id of an empty dataset, or one an earlier build made, to
+                write into instead of creating one.
+
+        Returns:
+            The dataset's `datasetId`, its Anchor SQL, grain, twin type and row
+            estimate.
+
+        Raises:
+            RootCauseApiError: The plan has a problem (its code and fix are in
+                the error), or the save was refused.
+
+        Example:
+            >>> built = ws.create_dataset_from_plan("Sales by store and week", plan)
+            >>> ws.dataset(built["datasetId"])
+        """
+        spec = cast(BuilderSpec, plan.get("spec", plan))
+        body = {"name": name, "spec": spec, **({"intoDatasetId": into} if into else {})}
+        return cast(QuickBuildResponse, self._transport.request("POST", f"/api/v1/workspaces/{self.id}/datasets/quick-build", json_body=body)["data"])
 
     def search_datasets(self, query: str = "", *, limit: int = 10) -> list[DatasetSearchItem]:
         """Find datasets by their name or description.

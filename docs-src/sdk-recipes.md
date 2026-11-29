@@ -50,6 +50,25 @@ document. Existing organisation sources can be
 linked into the workspace with `ws.link_sources([source_id])`. Check the result's
 `adoptionFailed` flag: the links can succeed while ontology adoption fails.
 
+## Create a dataset from concepts
+
+```python
+plan = ws.plan_dataset(["Sales"])                     # the anchors Sales allows
+plan = ws.plan_dataset(["Sales"], anchors=[{"conceptId": "Date", "grain": "week"}, "Store"])
+print(plan["shape"]["twinType"], plan["errors"])
+built = ws.create_dataset_from_plan("Sales by store and week", plan)
+
+monthly = ws.ontology.save_as_dataset(
+    "Monthly revenue", 'SELECT time(month), sum("Revenue") GROUP BY time(month)')
+```
+
+`plan_dataset` is Quick build: it runs and saves nothing, and lists what the
+outcomes can be analysed across, the dataset's shape and twin type, and any
+problem with its fix. `create_dataset_from_plan` saves the planned spec, so the
+dataset reopens in Quick build. `ontology.save_as_dataset` keeps any Anchor SQL
+SELECT as a dataset that rebuilds from the statement. Both saves ask for
+confirmation in a sandboxed script.
+
 ## Inspect and compare frozen versions
 
 ```python

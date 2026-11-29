@@ -12,6 +12,7 @@ from rootcause._ontology_contracts import (
     PublicOntologyCatalogFilters, PublicOntologyCommand, TableFactsView,
 )
 from rootcause._http import Transport
+from rootcause._recipe_contracts import DatasetDocument
 from rootcause.errors import (
     AnchorSqlError,
     InvalidArgumentError,
@@ -773,6 +774,38 @@ class Ontology:
         if start_key is not None:
             body["startKey"] = start_key
         return AnchorSqlResult(self, self._post_sql(body), body)
+
+    def save_as_dataset(self, name: str, statement: str) -> DatasetDocument:
+        """Save an Anchor SQL statement as a dataset that rebuilds from it.
+
+        The statement runs once to check it; the dataset keeps the statement
+        and plans its joins again whenever it builds. Use [`sql`](#sql) to
+        answer a question, and this to keep the answer as a dataset.
+
+        ```python
+        onto.save_as_dataset("Monthly revenue", 'SELECT time(month), sum("Revenue") GROUP BY time(month)')
+        ```
+
+        Args:
+            name: Name for the dataset.
+            statement: An Anchor SQL SELECT, as [`sql`](#sql) takes it.
+
+        Returns:
+            The saved dataset document, including its id and name.
+
+        Raises:
+            RootCauseApiError: The statement does not compile (the error's
+                body carries its Anchor SQL `code` and any `suggestedQuery`),
+                is a SHOW or DESCRIBE command, or the save was refused.
+        """
+        if not str(statement).strip():
+            raise InvalidArgumentError("statement= is empty; pass an Anchor SQL SELECT")
+        envelope = self._transport.request(
+            "POST",
+            f"/api/v1/workspaces/{self._workspace_id}/datasets/anchor-sql",
+            json_body={"name": name, "anchorSql": statement},
+        )
+        return cast(DatasetDocument, envelope.get("data", envelope))
 
     def query(self, *args: Any, **kwargs: Any) -> "NoReturn":
         """Removed — the query endpoint now speaks Anchor SQL; use [`sql`](#sql)."""
