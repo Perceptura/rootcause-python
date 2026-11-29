@@ -7595,7 +7595,8 @@
     "endpoints": "the host reads an app's endpoints from app.py; a script has no use for the registry",
     "load_twin": "reads or writes local files, and a script has no filesystem",
     "login": "credentials belong to the host; a script never holds them",
-    "render_widget": "renders notebook HTML; the page draws results with the platform's own views"
+    "render_widget": "renders notebook HTML; the page draws results with the platform's own views",
+    "set_ask_handler": "the host answers rc.ask; a script cannot replace the ask handler"
   },
   "notes": {
     "Source.apply_reading": "ReadingOperations.apply changes the reading after confirmation",

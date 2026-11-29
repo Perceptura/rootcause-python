@@ -5,8 +5,11 @@ import sys
 from pathlib import Path
 from typing import get_type_hints
 
+import httpx
+import pandas as pd
 import pytest
 
+from rootcause import _guard
 from rootcause._recipe_contracts import SettingsPatchBody
 from rootcause.workspace import Dataset, Workspace
 
@@ -21,6 +24,15 @@ def test_dataset_schema_reads_the_published_schema_entries(api, transport):
     entries = [{"field": "amount", "type": "Number"}]
     api.on("GET", "/api/v1/workspaces/ws1/datasets/recipe1/schema", {"data": {"schemaEntries": entries}})
     assert dataset(transport).schema.to_dict("records") == entries
+
+
+@pytest.mark.parametrize("latest, query", [("rv_7", {"recipeVersionId": "rv_7"}), (None, {})])
+def test_to_frame_reads_the_latest_built_version_and_the_latest_rows_before_a_first_build(api, transport, latest, query):
+    blob = _guard.to_parquet(pd.DataFrame({"amount": [1, 2]}))
+    api.on("GET", "/api/v1/workspaces/ws1/datasets/recipe1/export/parquet", lambda _r: httpx.Response(200, content=blob))
+    frame = Dataset(transport, "ws1", {"id": "recipe1", "name": "Orders", "latestVersionId": latest}).to_frame()
+    assert frame["amount"].tolist() == [1, 2]
+    assert dict(api.requests[-1].url.params) == query
 
 
 def test_build_returns_the_pending_handle_without_polling_or_losing_the_key(api, transport):
