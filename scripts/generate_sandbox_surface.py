@@ -9,8 +9,10 @@ door looks like and writes it as package data, so it ships in the wheel:
   routes it can reach (from the `transport.request(...)` and poll call sites it
   leads to), whether it changes data, whether it waits on a job or run, and how
   its result crosses into the sandbox: `handle` (an SDK object the host keeps),
-  `records` (a DataFrame, as a list of dicts) or `value`. What cannot work in
-  the sandbox is listed under `excluded` with the reason.
+  `records` (a DataFrame, as a list of dicts) or `value`. Each write also carries
+  its `permission` class (`normal`, `heavy` or `destructive`); reads and
+  simulations, which are not writes, carry none. What cannot work in the sandbox
+  is listed under `excluded` with the reason.
 - `rootcause/sandbox/rootcause.pyi`: the same surface as a type stub. DataFrames
   are list[dict[str, Any]], and attributes are plain annotations because Monty's
   checker rejects decorators on methods.
@@ -58,6 +60,8 @@ EXCLUDED = {
     "endpoints": "the host reads an app's endpoints from app.py; a script has no use for the registry",
     "set_ask_handler": "the host answers rc.ask; a script cannot replace the ask handler",
     "Connector.query": "runs SQL against an external database, outside the platform's own data",
+    # Kept out as before simulations became an execute access (CM-FR17), when it was an unnamed write.
+    "Twin.ask": "turns plain language into a scenario through the platform's translator; a script states its scenario with the simulation verbs",
     # A script reaches an asset by a literal reference it names (spec 011, R4),
     # so a collection only looks one up: it does not list what the person can see.
     "_Collection.__iter__": "lists every asset of its kind; a script names the assets it uses",
@@ -124,18 +128,45 @@ KEPT_MUTATIONS = {
     "Dataset.stop_keeping_materialised": "RecipeOperations.stopKeepingMaterialised releases a version's rows after confirmation",
     "Dataset.archive": "RecipeOperations.archive archives the recipe after confirmation",
     "Dataset.restore": "RecipeOperations.restore restores an archived recipe after confirmation",
-    "Twin.predict": "SimulationOperations.execute stores a prediction run after confirmation",
-    **{
-        f"{cls}.{name}": "SimulationOperations.execute stores a simulation run after confirmation"
-        for cls in ("Twin", "EnvSubset", "Group")
-        for name in ("forecast", "intervene", "optimise", "root_cause", "explain", "anomalies", "best_action", "monitor")
-    },
     "test_endpoint": "ConnectorOperations.draftExtension sends an anonymous external probe after confirmation",
     "Workspace.cancel_background_run": "JobOperations.cancel requests cancellation of an existing job after confirmation",
     "Connector.test_endpoint": "ConnectorOperations.extension sends a brokered request to the external system after confirmation",
     "Connector.propose_request_binding": "ConnectorOperations.extension proposes a request binding after confirmation; never saves it",
     "Connector.verify_request_binding": "ConnectorOperations.extension sends verification requests after confirmation; never saves the binding",
 }
+
+# The permission class of each admitted write, the platform's AppCodePermissionClass
+# (code-mode spec CM-FR17). The classes carry tool mode's confirmation levels over
+# member by member: long_running became heavy, irreversible became destructive, and
+# every other write (mutates_truth, or run unasked) is normal. Only heavy and
+# destructive members are named; every other name in KEPT_MUTATIONS is normal.
+PERMISSION_CLASSES = ("normal", "heavy", "destructive")
+PERMISSION = {
+    # Training, pipeline runs, dataset builds and long jobs.
+    "Twin.train": "heavy",
+    "Graph.train": "heavy",
+    "Twin.retrain": "heavy",
+    "Twin.discover": "heavy",
+    "Dataset.build": "heavy",
+    "Connector.materialise": "heavy",
+    "Connector.copy": "heavy",
+    "Connector.sync": "heavy",
+    "Twin.score": "heavy",
+    "Twin.score_prediction": "heavy",
+    "Workspace.documents_to_dataset": "heavy",
+    "Workspace.append_documents_to_extraction": "heavy",
+    "Ontology.enrich_location": "heavy",
+    # Deletes and other changes that cannot be undone.
+    "Twin.delete": "destructive",
+    "Group.delete": "destructive",
+    "Connector.unmount": "destructive",
+}
+
+# Running a simulation (forecast, what-if, sample, explain) is an `execute` access,
+# not a write: it stores a run but changes nothing the person owns, so it is never
+# classed or asked (the arch lead's ruling, code-mode spec CM-FR17). The members
+# that only submit a simulation are therefore not writes here.
+EXECUTE_POSTS = {"/workspaces/{}/simulations"}
 
 # POST routes that compute an answer without changing anything the person owns.
 # The method alone cannot tell a simulation from a create, and the routes do not
@@ -503,6 +534,8 @@ def mutates(method: str, path: str) -> bool:
         return permission["access"] != "read"
     if method == "GET":
         return False
+    if method == "POST" and re.sub(r"\{[^{}]+\}", "{}", path) in EXECUTE_POSTS:
+        return False
     return not (method == "POST" and path.rsplit("/", 1)[-1] in COMPUTE_POSTS)
 
 
@@ -566,6 +599,8 @@ def build_surface(pkg: Package) -> dict:
         if reason:
             surface["excluded"][qualified] = reason
             return None
+        if entry["mutates"]:
+            entry["permission"] = PERMISSION.get(qualified, "normal")
         reach(fn.returns, *(p.annotation for p in params))
         return entry
 
@@ -604,6 +639,27 @@ def build_surface(pkg: Package) -> dict:
                     "routes": sorted({(m, p) for m, p, _ in pkg.routes(member, cls)}) if "property" in member.labels else [],
                 }
     return sort_surface(surface)
+
+
+def permission_problems(surface: dict) -> list[str]:
+    """Why the surface's permission classes cannot ship: a write with no class or one outside
+    the vocabulary, a read with a class, or a PERMISSION name that is not a written member."""
+    members = {name: entry for name, entry in surface["functions"].items()}
+    for cls, entry in surface["classes"].items():
+        members.update({f"{cls}.{name}": method for name, method in entry["methods"].items()})
+    problems = []
+    for name, entry in sorted(members.items()):
+        permission = entry.get("permission")
+        if entry["mutates"] and permission not in PERMISSION_CLASSES:
+            problems.append(f"{name} writes but has no permission class in {PERMISSION_CLASSES}: {permission!r}")
+        if not entry["mutates"] and permission is not None:
+            problems.append(f"{name} does not write but carries the permission class {permission!r}")
+    for name, permission in sorted(PERMISSION.items()):
+        if permission not in PERMISSION_CLASSES:
+            problems.append(f"PERMISSION names {name} with {permission!r}, outside {PERMISSION_CLASSES}")
+        elif not members.get(name, {}).get("mutates"):
+            problems.append(f"PERMISSION names {name}, which is not a write in the surface")
+    return problems
 
 
 def sort_surface(surface: dict) -> dict:
@@ -707,6 +763,10 @@ def main() -> int:
     surface, stub, pkg = build()
     if pkg.unresolved:
         print("Routes whose path could not be resolved:\n  " + "\n  ".join(sorted(pkg.unresolved)), file=sys.stderr)
+        return 1
+    problems = permission_problems(json.loads(surface))
+    if problems:
+        print("Permission classes:\n  " + "\n  ".join(problems), file=sys.stderr)
         return 1
     outputs = {SURFACE: surface, STUB: stub}
     if args.check:

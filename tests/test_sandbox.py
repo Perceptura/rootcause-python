@@ -85,7 +85,8 @@ def test_the_surface_has_the_shape_the_host_reads(surface):
         for attribute in entry["attributes"].values():
             assert set(attribute) == {"type", "sandbox_return", "routes"}
     for member in members:
-        assert set(member) == {"params", "returns", "routes", "mutates", "long_running", "sandbox_return"}
+        written = {"permission"} if member["mutates"] else set()
+        assert set(member) == {"params", "returns", "routes", "mutates", "long_running", "sandbox_return", *written}
         assert member["sandbox_return"] in {"handle", "records", "value"}
         for param in member["params"]:
             assert set(param) == {"name", "type", "default", "kind", "asset_id", "egress"}
@@ -97,7 +98,7 @@ def test_the_surface_reads_its_answers_from_the_annotations(surface):
     assert functions["workspaces"]["sandbox_return"] == "records"
     assert functions["set"]["routes"] == [] and functions["set"]["sandbox_return"] == "value"
     forecast = classes["Twin"]["methods"]["forecast"]
-    assert (forecast["long_running"], forecast["mutates"], forecast["returns"]) == (True, True, "ForecastResult")
+    assert (forecast["long_running"], forecast["mutates"], forecast["returns"]) == (True, False, "ForecastResult")
     assert ["POST", "/workspaces/{workspace_id}/simulations"] in forecast["routes"]
     assert classes["ForecastResult"]["methods"]["to_frame"]["sandbox_return"] == "records"
     assert classes["_Collection"]["methods"]["__getitem__"]["sandbox_return"] == "handle"
@@ -115,6 +116,69 @@ def test_what_cannot_run_in_the_sandbox_is_excluded_with_a_reason(surface):
         assert entry["routes"]
     assert "__iter__" not in surface["classes"]["_Collection"]["methods"]
     assert not any(name.startswith("_") for name in surface["functions"])
+
+
+def test_every_write_carries_a_permission_class_and_no_read_does(surface):
+    members = [*surface["functions"].values()]
+    for entry in surface["classes"].values():
+        members += entry["methods"].values()
+    writes = [member for member in members if member["mutates"]]
+    assert writes
+    for member in members:
+        if member["mutates"]:
+            assert member["permission"] in {"normal", "heavy", "destructive"}
+        else:
+            assert "permission" not in member
+    assert generate_sandbox_surface.permission_problems(surface) == []
+
+
+def test_heavy_and_destructive_writes_are_the_code_mode_spec_table(surface):
+    classed: dict[str, set[str]] = {"normal": set(), "heavy": set(), "destructive": set()}
+    for name, entry in surface["functions"].items():
+        if entry["mutates"]:
+            classed[entry["permission"]].add(name)
+    for class_name, entry in surface["classes"].items():
+        for name, method in entry["methods"].items():
+            if method["mutates"]:
+                classed[method["permission"]].add(f"{class_name}.{name}")
+    assert classed["heavy"] == {
+        "Twin.train", "Graph.train", "Twin.retrain", "Twin.discover", "Dataset.build",
+        "Connector.materialise", "Connector.copy", "Connector.sync", "Twin.score", "Twin.score_prediction",
+        "Workspace.documents_to_dataset", "Workspace.append_documents_to_extraction", "Ontology.enrich_location",
+    }
+    assert classed["destructive"] == {"Twin.delete", "Group.delete", "Connector.unmount"}
+    assert {"Workspace.create_twin", "Ontology.apply", "Dataset.archive", "Group.save", "Graph.pin"} <= classed["normal"]
+
+
+def test_a_simulation_is_an_execute_never_a_classed_write(surface):
+    simulations = ["forecast", "intervene", "optimise", "root_cause", "explain", "anomalies", "best_action", "monitor"]
+    members = [("Twin", "predict"), *((cls, name) for cls in ("Twin", "EnvSubset", "Group") for name in simulations)]
+    for class_name, name in members:
+        method = surface["classes"][class_name]["methods"][name]
+        assert ["POST", "/workspaces/{workspace_id}/simulations"] in method["routes"], f"{class_name}.{name}"
+        assert (method["mutates"], method["long_running"]) == (False, True), f"{class_name}.{name}"
+        assert "permission" not in method
+        assert f"{class_name}.{name}" not in surface["notes"]
+
+
+def test_generation_fails_on_a_write_without_a_class(surface):
+    doctored = json.loads(json.dumps(surface))
+    methods = doctored["classes"]["Twin"]["methods"]
+    del methods["train"]["permission"]
+    methods["delete"]["permission"] = "irreversible"
+    methods["forecast"]["permission"] = "heavy"
+    problems = generate_sandbox_surface.permission_problems(doctored)
+    assert len(problems) == 3
+    assert any(p.startswith("Twin.train writes but has no permission class") for p in problems)
+    assert any(p.startswith("Twin.delete writes but has no permission class") for p in problems)
+    assert any(p.startswith("Twin.forecast does not write") for p in problems)
+
+
+def test_a_permission_entry_for_a_member_that_does_not_write_fails_generation(surface, monkeypatch):
+    monkeypatch.setitem(generate_sandbox_surface.PERMISSION, "Twin.forecast", "heavy")
+    assert generate_sandbox_surface.permission_problems(surface) == [
+        "PERMISSION names Twin.forecast, which is not a write in the surface"
+    ]
 
 
 def test_the_stub_has_no_decorators_and_types_frames_as_records(built):

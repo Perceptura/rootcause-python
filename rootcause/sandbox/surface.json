@@ -442,7 +442,8 @@
       ],
       "mutates": true,
       "long_running": false,
-      "sandbox_return": "value"
+      "sandbox_return": "value",
+      "permission": "normal"
     },
     "usage": {
       "params": [
@@ -511,7 +512,8 @@
       ],
       "mutates": true,
       "long_running": false,
-      "sandbox_return": "handle"
+      "sandbox_return": "handle",
+      "permission": "normal"
     },
     "workspaces": {
       "params": [],
@@ -792,7 +794,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "heavy"
         },
         "copy_state": {
           "params": [
@@ -827,7 +830,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "describe": {
           "params": [
@@ -957,7 +961,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "heavy"
         },
         "mount": {
           "params": [
@@ -995,7 +1000,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "preview": {
           "params": [
@@ -1047,7 +1053,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "sync": {
           "params": [
@@ -1085,7 +1092,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "heavy"
         },
         "test": {
           "params": [],
@@ -1120,7 +1128,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "unmount": {
           "params": [
@@ -1142,7 +1151,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "destructive"
         },
         "verify_request_binding": {
           "params": [
@@ -1172,7 +1182,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         }
       },
       "attributes": {
@@ -1231,7 +1242,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "archive": {
           "params": [
@@ -1253,7 +1265,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "build": {
           "params": [
@@ -1291,7 +1304,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "heavy"
         },
         "build_job": {
           "params": [
@@ -1365,7 +1379,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "draft": {
           "params": [],
@@ -1430,7 +1445,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "link": {
           "params": [],
@@ -1636,7 +1652,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "set_prep_override": {
           "params": [
@@ -1674,7 +1691,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "set_version_setting": {
           "params": [
@@ -1712,7 +1730,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "stop_keeping_materialised": {
           "params": [
@@ -1742,7 +1761,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "to_frame": {
           "params": [],
@@ -1839,7 +1859,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "update_settings": {
           "params": [
@@ -1869,7 +1890,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "version": {
           "params": [
@@ -2072,7 +2094,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -2138,7 +2160,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -2217,7 +2239,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -2295,7 +2317,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -2361,7 +2383,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -2464,7 +2486,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -2546,7 +2568,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -2612,7 +2634,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -2702,7 +2724,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "handle"
+          "sandbox_return": "handle",
+          "permission": "normal"
         }
       },
       "attributes": {
@@ -2916,7 +2939,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "handle"
+          "sandbox_return": "handle",
+          "permission": "normal"
         },
         "link": {
           "params": [],
@@ -2963,7 +2987,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "handle"
+          "sandbox_return": "handle",
+          "permission": "normal"
         },
         "refresh": {
           "params": [],
@@ -3005,7 +3030,8 @@
           ],
           "mutates": true,
           "long_running": true,
-          "sandbox_return": "handle"
+          "sandbox_return": "handle",
+          "permission": "heavy"
         }
       },
       "attributes": {
@@ -3133,7 +3159,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -3195,7 +3221,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -3240,7 +3266,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "destructive"
         },
         "explain": {
           "params": [
@@ -3292,7 +3319,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -3366,7 +3393,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -3428,7 +3455,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -3527,7 +3554,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -3605,7 +3632,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -3629,7 +3656,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "handle"
+          "sandbox_return": "handle",
+          "permission": "normal"
         },
         "root_cause": {
           "params": [
@@ -3689,7 +3717,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -3767,7 +3795,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "handle"
+          "sandbox_return": "handle",
+          "permission": "normal"
         },
         "update": {
           "params": [
@@ -3817,7 +3846,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "handle"
+          "sandbox_return": "handle",
+          "permission": "normal"
         }
       },
       "attributes": {
@@ -3940,7 +3970,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "attach": {
           "params": [
@@ -3970,7 +4001,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "concept": {
           "params": [
@@ -4076,7 +4108,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "heavy"
         },
         "facts": {
           "params": [
@@ -4306,7 +4339,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "preview": {
           "params": [
@@ -4396,7 +4430,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "search_library": {
           "params": [
@@ -4801,7 +4836,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "create_tables": {
           "params": [
@@ -4831,7 +4867,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "detect_tables": {
           "params": [
@@ -4999,7 +5036,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "to_frame": {
           "params": [],
@@ -5175,7 +5213,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -5275,7 +5313,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -5290,7 +5328,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "destructive"
         },
         "discover": {
           "params": [
@@ -5332,7 +5371,8 @@
           ],
           "mutates": true,
           "long_running": true,
-          "sandbox_return": "handle"
+          "sandbox_return": "handle",
+          "permission": "heavy"
         },
         "env": {
           "params": [
@@ -5434,7 +5474,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -5516,7 +5556,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -5608,7 +5648,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -5715,7 +5755,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -5759,7 +5799,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "handle"
+          "sandbox_return": "handle",
+          "permission": "normal"
         },
         "optimise": {
           "params": [
@@ -5843,7 +5884,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -5901,7 +5942,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -5949,7 +5990,8 @@
           ],
           "mutates": true,
           "long_running": true,
-          "sandbox_return": "handle"
+          "sandbox_return": "handle",
+          "permission": "heavy"
         },
         "root_cause": {
           "params": [
@@ -6017,7 +6059,7 @@
               "/workspaces/{workspace_id}/simulations"
             ]
           ],
-          "mutates": true,
+          "mutates": false,
           "long_running": true,
           "sandbox_return": "handle"
         },
@@ -6147,7 +6189,8 @@
           ],
           "mutates": true,
           "long_running": true,
-          "sandbox_return": "handle"
+          "sandbox_return": "handle",
+          "permission": "heavy"
         },
         "score_prediction": {
           "params": [
@@ -6225,7 +6268,8 @@
           ],
           "mutates": true,
           "long_running": true,
-          "sandbox_return": "handle"
+          "sandbox_return": "handle",
+          "permission": "heavy"
         },
         "set_roles": {
           "params": [
@@ -6267,7 +6311,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "train": {
           "params": [
@@ -6309,7 +6354,8 @@
           ],
           "mutates": true,
           "long_running": true,
-          "sandbox_return": "handle"
+          "sandbox_return": "handle",
+          "permission": "heavy"
         }
       },
       "attributes": {
@@ -6476,7 +6522,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "heavy"
         },
         "background_run": {
           "params": [
@@ -6612,7 +6659,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "check_dataset": {
           "params": [
@@ -6718,7 +6766,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "create_dataset_from_plan": {
           "params": [
@@ -6756,7 +6805,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "create_twin": {
           "params": [
@@ -6826,7 +6876,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "handle"
+          "sandbox_return": "handle",
+          "permission": "normal"
         },
         "dataset": {
           "params": [
@@ -6927,7 +6978,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "heavy"
         },
         "link": {
           "params": [],
@@ -6965,7 +7017,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "list_simulations": {
           "params": [
@@ -7038,7 +7091,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "plan_dataset": {
           "params": [
@@ -7203,7 +7257,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "handle"
+          "sandbox_return": "handle",
+          "permission": "normal"
         },
         "scored_rows": {
           "params": [
@@ -7340,7 +7395,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "share_source": {
           "params": [
@@ -7362,7 +7418,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "simulation": {
           "params": [
@@ -7516,7 +7573,8 @@
           ],
           "mutates": true,
           "long_running": false,
-          "sandbox_return": "value"
+          "sandbox_return": "value",
+          "permission": "normal"
         },
         "wait_for_background_run": {
           "params": [
@@ -7690,7 +7748,7 @@
     "SimulationResult.summary": "the existing summary endpoint has no published operation",
     "Source.delete": "writes are excluded unless named with a published operation and a confirmation reason",
     "Source.extend": "takes a DataFrame, which a script cannot build",
-    "Twin.ask": "writes are excluded unless named with a published operation and a confirmation reason",
+    "Twin.ask": "turns plain language into a scenario through the platform's translator; a script states its scenario with the simulation verbs",
     "Twin.console": "a notebook view",
     "Twin.rename": "writes are excluded unless named with a published operation and a confirmation reason",
     "Twin.review": "a notebook view",
@@ -7766,31 +7824,6 @@
     "Dataset.stop_keeping_materialised": "RecipeOperations.stopKeepingMaterialised releases a version's rows after confirmation",
     "Dataset.archive": "RecipeOperations.archive archives the recipe after confirmation",
     "Dataset.restore": "RecipeOperations.restore restores an archived recipe after confirmation",
-    "Twin.predict": "SimulationOperations.execute stores a prediction run after confirmation",
-    "Twin.forecast": "SimulationOperations.execute stores a simulation run after confirmation",
-    "Twin.intervene": "SimulationOperations.execute stores a simulation run after confirmation",
-    "Twin.optimise": "SimulationOperations.execute stores a simulation run after confirmation",
-    "Twin.root_cause": "SimulationOperations.execute stores a simulation run after confirmation",
-    "Twin.explain": "SimulationOperations.execute stores a simulation run after confirmation",
-    "Twin.anomalies": "SimulationOperations.execute stores a simulation run after confirmation",
-    "Twin.best_action": "SimulationOperations.execute stores a simulation run after confirmation",
-    "Twin.monitor": "SimulationOperations.execute stores a simulation run after confirmation",
-    "EnvSubset.forecast": "SimulationOperations.execute stores a simulation run after confirmation",
-    "EnvSubset.intervene": "SimulationOperations.execute stores a simulation run after confirmation",
-    "EnvSubset.optimise": "SimulationOperations.execute stores a simulation run after confirmation",
-    "EnvSubset.root_cause": "SimulationOperations.execute stores a simulation run after confirmation",
-    "EnvSubset.explain": "SimulationOperations.execute stores a simulation run after confirmation",
-    "EnvSubset.anomalies": "SimulationOperations.execute stores a simulation run after confirmation",
-    "EnvSubset.best_action": "SimulationOperations.execute stores a simulation run after confirmation",
-    "EnvSubset.monitor": "SimulationOperations.execute stores a simulation run after confirmation",
-    "Group.forecast": "SimulationOperations.execute stores a simulation run after confirmation",
-    "Group.intervene": "SimulationOperations.execute stores a simulation run after confirmation",
-    "Group.optimise": "SimulationOperations.execute stores a simulation run after confirmation",
-    "Group.root_cause": "SimulationOperations.execute stores a simulation run after confirmation",
-    "Group.explain": "SimulationOperations.execute stores a simulation run after confirmation",
-    "Group.anomalies": "SimulationOperations.execute stores a simulation run after confirmation",
-    "Group.best_action": "SimulationOperations.execute stores a simulation run after confirmation",
-    "Group.monitor": "SimulationOperations.execute stores a simulation run after confirmation",
     "test_endpoint": "ConnectorOperations.draftExtension sends an anonymous external probe after confirmation",
     "Workspace.cancel_background_run": "JobOperations.cancel requests cancellation of an existing job after confirmation",
     "Connector.test_endpoint": "ConnectorOperations.extension sends a brokered request to the external system after confirmation",
