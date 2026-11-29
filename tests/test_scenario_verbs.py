@@ -124,8 +124,9 @@ def test_forecast_without_targets_sends_the_roles_targets(run, transport):
 def test_forecast_refuses_before_submitting_when_roles_name_no_target(api, transport, roles):
     api.on("GET", "/api/v1/workspaces/ws1/digital-twins/dt1/versions/v1/variable-roles", {"data": roles})
 
-    with pytest.raises(RootCauseError, match="pass targets="):
+    with pytest.raises(InvalidArgumentError, match="Could not infer target variables") as refused:
         _twin(transport, "temporal").forecast(horizon=4)
+    assert isinstance(refused.value, RootCauseError)
     assert all(request.method == "GET" for request in api.requests)
 
 

@@ -2,7 +2,11 @@
 
 import pytest
 
-from rootcause.errors import MalformedResponseError, RootCauseApiError, RootCauseError
+from rootcause.errors import (
+    InvalidArgumentError,
+    MalformedResponseError,
+    RootCauseApiError,
+)
 from rootcause.results import ScoreResult, SimulationResult
 from rootcause.twin import Group, Twin
 from rootcause.workspace import Workspace
@@ -150,7 +154,7 @@ def test_unusable_roles_refuse_before_submitting_a_simulation(api, transport, ki
     api.on("GET", path, {"data": roles})
     twin = Twin(transport, "ws", {"id": "twin", "type": kind}, {"id": "version"})
 
-    with pytest.raises(RootCauseError, match="Could not infer target variables"):
+    with pytest.raises(InvalidArgumentError, match=r"Could not infer target variables.*pass targets=\[\.\.\.\]"):
         if kind == "static":
             twin.predict([{"tenure": 3}])
         else:

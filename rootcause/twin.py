@@ -702,8 +702,9 @@ class Twin:
 
         Raises:
             RootCauseError: The twin is not temporal, or `aggregate` was passed
-                for a twin that is not a panel twin, or omitted targets could
-                not be inferred from the version's variable roles.
+                for a twin that is not a panel twin.
+            InvalidArgumentError: `targets` was omitted and the version's
+                variable roles name no target.
         """
         scenario = self._forecast_scenario(horizon, targets, environments, confidence, origin_timestamp, aggregate)
         result = self._run_scenario(scenario, timeout=timeout)
@@ -735,9 +736,9 @@ class Twin:
             A [`PredictionResult`](#predictionresult), one row per input record.
 
         Raises:
-            RootCauseError: The twin is temporal, where `forecast()` is the verb,
-                or omitted targets could not be inferred from the version's
-                variable roles.
+            RootCauseError: The twin is temporal, where `forecast()` is the verb.
+            InvalidArgumentError: `targets` was omitted and the version's
+                variable roles name no target.
 
         Examples:
             >>> twin.predict([{"tenure": 3, "MonthlyCharges": 85.0}], targets=["Churn"])
@@ -1621,7 +1622,7 @@ class Twin:
         targets = roles.get("targets") if isinstance(roles, dict) else None
         if isinstance(targets, list) and targets and all(isinstance(target, str) and target for target in targets):
             return targets
-        raise RootCauseError(
+        raise InvalidArgumentError(
             "Could not infer target variables from the version's variable roles; pass targets=[...]"
         )
 
