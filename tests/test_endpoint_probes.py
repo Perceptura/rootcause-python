@@ -1,9 +1,9 @@
-from rootcause.workspace import Connector
-import rootcause as rc
 import pytest
 
+import rootcause as rc
 from rootcause._public_types import RestApiProbeConfig
 from rootcause.errors import InvalidArgumentError
+from rootcause.workspace import Connector
 
 
 def test_saved_catalog_is_a_read(api, transport):

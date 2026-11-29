@@ -76,7 +76,7 @@ def test_open_scored_rows_returns_existing_paged_result(api, transport):
 def test_missing_summary_endpoint_preserves_its_error(api, transport):
     api.on("GET", "/api/v1/workspaces/ws/simulations/run", {"data": {"id": "run"}})
     with pytest.raises(RootCauseApiError):
-        Workspace(transport, {"id": "ws"}).simulation("run").summary
+        _ = Workspace(transport, {"id": "ws"}).simulation("run").summary
     assert api.requests[-1].url.path == "/api/v1/workspaces/ws/simulations/run/summary"
 
 

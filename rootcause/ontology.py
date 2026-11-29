@@ -2,16 +2,26 @@
 
 import difflib
 import html
-from typing import TYPE_CHECKING, Any, Literal, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, cast
 from urllib.parse import quote
 
-from rootcause._ontology_contracts import (
-    ApplyResult, ConceptDetail, FactName, OntologyCatalogPage,
-    OntologyGraph, PublicLibraryAttached, PublicLibraryList, PublicLibraryPreview,
-    PublicGeocodeLookup, PublicGeocodeResult, PublicLocationEnrichment,
-    PublicOntologyCatalogFilters, PublicOntologyCommand, TableFactsView,
-)
 from rootcause._http import Transport
+from rootcause._ontology_contracts import (
+    ApplyResult,
+    ConceptDetail,
+    FactName,
+    OntologyCatalogPage,
+    OntologyGraph,
+    PublicGeocodeLookup,
+    PublicGeocodeResult,
+    PublicLibraryAttached,
+    PublicLibraryList,
+    PublicLibraryPreview,
+    PublicLocationEnrichment,
+    PublicOntologyCatalogFilters,
+    PublicOntologyCommand,
+    TableFactsView,
+)
 from rootcause._recipe_contracts import DatasetDocument
 from rootcause.errors import (
     AnchorSqlError,
@@ -205,7 +215,7 @@ class Ontology:
         Raises:
             RootCauseApiError: Access is refused or a filter is invalid.
 
-        Example:
+        Examples:
             >>> page = ws.ontology.describe(search="Revenue")
             >>> [entry["conceptId"] for entry in page["entries"]]
         """
@@ -224,7 +234,7 @@ class Ontology:
         Raises:
             RootCauseApiError: The workspace cannot be read.
 
-        Example:
+        Examples:
             >>> graph = ws.ontology.graph()
         """
         return cast(OntologyGraph, self._transport.request("POST", f"{self._operations_base()}/read/graph", json_body={"hiddenLayerIds": hidden_layer_ids or []}))
@@ -241,7 +251,7 @@ class Ontology:
         Raises:
             RootCauseApiError: The concept is missing or inaccessible.
 
-        Example:
+        Examples:
             >>> detail = ws.ontology.inspect_concept(page["entries"][0]["conceptId"])
         """
         return cast(ConceptDetail, self._transport.request("GET", f"{self._operations_base()}/read/concepts/{quote(concept_id, safe='')}"))
@@ -262,7 +272,7 @@ class Ontology:
         Raises:
             RootCauseApiError: Validation, access or the writer refuses the change.
 
-        Example:
+        Examples:
             >>> ws.ontology.apply([{"op": "create", "concept": {"name": "Revenue", "schemaType": "Number"}}])
         """
         body = {"commands": commands, **({"cause": cause} if cause is not None else {})}
@@ -283,7 +293,7 @@ class Ontology:
         Raises:
             RootCauseApiError: Validation or command-specific access is refused.
 
-        Example:
+        Examples:
             >>> preview = ws.ontology.preview_mutations(commands)
         """
         body = {"commands": commands, **({"cause": cause} if cause is not None else {})}
@@ -311,7 +321,7 @@ class Ontology:
             InvalidArgumentError: The request does not select exactly one lookup mode.
             RootCauseApiError: Access is refused, geocoding is disabled, or the provider fails.
 
-        Example:
+        Examples:
             >>> place = ws.ontology.geocode_place("Munich")
             >>> place["matches"][0]["countryCode"]
             'DE'
@@ -341,7 +351,7 @@ class Ontology:
         Raises:
             RootCauseApiError: Library access or its provider fails.
 
-        Example:
+        Examples:
             >>> packages = ws.ontology.search_library("climate")
         """
         return cast(PublicLibraryList, self._transport.request(
@@ -361,7 +371,7 @@ class Ontology:
         Raises:
             RootCauseApiError: The package is absent, retired or inaccessible.
 
-        Example:
+        Examples:
             >>> package = ws.ontology.preview("rc.macroeconomics")
         """
         body = {"ontologyId": ontology_id, **({"version": version} if version is not None else {})}
@@ -383,7 +393,7 @@ class Ontology:
         Raises:
             RootCauseApiError: The package is inaccessible or the attach is refused.
 
-        Example:
+        Examples:
             >>> job = ws.ontology.attach("rc.macroeconomics", version="1.0.0")
         """
         body = {"ontologyId": ontology_id, **({"version": version} if version is not None else {})}
@@ -401,7 +411,7 @@ class Ontology:
         Raises:
             RootCauseApiError: The version or its table is inaccessible.
 
-        Example:
+        Examples:
             >>> facts = ws.ontology.facts("version-id")
             >>> [column["name"] for column in facts["columns"]]
         """
@@ -430,7 +440,7 @@ class Ontology:
         Raises:
             RootCauseApiError: The fact is measured-only, the value is invalid or access is refused.
 
-        Example:
+        Examples:
             >>> ws.ontology.override_fact("table-id", "amount", "unit", "currency_usd", reason="Amounts are US dollars")
         """
         body = {"tableId": table_id, "column": column, "fact": fact, "value": value, "reason": reason, "clear": clear}
@@ -450,7 +460,7 @@ class Ontology:
         Raises:
             RootCauseApiError: Geocoding is disabled, no location concepts exist or access is refused.
 
-        Example:
+        Examples:
             >>> job = ws.ontology.enrich_location("table-id")
         """
         body = {"tableId": table_id, "force": force, **({"conceptIds": concept_ids} if concept_ids is not None else {})}
@@ -550,7 +560,7 @@ class Ontology:
 
     # Metadata overrides accepted as keyword arguments, mapped to the concept's
     # metadata field names. Anything else goes through the metadata= dict.
-    _METADATA_KWARGS = {
+    _METADATA_KWARGS: ClassVar[dict[str, str]] = {
         "monotonically_increasing": "isMonotonicallyIncreasing",
         "monotonically_decreasing": "isMonotonicallyDecreasing",
         "min_value": "minValue",
@@ -567,7 +577,7 @@ class Ontology:
 
     # Concept-level (non-metadata) overrides. Only fields present in the update
     # body count as edited, so these are sent exclusively when passed.
-    _CONCEPT_KWARGS = {
+    _CONCEPT_KWARGS: ClassVar[dict[str, str]] = {
         "name": "name",
         "description": "description",
         "classification": "conceptClassification",

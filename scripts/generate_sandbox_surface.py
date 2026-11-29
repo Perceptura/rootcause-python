@@ -149,7 +149,7 @@ COMPUTE_POSTS = {
     "query",                 # Anchor SQL
     "preview-query",         # connector SQL preview, nothing stored
     "test",                  # connector credential check
-    "browse", "browse_sources", "describe", "preview", "estimate",
+    "browse", "browse_sources", "describe", "estimate",
     "resolve",               # environment and group membership resolution
     "slice",                 # graph slice over a subset of environments
 }

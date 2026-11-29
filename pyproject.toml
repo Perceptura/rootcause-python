@@ -50,5 +50,26 @@ Documentation = "https://docs.rootcause.ai"
 [tool.hatch.build.targets.wheel]
 packages = ["rootcause"]
 
+[tool.ruff]
+# Generated modules, each headed "Do not edit": the contract types come from the
+# platform's TypeSpec output and the sandbox stub is assembled from them and the
+# package. They are fixed in scripts/, which is linted; tests hold the stub to a
+# fresh build. Every rule stays on for the code written by hand.
+extend-exclude = [
+    "rootcause/_ontology_contracts.py",
+    "rootcause/_public_types.py",
+    "rootcause/_reading_types.py",
+    "rootcause/_recipe_contracts.py",
+    "rootcause/connector_contracts.py",
+    "rootcause/sandbox/rootcause.pyi",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# The rc.fields signatures name AppCode* types that _public_types.py does not
+# define yet. The sandbox stub copies these annotations verbatim and the tests
+# exec it, so the quotes keep those names from being evaluated. Drop this once
+# _public_types.py is regenerated with them.
+"rootcause/ask.py" = ["UP037"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -3,6 +3,7 @@ import pytest
 
 from rootcause import direct
 from rootcause.direct import frame_fingerprint
+from rootcause.errors import RootCauseApiError
 
 FRAME = pd.DataFrame({"a": [1.0, 2.0, 3.0], "b": [2.0, 4.0, 6.0]})
 
@@ -58,7 +59,7 @@ def test_kind_mismatch_does_not_reuse(api, transport):
     fingerprint = frame_fingerprint(FRAME)
     twins = [_twin_doc("dtStatic", fingerprint, kind="static")]
     _seed_scratch(api, twins)
-    with pytest.raises(Exception):
+    with pytest.raises(RootCauseApiError):
         direct.discover(FRAME, time="a", transport=transport)
     assert not any(
         r.method == "GET" and "dtStatic/versions" in r.url.path for r in api.requests

@@ -8,7 +8,6 @@ import argparse
 import json
 from pathlib import Path
 
-
 ROOTS = (
     "BackgroundJob", "BackgroundJobCancellation", "ApiCatalog", "ApiEndpoint", "RestApiProbeConfig",
     "RequestBinding", "BindingVerification", "ResponseSample", "DatasetSearchItem", "DatasetRecommendations",

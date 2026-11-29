@@ -47,6 +47,7 @@ AUTHORED_PAGES = [
     "sdk-readings-and-documents.md",
     "sdk-ontology-queries.md",
     "sdk-notebook-apps.md",
+    "sdk-ask.md",
     "sdk-background-and-discovery.md",
 ]
 

@@ -19,7 +19,7 @@ def test_extraction_methods_use_the_generated_public_body():
     assert "wsId" not in request_type.__annotations__
     surface = json.loads(files("rootcause.sandbox").joinpath("surface.json").read_text())
     stub = {}
-    exec(files("rootcause.sandbox").joinpath("rootcause.pyi").read_text(), stub)
+    exec(files("rootcause.sandbox").joinpath("rootcause.pyi").read_text(), stub)  # noqa: S102 - runs the generated stub
     for method in ("preview_document_extraction", "documents_to_dataset"):
         assert get_type_hints(getattr(Workspace, method))["request"] is request_type
         parameters = surface["classes"]["Workspace"]["methods"][method]["params"]

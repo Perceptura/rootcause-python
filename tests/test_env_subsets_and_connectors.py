@@ -183,7 +183,7 @@ def test_env_where_feeds_the_graph_slice_with_resolved_combos(api, transport):
     api.on("POST", f"/api/v1/workspaces/{WS}/digital-twins/tw1/versions/v1/graph/slice",
            {"data": {"causalGraph": [], "nodes": [], "envCount": 2}})
 
-    _twin(transport).env(where=[("revenue", "mean", ">", 400)]).graph
+    _ = _twin(transport).env(where=[("revenue", "mean", ">", 400)]).graph
 
     body = api.body_of("POST", "/graph/slice")
     assert body["mode"] == "environments"

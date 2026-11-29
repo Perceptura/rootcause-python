@@ -50,7 +50,7 @@ _MAX_DETAIL = 600
 
 def _looks_like_html(text: str) -> bool:
     head = text.lstrip()[:200].lower()
-    return head.startswith("<!doctype") or head.startswith("<html")
+    return head.startswith(("<!doctype", "<html"))
 
 
 def _condense_detail(detail: str, status: int) -> "tuple[str, bool]":
