@@ -158,9 +158,6 @@ class Twin:
         Requires the ``digital-twins:delete`` scope. There is no undo.
         Running discovery and simulation workflows are cancelled first.
 
-        Args:
-            None.
-
         Returns:
             None after the server confirms deletion.
 
@@ -168,7 +165,7 @@ class Twin:
             RootCauseApiError: The twin is absent, access is denied, or an
                 application still references it.
 
-        Example:
+        Examples:
             ```python
             twin.delete()
             ```
@@ -558,7 +555,7 @@ class Twin:
             RootCauseApiError: The prediction, targets or selected rows are refused.
             RootCauseError: The scoring run fails or times out.
 
-        Example:
+        Examples:
             ```python
             score = twin.score_prediction(
                 "prediction-id", [{"variable": "renewed", "value": True}],
@@ -2193,7 +2190,7 @@ class Group(EnvSubset):
             RootCauseApiError: Access is denied or an application references the
                 group and ``force`` is false.
 
-        Example:
+        Examples:
             ```python
             twin.group("Pilot stores").delete()
             ```

@@ -7,7 +7,6 @@ the entry is already present.
 """
 
 import argparse
-import sys
 from pathlib import Path
 
 ANCHOR = "* [Interactive Apps in Notebooks](api/sdk-notebook-apps.md)"

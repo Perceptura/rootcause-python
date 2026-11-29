@@ -5,8 +5,8 @@ import json
 import httpx
 import pytest
 
-from rootcause.ontology import Ontology
 from rootcause.errors import InvalidArgumentError
+from rootcause.ontology import Ontology
 
 
 def test_describe_reads_the_generated_catalog(api, transport):

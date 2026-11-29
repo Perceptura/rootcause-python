@@ -9,7 +9,6 @@ import keyword
 import re
 from pathlib import Path
 
-
 ROOTS = [
     "PublicOntologyCommand", "ApplyResult", "OntologyCatalogPage", "OntologyGraph", "ConceptDetail",
     "PublicOntologyCatalogFilters", "PublicLibraryList", "PublicLibraryPreview", "PublicLibraryAttached",

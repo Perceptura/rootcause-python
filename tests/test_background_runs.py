@@ -1,8 +1,8 @@
 import httpx
 import pytest
 
-from rootcause.workspace import Workspace
 from rootcause.errors import RootCauseApiError
+from rootcause.workspace import Workspace
 
 
 def test_background_runs_preserves_filters(api, transport):

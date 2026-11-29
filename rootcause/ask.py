@@ -18,7 +18,12 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any, Literal
 from uuid import uuid4
 
-from rootcause.errors import AskDeclined, AskTimedOut, InvalidArgumentError
+from rootcause.errors import (
+    AskDeclined,
+    AskTimedOut,
+    InvalidArgumentError,
+    RootCauseError,
+)
 from rootcause.ontology import Concept
 
 if TYPE_CHECKING:
@@ -448,7 +453,8 @@ def _column_names(item: Any) -> list[str] | None:
     if not raw and hasattr(item, "schema"):
         try:
             raw = item.schema
-        except Exception:
+        except RootCauseError:
+            # Columns are a hint on the option; a handle whose schema cannot be read is offered without them.
             raw = None
     if not raw:
         return None
@@ -752,7 +758,7 @@ def ask(
         AskDeclined: The person declined the prompt.
         AskTimedOut: Nobody answered before `timeout` elapsed.
 
-    Example:
+    Examples:
         >>> picked = rc.ask(
         ...     "Which table and column should I forecast?",
         ...     rc.fields.resource("table", "Table", "source"),

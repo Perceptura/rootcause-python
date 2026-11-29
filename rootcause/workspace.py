@@ -10,35 +10,106 @@ from uuid import uuid4
 
 from rootcause import _guard
 from rootcause._http import Transport, _poll, expect, poll_job
-from rootcause._reading_types import (
-    CreatedTables, DetectedTables, DocumentTables, Finding, ReadingApplied,
-    ReadingPatch, ReadingPreview, ReadingProposal, ReadingView, TableToCreate,
-    AppendResult, DetectedDocumentTables, PublicDocumentExtractionRequestBody,
-    EntityTypesSuggestion, ExtractionResult, SchemaSuggestion,
+from rootcause._public_types import (
+    ApiCatalog,
+    ApiEndpoint,
+    BackgroundJob,
+    BackgroundJobCancellation,
+    BindingVerification,
+    ConversationHistory,
+    ConversationSearch,
+    DatasetRecommendations,
+    DatasetSearchItem,
+    DocumentationMatch,
+    DocumentationPage,
+    RequestBinding,
+    ResponseSample,
+    RestApiProbeConfig,
+    WorkspaceSystem,
 )
-from rootcause._public_types import ApiCatalog, ApiEndpoint, BackgroundJob, BackgroundJobCancellation, BindingVerification, RequestBinding, ResponseSample, RestApiProbeConfig, DatasetSearchItem, DatasetRecommendations, WorkspaceSystem, ConversationSearch, ConversationHistory, DocumentationMatch, DocumentationPage
+from rootcause._reading_types import (
+    AppendResult,
+    CreatedTables,
+    DetectedDocumentTables,
+    DetectedTables,
+    DocumentTables,
+    EntityTypesSuggestion,
+    ExtractionResult,
+    Finding,
+    PublicDocumentExtractionRequestBody,
+    ReadingApplied,
+    ReadingPatch,
+    ReadingPreview,
+    ReadingProposal,
+    ReadingView,
+    SchemaSuggestion,
+    TableToCreate,
+)
+from rootcause._recipe_contracts import (
+    BuilderAnchor,
+    BuilderSpec,
+    BuildResponse,
+    ContainerVersionSetting,
+    ContainerVersionSettingBody,
+    CreateChecked,
+    DatasetDocument,
+    Draft,
+    HoldersResponse,
+    JobStatus,
+    LinkSourcesResult,
+    OnStale,
+    Operation,
+    PlanResponse,
+    PrepareRowsResponse,
+    PrepOverride,
+    PreviewResponse,
+    PublicDatasetUpdate,
+    PublicRecipeSource,
+    QuickBuildResponse,
+    RecipeState,
+    SettingsPatchBody,
+    SliceResponse,
+    StaleCheck,
+    TableQueryResponse,
+    TableStateRecord,
+    TimeRange,
+    TraceResponse,
+    VersionPage,
+)
+from rootcause.connector_contracts import (
+    ConnectorBrowsePage,
+    ConnectorCredentialFlow,
+    ConnectorEstimate,
+    ConnectorHealth,
+    ConnectorMount,
+    ConnectorPreview,
+    ConnectorRegistered,
+    ConnectorRelation,
+    ConnectorRun,
+    ConnectorSelection,
+    ConnectorUnmounted,
+    MaterialiseMode,
+    MountedFileCopy,
+    MoveCommandResult,
+    OrderingColumnChoice,
+    PublicMoveCommand,
+    PublicShareCommand,
+    PublicShareResult,
+    SetOrderingColumnsResult,
+    SourceCatalogPage,
+    SourceCatalogView,
+    UnlinkCommandResult,
+    WriteMode,
+)
 from rootcause.errors import (
     InvalidArgumentError,
     MalformedResponseError,
     NotFoundInWorkspaceError,
     RootCauseError,
 )
-from rootcause.connector_contracts import (
-    ConnectorCredentialFlow, ConnectorRegistered,
-    ConnectorBrowsePage, ConnectorEstimate, ConnectorHealth, ConnectorMount, ConnectorPreview,
-    ConnectorRelation, ConnectorRun, ConnectorSelection, ConnectorUnmounted, MaterialiseMode,
-    MountedFileCopy, MoveCommandResult, PublicMoveCommand, OrderingColumnChoice, PublicShareCommand,
-    SetOrderingColumnsResult, PublicShareResult, UnlinkCommandResult, WriteMode, SourceCatalogPage, SourceCatalogView,
-)
 from rootcause.ontology import Ontology
-from rootcause.twin import Twin
 from rootcause.results import ScoreResult, SimulationResult
-from rootcause._recipe_contracts import (
-    BuildResponse, BuilderAnchor, BuilderSpec, ContainerVersionSetting, ContainerVersionSettingBody, CreateChecked,
-    DatasetDocument, Draft, HoldersResponse, PlanResponse, QuickBuildResponse, JobStatus, LinkSourcesResult, OnStale, Operation, PrepOverride, PrepareRowsResponse, PreviewResponse,
-    PublicDatasetUpdate, PublicRecipeSource, RecipeState, SettingsPatchBody,
-    SliceResponse, StaleCheck, TableQueryResponse, TableStateRecord, TimeRange, TraceResponse, VersionPage,
-)
+from rootcause.twin import Twin
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -186,8 +257,8 @@ class Source:
         Raises:
             RootCauseError: The source is inaccessible or has no stored reading.
 
-        Example:
-            view = ws.sources["Sales"].get_reading()
+        Examples:
+            >>> view = ws.sources["Sales"].get_reading()
         """
         return self._transport.request("GET", f"/api/v1/readings/{self.id}", params={
             "workspaceId": self._workspace_id,
@@ -207,8 +278,8 @@ class Source:
         Raises:
             RootCauseError: The source is inaccessible or the reading is invalid.
 
-        Example:
-            preview = source.preview_reading(source.get_reading()["state"])
+        Examples:
+            >>> preview = source.preview_reading(source.get_reading()["state"])
         """
         return self._transport.request("POST", f"/api/v1/readings/{self.id}/preview", json_body={
             "workspaceId": self._workspace_id, "overrides": overrides,
@@ -228,9 +299,9 @@ class Source:
         Raises:
             RootCauseError: Write access is missing, the revision changed or apply failed.
 
-        Example:
-            view = source.get_reading()
-            applied = source.apply_reading(view["state"], expected_revision=view["reading"]["revision"])
+        Examples:
+            >>> view = source.get_reading()
+            >>> applied = source.apply_reading(view["state"], expected_revision=view["reading"]["revision"])
         """
         return self._transport.request("POST", f"/api/v1/readings/{self.id}/apply", json_body={
             "workspaceId": self._workspace_id, "overrides": overrides, "expectedRevision": expected_revision,
@@ -251,8 +322,8 @@ class Source:
         Raises:
             RootCauseError: Access is refused, the revision changed or the file is invalid.
 
-        Example:
-            applied = source.redetect_reading("file-v2", expected_revision=3)
+        Examples:
+            >>> applied = source.redetect_reading("file-v2", expected_revision=3)
         """
         return self._transport.request("POST", f"/api/v1/readings/{self.id}/redetect", json_body={
             "workspaceId": self._workspace_id, "documentVersionId": document_version_id,
@@ -272,8 +343,8 @@ class Source:
         Raises:
             RootCauseError: The source is inaccessible or the file cannot be detected.
 
-        Example:
-            proposals = ws.sources["Workbook"].detect_tables()["readings"]
+        Examples:
+            >>> proposals = ws.sources["Workbook"].detect_tables()["readings"]
         """
         return self._transport.request("POST", "/api/v1/readings/detect", json_body={
             "workspaceId": self._workspace_id, "sourceId": self.id,
@@ -294,8 +365,8 @@ class Source:
         Raises:
             RootCauseError: The source is inaccessible or the proposal cannot be read.
 
-        Example:
-            sample = source.preview_table(source.detect_tables()["readings"][0])
+        Examples:
+            >>> sample = source.preview_table(source.detect_tables()["readings"][0])
         """
         return self._transport.request("POST", "/api/v1/readings/preview", json_body={
             "workspaceId": self._workspace_id, "sourceId": self.id, "proposal": proposal,
@@ -315,9 +386,9 @@ class Source:
         Raises:
             RootCauseError: Write access is missing or any selected table cannot be read.
 
-        Example:
-            proposal = source.detect_tables()["readings"][0]
-            result = source.create_tables([{"name": proposal["name"], "proposal": proposal}])
+        Examples:
+            >>> proposal = source.detect_tables()["readings"][0]
+            >>> result = source.create_tables([{"name": proposal["name"], "proposal": proposal}])
         """
         return self._transport.request("POST", "/api/v1/readings/tables", json_body={
             "workspaceId": self._workspace_id, "sourceId": self.id, "tables": tables,
@@ -327,17 +398,14 @@ class Source:
     def document_tables(self) -> DocumentTables:
         """List readable tables in this workspace created from this source's document.
 
-        Args:
-            None.
-
         Returns:
             Table ids, names and stored readings.
 
         Raises:
             RootCauseError: The source is inaccessible in this workspace.
 
-        Example:
-            tables = ws.sources["Workbook"].document_tables()["tables"]
+        Examples:
+            >>> tables = ws.sources["Workbook"].document_tables()["tables"]
         """
         return self._transport.request("GET", f"/api/v1/readings/documents/{self.id}", params={"workspaceId": self._workspace_id})
 
@@ -346,17 +414,14 @@ class Source:
 
         Only supported arithmetic is recomputed. No findings do not prove all formulas correct.
 
-        Args:
-            None.
-
         Returns:
             Distinct formula findings, with cell addresses, counts and coverage details.
 
         Raises:
             RootCauseError: The workbook is inaccessible or detection fails.
 
-        Example:
-            findings = ws.sources["Workbook"].inspect_workbook_formulas()
+        Examples:
+            >>> findings = ws.sources["Workbook"].inspect_workbook_formulas()
         """
         return self.detect_tables()["formulaFindings"]
 
@@ -432,13 +497,11 @@ class Dataset:
     def schema(self) -> "pd.DataFrame":
         """Read the recipe's computed output columns.
 
-        Args:
-            None.
         Returns:
             A DataFrame of schema entries with field names and types.
         Raises:
             RootCauseApiError: The dataset is inaccessible or its schema cannot be computed.
-        Example:
+        Examples:
             >>> ws.dataset("Orders").schema
         """
         import pandas as pd
@@ -478,13 +541,11 @@ class Dataset:
     def draft(self) -> Draft:
         """Explain the authored steps, overrides and derived preparation plan.
 
-        Args:
-            None.
         Returns:
             The current unbuilt definition and ontology revision.
         Raises:
             RootCauseApiError: The recipe is missing or access is refused.
-        Example:
+        Examples:
             >>> ws.dataset("Orders").draft()["plan"]
         """
         return cast(Draft, self._transport.request("GET", f"{self._recipe_path()}/draft"))
@@ -500,7 +561,7 @@ class Dataset:
             The changed recipe, without building a version.
         Raises:
             RootCauseApiError: The step is invalid, inaccessible or archived.
-        Example:
+        Examples:
             >>> ds.add_step({"id": "first", "sourceId": "orders", "config": {"type": "LIMIT", "n": 25}})
         """
         body: dict[str, Any] = {"step": step}
@@ -518,7 +579,7 @@ class Dataset:
             The refreshed dataset document, including its public id and name.
         Raises:
             RootCauseApiError: Validation or access refused the update.
-        Example:
+        Examples:
             >>> ds.update_definition({"name": "Clean orders"})
         """
         envelope = self._transport.request("PATCH", self._path(), json_body=changes)
@@ -535,7 +596,7 @@ class Dataset:
             A built version or a building response with jobId; inspect it with build_job.
         Raises:
             RootCauseApiError: Access, readiness or a recipe limit refused the build.
-        Example:
+        Examples:
             >>> result = ws.dataset("Orders").build()
         """
         body: dict[str, Any] = {"force": force}
@@ -552,7 +613,7 @@ class Dataset:
             Building, complete, cancelled or failed status and its coded problem.
         Raises:
             RootCauseApiError: The job is missing or inaccessible.
-        Example:
+        Examples:
             >>> ds.build_job(result["jobId"])
         """
         return cast(JobStatus, self._transport.request("GET", f"/api/v1/recipes/jobs/{job_id}"))
@@ -567,7 +628,7 @@ class Dataset:
             Versions and nextCursor when another page exists.
         Raises:
             RootCauseApiError: The recipe is missing or inaccessible.
-        Example:
+        Examples:
             >>> ds.versions(limit=10)["items"]
         """
         params = {key: value for key, value in {"cursor": cursor, "limit": limit}.items() if value is not None}
@@ -582,7 +643,7 @@ class Dataset:
             The complete frozen table state.
         Raises:
             RootCauseApiError: The version is missing or inaccessible.
-        Example:
+        Examples:
             >>> ds.version("version-id")["columns"]
         """
         return cast(TableStateRecord, self._transport.request("GET", f"/api/v1/recipes/versions/{version_id}"))
@@ -601,7 +662,7 @@ class Dataset:
             Rows, fingerprint and nextOffset when more rows remain.
         Raises:
             RootCauseApiError: Access or readiness refused the read.
-        Example:
+        Examples:
             >>> ds.read_rows("version-id", ["sales"], limit=50)["rows"]
         """
         body: dict[str, Any] = {"columns": columns or [], "offset": offset, "limit": limit}
@@ -624,7 +685,7 @@ class Dataset:
             Prepared rows, rejected rows with registry codes, and changed cells.
         Raises:
             RootCauseApiError: The fingerprint moved, or access or limits refused preparation.
-        Example:
+        Examples:
             >>> ds.prepare_rows("version-id", "fingerprint", [{"sales": 12}])
         """
         body: dict[str, Any] = {"rows": rows}
@@ -650,7 +711,7 @@ class Dataset:
             Before/after values, step reasons and the truncation indicator.
         Raises:
             RootCauseApiError: Access, readiness or limits refused the trace.
-        Example:
+        Examples:
             >>> ds.trace_cells("version-id", ["sales"])["changes"]
         """
         body: dict[str, Any] = {"columns": columns or [], "offset": offset, "limit": limit}
@@ -671,7 +732,7 @@ class Dataset:
             The recipe with the override recorded.
         Raises:
             RootCauseApiError: The override is invalid or the recipe cannot be changed.
-        Example:
+        Examples:
             >>> ds.set_prep_override("default:CLIP_OUTLIERS:price", False)
         """
         return cast(RecipeState, self._transport.request("PUT", f"{self._recipe_path()}/prep-overrides/{quote(key, safe='')}", json_body={"value": value}, headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
@@ -686,7 +747,7 @@ class Dataset:
             The changed recipe. Existing versions remain frozen.
         Raises:
             RootCauseApiError: The recipe is missing, inaccessible or archived.
-        Example:
+        Examples:
             >>> ds.clear_prep_override("default:CLIP_OUTLIERS:price")
         """
         return cast(RecipeState, self._transport.request("DELETE", f"{self._recipe_path()}/prep-overrides/{quote(key, safe='')}", headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
@@ -702,7 +763,7 @@ class Dataset:
             The changed recipe with its effective settings.
         Raises:
             RootCauseApiError: Settings are invalid or the recipe cannot be changed.
-        Example:
+        Examples:
             >>> ds.update_settings({"followMySources": True})
         """
         return cast(RecipeState, self._transport.request("PATCH", f"{self._recipe_path()}/settings", json_body=settings, headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
@@ -718,7 +779,7 @@ class Dataset:
             The reader's saved version setting.
         Raises:
             RootCauseApiError: The reader or version is invalid or inaccessible.
-        Example:
+        Examples:
             >>> ds.set_version_setting("reader-id", {"mode": "stayOn", "versionId": "v3"})
         """
         return cast(ContainerVersionSetting, self._transport.request("PUT", f"{self._recipe_path()}/containers/{container_id}/version-setting", json_body=mode, headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
@@ -732,7 +793,7 @@ class Dataset:
             Holders and their retention reasons.
         Raises:
             RootCauseApiError: The version is missing or inaccessible.
-        Example:
+        Examples:
             >>> ds.holders("version-id")["holders"]
         """
         return cast(HoldersResponse, self._transport.request("GET", f"/api/v1/recipes/versions/{version_id}/holders"))
@@ -746,7 +807,7 @@ class Dataset:
             Freshness state, reasons and current input information.
         Raises:
             RootCauseApiError: The version is missing or inaccessible.
-        Example:
+        Examples:
             >>> ds.check_stale("version-id")
         """
         return cast(StaleCheck, self._transport.request("POST", f"/api/v1/recipes/versions/{version_id}/stale", headers={"Idempotency-Key": str(uuid4())}))
@@ -761,7 +822,7 @@ class Dataset:
             Step outputs and diagnostics over the sampled inputs.
         Raises:
             RootCauseApiError: Access, readiness or validation refused the preview.
-        Example:
+        Examples:
             >>> ds.preview(sample_rows=50, row_limit=10)
         """
         return cast(PreviewResponse, self._transport.request("POST", f"{self._recipe_path()}/preview", json_body={"sampleRows": sample_rows, "rowLimit": row_limit}))
@@ -775,7 +836,7 @@ class Dataset:
             The archived recipe state.
         Raises:
             RootCauseApiError: The recipe is missing or inaccessible.
-        Example:
+        Examples:
             >>> ds.archive()
         """
         return cast(RecipeState, self._transport.request("POST", f"{self._recipe_path()}/archive", headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
@@ -789,7 +850,7 @@ class Dataset:
             The restored recipe state.
         Raises:
             RootCauseApiError: The recipe is missing or inaccessible.
-        Example:
+        Examples:
             >>> ds.restore()
         """
         return cast(RecipeState, self._transport.request("POST", f"{self._recipe_path()}/restore", headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
@@ -804,7 +865,7 @@ class Dataset:
             The holders retaining this version.
         Raises:
             RootCauseApiError: Access, readiness or storage limits refused the change.
-        Example:
+        Examples:
             >>> ds.keep_materialised("version-id")
         """
         return cast(HoldersResponse, self._transport.request("PUT", f"/api/v1/recipes/versions/{version_id}/keep-materialised", headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
@@ -819,7 +880,7 @@ class Dataset:
             The remaining holders of this version.
         Raises:
             RootCauseApiError: The version is missing or inaccessible.
-        Example:
+        Examples:
             >>> ds.stop_keeping_materialised("version-id")
         """
         return cast(HoldersResponse, self._transport.request("DELETE", f"/api/v1/recipes/versions/{version_id}/keep-materialised", headers={"Idempotency-Key": idempotency_key or str(uuid4())}))
@@ -833,7 +894,7 @@ class Dataset:
             Its followLatest or stayOn setting and pinned version when present.
         Raises:
             RootCauseApiError: The reader is missing or inaccessible.
-        Example:
+        Examples:
             >>> ds.version_setting("reader-id")
         """
         return cast(ContainerVersionSetting, self._transport.request("GET", f"{self._recipe_path()}/containers/{container_id}/version-setting"))
@@ -870,9 +931,6 @@ class Connector:
     def api_catalog(self) -> ApiCatalog | None:
         """Read the saved REST endpoint catalog without making an external request.
 
-        Args:
-            None. This handle identifies the connector.
-
         Returns:
             The catalog and its typed endpoint entries, or None when none is
             stored. Authentication scheme metadata may be included; credential
@@ -882,7 +940,7 @@ class Connector:
             RootCauseApiError: The connector is inaccessible. Requires
                 `connectors:read` on this connector.
 
-        Example:
+        Examples:
             ```python
             catalog = connector.api_catalog()
             if catalog:
@@ -910,7 +968,7 @@ class Connector:
             RootCauseApiError: The connector is inaccessible or the probe fails.
                 Requires `connectors:write`; credentials remain in the broker.
 
-        Example:
+        Examples:
             ```python
             sample = connector.test_endpoint({"type": "REST API", "path": "/items"})
             print(sample["candidates"])
@@ -933,7 +991,7 @@ class Connector:
         Raises:
             RootCauseApiError: Access or the connector operation is refused.
 
-        Example:
+        Examples:
             ```python
             binding = connector.propose_request_binding(endpoint)
             if binding:
@@ -958,7 +1016,7 @@ class Connector:
             RootCauseApiError: The connector or its upstream API refuses the
                 probe. Requires `connectors:write` and host confirmation.
 
-        Example:
+        Examples:
             ```python
             receipt = connector.verify_request_binding(endpoint, binding)
             print(receipt["ok"], receipt["checks"])
@@ -970,9 +1028,6 @@ class Connector:
     def credential_flow(self) -> ConnectorCredentialFlow:
         """Get the connector's existing secure sign-in form.
 
-        Args:
-            None.
-
         Returns:
             A platform-relative URL for the user to open while signed in. This call
             stores nothing and returns no credential value or invented reference.
@@ -980,7 +1035,7 @@ class Connector:
         Raises:
             RootCauseError: The caller cannot edit this connector.
 
-        Example:
+        Examples:
             >>> flow = ws.connectors["Metrics"].credential_flow()
             >>> flow["url"]
             '/organisation-id/connectors/connector-id'
@@ -991,16 +1046,13 @@ class Connector:
     def test(self) -> ConnectorHealth:
         """Check the saved sign-in without exposing credentials.
 
-        Args:
-            None.
-
         Returns:
             Connection health, including a coded error when sign-in needs attention.
 
         Raises:
             RootCauseError: Access is refused or the platform cannot perform the check.
 
-        Example:
+        Examples:
             >>> ws.connectors["Warehouse"].test()["state"]
             'ready'
         """
@@ -1021,7 +1073,7 @@ class Connector:
         Raises:
             RootCauseError: Access, sign-in, the path or the page size is refused.
 
-        Example:
+        Examples:
             >>> page = ws.connectors["Warehouse"].browse(["sales"])
             >>> page["entries"][0]["name"]
             'orders'
@@ -1044,7 +1096,7 @@ class Connector:
         Raises:
             RootCauseError: The relation cannot be read by this caller.
 
-        Example:
+        Examples:
             >>> relation = ws.connectors["Warehouse"].describe(["sales", "orders"])
         """
         envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/describe", json_body={"at": at})
@@ -1063,7 +1115,7 @@ class Connector:
         Raises:
             RootCauseError: Access or the selection is refused.
 
-        Example:
+        Examples:
             >>> preview = ws.connectors["Lake"].preview({"type": "S3", "path": "sales.csv"})
         """
         envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/preview", json_body={"selection": selection, "limit": limit})
@@ -1082,7 +1134,7 @@ class Connector:
         Raises:
             RootCauseError: Access or the scope is refused.
 
-        Example:
+        Examples:
             >>> cost = ws.connectors["Warehouse"].estimate(include=[["sales"]])
         """
         envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/estimate", json_body={"include": include or [], "exclude": exclude or []})
@@ -1102,7 +1154,7 @@ class Connector:
         Raises:
             RootCauseError: Connector or workspace write access, or the scope, is refused.
 
-        Example:
+        Examples:
             >>> mount = ws.connectors["Warehouse"].mount(command_id="sales-mount-1", include=[["sales"]])
         """
         envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/mount", json_body={"workspaceId": self._workspace_id, "commandId": command_id, "include": include or [], "exclude": exclude or []})
@@ -1125,7 +1177,7 @@ class Connector:
             RootCauseError: Access or delete scope is missing, or dependent data
                 or trained twins prevent removing the mount.
 
-        Example:
+        Examples:
             >>> result = ws.connectors["Warehouse"].unmount(command_id="sales-unmount-1")
         """
         envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/unmount", json_body={"workspaceId": self._workspace_id, "commandId": command_id})
@@ -1145,7 +1197,7 @@ class Connector:
         Raises:
             RootCauseError: Access, the table binding or the schema change is refused.
 
-        Example:
+        Examples:
             >>> run = ws.connectors["Warehouse"].sync("table-id", command_id="sales-sync-1")
         """
         envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/sync", json_body={"tableId": table_id, "commandId": command_id, "acceptSchemaChange": accept_schema_change})
@@ -1171,7 +1223,7 @@ class Connector:
         Raises:
             RootCauseError: Access, the selection or the requested mode is refused.
 
-        Example:
+        Examples:
             >>> run = ws.connectors["Lake"].materialise({"type": "S3", "path": "sales.csv"}, name="Sales", command_id="sales-store-1")
         """
         body: dict[str, Any] = {"workspaceId": self._workspace_id, "commandId": command_id, "selection": selection, "mode": mode}
@@ -1193,7 +1245,7 @@ class Connector:
         Raises:
             RootCauseError: Access is refused or the table is not this connector's mounted file.
 
-        Example:
+        Examples:
             >>> copy = ws.connectors["Lake"].copy("file-table-id", command_id="sales-copy-1")
         """
         envelope = self._transport.request("POST", f"/api/v1/connectors/{self.id}/copies", json_body={"tableId": table_id, "commandId": command_id})
@@ -1211,7 +1263,7 @@ class Connector:
         Raises:
             RootCauseError: Access is refused or the mounted file does not exist.
 
-        Example:
+        Examples:
             >>> state = ws.connectors["Lake"].copy_state("file-table-id")["copy"]["state"]
         """
         table_path = quote(table_id, safe="")
@@ -1519,8 +1571,8 @@ class Workspace:
         Raises:
             RootCauseError: Any document is inaccessible or detection fails.
 
-        Example:
-            detected = ws.detect_document_tables(["invoice-document"])
+        Examples:
+            >>> detected = ws.detect_document_tables(["invoice-document"])
         """
         return self._transport.request("POST", f"/api/v1/workspaces/{self.id}/document-extractions/detect-tables", json_body={"sourceIds": source_ids})
 
@@ -1536,8 +1588,8 @@ class Workspace:
         Raises:
             RootCauseError: A document is inaccessible, suggestion fails or its bound expires.
 
-        Example:
-            schema = ws.suggest_document_schema(["invoice-document"])
+        Examples:
+            >>> schema = ws.suggest_document_schema(["invoice-document"])
         """
         return self._transport.request("POST", f"/api/v1/workspaces/{self.id}/document-extractions/suggest-schema", json_body={"sourceIds": source_ids})
 
@@ -1553,8 +1605,8 @@ class Workspace:
         Raises:
             RootCauseError: A document is inaccessible, suggestion fails or its bound expires.
 
-        Example:
-            types = ws.suggest_document_entity_types(["contract-document"])
+        Examples:
+            >>> types = ws.suggest_document_entity_types(["contract-document"])
         """
         return self._transport.request("POST", f"/api/v1/workspaces/{self.id}/document-extractions/suggest-entity-types", json_body={"sourceIds": source_ids})
 
@@ -1572,8 +1624,8 @@ class Workspace:
         Raises:
             RootCauseError: Access is refused or the extraction settings are invalid.
 
-        Example:
-            sample = ws.preview_document_extraction({"datasetIds": ["doc"], "extractionMode": "auto_tables"})
+        Examples:
+            >>> sample = ws.preview_document_extraction({"datasetIds": ["doc"], "extractionMode": "auto_tables"})
         """
         return self._transport.request("POST", f"/api/v1/workspaces/{self.id}/document-extractions/preview", json_body=request)
 
@@ -1591,8 +1643,8 @@ class Workspace:
         Raises:
             RootCauseError: Write access is missing or the extraction settings are invalid.
 
-        Example:
-            run = ws.documents_to_dataset({"datasetIds": ["doc"], "extractionMode": "auto_tables"})
+        Examples:
+            >>> run = ws.documents_to_dataset({"datasetIds": ["doc"], "extractionMode": "auto_tables"})
         """
         return self._transport.request("POST", f"/api/v1/workspaces/{self.id}/document-extractions/extract", json_body=request)
 
@@ -1609,8 +1661,8 @@ class Workspace:
         Raises:
             RootCauseError: A target or document is inaccessible, or no saved recipe exists.
 
-        Example:
-            appended = ws.append_documents_to_extraction("fees-table", ["new-contract"])
+        Examples:
+            >>> appended = ws.append_documents_to_extraction("fees-table", ["new-contract"])
         """
         return self._transport.request("POST", f"/api/v1/workspaces/{self.id}/document-extractions/append", json_body={"targetId": target_id, "documentIds": document_ids})
 
@@ -1655,7 +1707,7 @@ class Workspace:
         Raises:
             RootCauseError: Access is refused or the name or type is invalid.
 
-        Example:
+        Examples:
             >>> connector = ws.add_connector("Warehouse", "PostgreSQL")
             >>> form = connector.credential_flow()
         """
@@ -1681,7 +1733,7 @@ class Workspace:
         Raises:
             RootCauseError: Access is refused or a filter or cursor is invalid.
 
-        Example:
+        Examples:
             >>> page = ws.browse_sources(view="organisation", search="warehouse")
             >>> names = [entry["name"] for entry in page["entries"]]
         """
@@ -1706,7 +1758,7 @@ class Workspace:
         Raises:
             RootCauseError: Access is refused or the catalogue cannot be registered.
 
-        Example:
+        Examples:
             >>> connector = ws.register_connector(spec_url="https://api.example.com/openapi.json", name="Metrics")
             >>> flow = connector.credential_flow()
         """
@@ -1731,7 +1783,7 @@ class Workspace:
             RootCauseError: Access is refused, a link is outside the named workspace,
                 or the name or destination is invalid.
 
-        Example:
+        Examples:
             >>> moved = ws.move_source({"action": "move", "workspaceId": ws.id,
             ...                         "linkId": "sales-link", "parentId": "reports-folder"})
         """
@@ -1750,7 +1802,7 @@ class Workspace:
         Raises:
             RootCauseError: Access is refused or another workspace asset still reads a source.
 
-        Example:
+        Examples:
             >>> removed = ws.unlink_sources(["sales-table"])
         """
         envelope = self._transport.request("POST", "/api/v1/sources/commands/unlink", json_body={"workspaceId": self.id, "sourceIds": source_ids})
@@ -1768,7 +1820,7 @@ class Workspace:
         Raises:
             RootCauseError: The caller lacks full access or the source is absent.
 
-        Example:
+        Examples:
             >>> current = ws.source_grants("sales-table")
             >>> grants = list(current["accessRights"])
         """
@@ -1788,7 +1840,7 @@ class Workspace:
         Raises:
             RootCauseError: The caller lacks full access, or a grant is invalid.
 
-        Example:
+        Examples:
             >>> shared = ws.share_source({"targetId": "sales-table", "accessRights": []})
         """
         envelope = self._transport.request("POST", "/api/v1/sources/commands/share", json_body=request)
@@ -1806,7 +1858,7 @@ class Workspace:
         Raises:
             RootCauseError: The caller cannot write one of the tables or the request is invalid.
 
-        Example:
+        Examples:
             >>> ordered = ws.set_ordering_columns([{"tableId": "sales-table", "column": "order_id"}])
         """
         envelope = self._transport.request("POST", "/api/v1/sources/commands/ordering-columns", json_body={"columns": columns})
@@ -1824,9 +1876,6 @@ class Workspace:
     def list_twins(self) -> list[Twin]:
         """List every digital twin in this workspace, following public API pages.
 
-        Args:
-            None.
-
         Returns:
             Twin handles in the server's order.
 
@@ -1834,7 +1883,7 @@ class Workspace:
             RootCauseApiError: Access is denied or the public API refuses a page.
             MalformedResponseError: The server repeats a pagination cursor.
 
-        Example:
+        Examples:
             ```python
             for twin in ws.list_twins():
                 print(twin.name, twin.kind)
@@ -1860,7 +1909,7 @@ class Workspace:
             RootCauseApiError: A filter is invalid or the workspace is inaccessible.
             MalformedResponseError: Pagination does not advance.
 
-        Example:
+        Examples:
             ```python
             for run in ws.list_simulations(twin_id=twin.id, status="completed"):
                 print(run.run_id, run.run["status"])
@@ -1887,7 +1936,7 @@ class Workspace:
             RootCauseApiError: On reading the handle, the run is absent, unfinished,
                 inaccessible or has no scoring results.
 
-        Example:
+        Examples:
             ```python
             scored = ws.scored_rows("run-id")
             print(scored.digest)
@@ -1908,7 +1957,7 @@ class Workspace:
         Raises:
             RootCauseApiError: The run is absent or inaccessible.
 
-        Example:
+        Examples:
             ```python
             result = ws.simulation("run-id")
             print(result.run["status"])
@@ -1931,7 +1980,7 @@ class Workspace:
             Rows, columns, input-version receipts and an optional nextOffset.
         Raises:
             RootCauseApiError: SQL, table access or execution limits refused the query.
-        Example:
+        Examples:
             >>> ws.query_sql('SELECT COUNT(*) AS n FROM "orders"', ["orders"])
         """
         body: dict[str, Any] = {"sql": sql, "tableIds": table_ids, "limit": limit}
@@ -1949,7 +1998,7 @@ class Workspace:
             Counts of new and existing links, and adoptionFailed if ontology adoption failed.
         Raises:
             RootCauseApiError: A source is unreadable or the workspace is not writable.
-        Example:
+        Examples:
             >>> ws.link_sources(["source-id"])
         """
         body: dict[str, Any] = {"sourceIds": source_ids}
@@ -1969,7 +2018,7 @@ class Workspace:
             The checked definition and warnings about reading it live.
         Raises:
             RootCauseApiError: An input is inaccessible or the definition is invalid.
-        Example:
+        Examples:
             >>> ws.check_dataset("First orders", [{"id": "orders", "type": "DATASET", "conceptIds": []}], [])
         """
         return cast(CreateChecked, self._transport.request("POST", "/api/v1/recipes/check", json_body={"workspaceId": self.id, "name": name, "sources": sources, "operations": operations}))
@@ -1987,7 +2036,7 @@ class Workspace:
             The saved dataset document, including its public id and name.
         Raises:
             RootCauseApiError: Access or validation refused the creation.
-        Example:
+        Examples:
             >>> saved = ws.create_dataset("First orders", [{"id": "orders", "type": "DATASET", "conceptIds": []}], [{"id": "first", "sourceId": "orders", "config": {"type": "LIMIT", "n": 25}}])
         """
         envelope = self._transport.request("POST", f"/api/v1/workspaces/{self.id}/datasets", json_body={"name": name, "sources": sources, "operations": operations}, headers={"Idempotency-Key": idempotency_key or str(uuid4())})
@@ -2028,7 +2077,7 @@ class Workspace:
             RootCauseApiError: An outcome does not resolve or the platform
                 refuses the read.
 
-        Example:
+        Examples:
             >>> ws.plan_dataset(["Sales"])["anchorOptions"]
             >>> plan = ws.plan_dataset(["Sales"], anchors=[{"conceptId": "Date", "grain": "week"}, "Store"])
         """
@@ -2057,7 +2106,7 @@ class Workspace:
             RootCauseApiError: The plan has a problem (its code and fix are in
                 the error), or the save was refused.
 
-        Example:
+        Examples:
             >>> built = ws.create_dataset_from_plan("Sales by store and week", plan)
             >>> ws.dataset(built["datasetId"])
         """
@@ -2080,7 +2129,7 @@ class Workspace:
         Raises:
             RootCauseApiError: The platform refuses the read or is unavailable.
 
-        Example:
+        Examples:
             >>> ws.search_datasets("orders")
         """
         return cast(list[DatasetSearchItem], self._transport.request("GET", f"/api/v1/workspaces/{self.id}/datasets/search", params={"query": query, "limit": limit})["data"])
@@ -2088,16 +2137,13 @@ class Workspace:
     def recommended_views(self) -> DatasetRecommendations:
         """Find sources that can be joined or stacked.
 
-        Args:
-            None.
-
         Returns:
             Ontology recommendations; this does not create a dataset.
 
         Raises:
             RootCauseApiError: The platform refuses the read or is unavailable.
 
-        Example:
+        Examples:
             >>> ws.recommended_views()["recommendedViews"]
         """
         return cast(DatasetRecommendations, self._transport.request("GET", f"/api/v1/workspaces/{self.id}/datasets/recommended")["data"])
@@ -2105,16 +2151,13 @@ class Workspace:
     def describe_system(self) -> WorkspaceSystem:
         """Describe the published application graph in this workspace.
 
-        Args:
-            None.
-
         Returns:
             Applications, their dependencies and any cycles.
 
         Raises:
             RootCauseApiError: The platform refuses the read or is unavailable.
 
-        Example:
+        Examples:
             >>> ws.describe_system()["nodes"]
         """
         return cast(WorkspaceSystem, self._transport.request("GET", f"/api/v1/workspaces/{self.id}/system"))
@@ -2133,7 +2176,7 @@ class Workspace:
         Raises:
             RootCauseApiError: The platform refuses the read or is unavailable.
 
-        Example:
+        Examples:
             >>> ws.search_conversations("revenue forecast")
         """
         params = {"query": query, "limit": limit}
@@ -2153,7 +2196,7 @@ class Workspace:
         Raises:
             RootCauseApiError: The platform refuses the read or is unavailable.
 
-        Example:
+        Examples:
             >>> ws.conversation("session-id")["messages"]
         """
         return cast(ConversationHistory, self._transport.request("GET", f"/api/v1/workspaces/{self.id}/conversations/{session_id}"))
@@ -2171,7 +2214,7 @@ class Workspace:
         Raises:
             RootCauseApiError: Access is refused or the service is unavailable.
 
-        Example:
+        Examples:
             >>> ws.search_docs("causal discovery")
         """
         return cast(list[DocumentationMatch], self._transport.request("GET", f"/api/v1/workspaces/{self.id}/documentation/search", params={"query": query, "limit": limit})["data"])
@@ -2189,7 +2232,7 @@ class Workspace:
         Raises:
             RootCauseApiError: Access is refused or the service is unavailable.
 
-        Example:
+        Examples:
             >>> ws.documentation_page("page-id")["markdown"]
         """
         return cast(DocumentationPage, self._transport.request("GET", f"/api/v1/workspaces/{self.id}/documentation/{page_id}"))
@@ -2209,7 +2252,7 @@ class Workspace:
         Raises:
             RootCauseApiError: The credential cannot read this workspace's jobs.
 
-        Example:
+        Examples:
             ```python
             for run in ws.background_runs(active_only=True):
                 print(run["id"], run["status"])
@@ -2232,7 +2275,7 @@ class Workspace:
         Raises:
             RootCauseApiError: The job is missing or outside this workspace.
 
-        Example:
+        Examples:
             ```python
             print(ws.background_run("run-id")["status"])
             ```
@@ -2254,7 +2297,7 @@ class Workspace:
             JobTimeoutError: The wait expired; the job keeps running.
             RootCauseApiError: Reading the job was refused.
 
-        Example:
+        Examples:
             ```python
             run = ws.wait_for_background_run("run-id", timeout=600)
             print(run["status"], run.get("result"))
@@ -2278,7 +2321,7 @@ class Workspace:
             RootCauseApiError: Cancellation is forbidden, unsupported, or the
                 job already ended. Requires the `jobs:cancel` scope.
 
-        Example:
+        Examples:
             ```python
             ws.cancel_background_run("run-id")
             print(ws.wait_for_background_run("run-id")["status"])

@@ -8,7 +8,6 @@ import argparse
 import json
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -80,7 +79,7 @@ def generate(spec: dict) -> tuple[str, str]:
     reached.add("Operation")
     emitted = {}
     while reached - emitted.keys():
-        name = sorted(reached - emitted.keys())[0]
+        name = min(reached - emitted.keys())
         schema = schemas[name]
         properties, required = fields(schema)
         if properties:

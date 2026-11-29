@@ -8,6 +8,7 @@ picture, apps only mount over results that already exist (or free reads like
 the causal graph).
 """
 
+import logging
 import os
 from collections.abc import Callable
 from typing import Any
@@ -45,6 +46,7 @@ def show(obj: Any, mount: Callable[[], Any]) -> None:
             display(mount())
             return
         except Exception:
-            pass
+            # The display contract is never to raise, so the app's failure is logged and the static view shown.
+            logging.getLogger(__name__).debug("Could not mount the app; showing the static view", exc_info=True)
     html = getattr(obj, "_repr_html_", None)
     display(HTML(html()) if callable(html) else repr(obj))

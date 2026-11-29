@@ -267,7 +267,7 @@ def render_module(module: griffe.Module, heading: str, blurb: str, top_level: bo
         if isinstance(member, griffe.Alias):
             try:
                 member = member.final_target
-            except Exception:
+            except (griffe.AliasResolutionError, griffe.CyclicAliasError):
                 continue
         if isinstance(member, griffe.Function):
             lines += render_function(member, "rc." if top_level else "", 2)

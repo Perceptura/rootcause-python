@@ -84,11 +84,10 @@ lint:
   image: $PYTHON_IMAGE
   script:
     - pip install ruff
-    - ruff check rootcause tests
-  # Eight findings left, all judgement calls rather than mechanical: two blind
-  # excepts and a try/except/pass in the display fallbacks, two mutable class
-  # defaults, a startswith pair, and two test smells. Non-gating until they are
-  # decided one way or the other.
+    - ruff check rootcause tests scripts
+  # No findings. The generated modules are excluded in
+  # pyproject.toml ([tool.ruff]) and fixed through their generators in scripts/,
+  # which this job lints.
   allow_failure: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"

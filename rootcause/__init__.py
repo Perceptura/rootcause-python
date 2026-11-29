@@ -25,9 +25,14 @@ raises an httpx, pyarrow or KeyError traceback of its own.
 from typing import TYPE_CHECKING, Any, cast
 
 from rootcause import direct as _direct
-from rootcause._public_types import UsageQuery, UsageReport, RestApiProbeConfig, ResponseSample
 from rootcause._display import auto_apps
 from rootcause._http import Transport, resolve_transport
+from rootcause._public_types import (
+    ResponseSample,
+    RestApiProbeConfig,
+    UsageQuery,
+    UsageReport,
+)
 from rootcause.ask import ask, fields, set_ask_handler
 from rootcause.errors import (
     AnchorSqlError,
@@ -82,10 +87,11 @@ if TYPE_CHECKING:
 # distribution's metadata is the one source of truth. Source checkouts that
 # were never built report 0.0.0-dev rather than inventing a number.
 try:
+    from importlib.metadata import PackageNotFoundError
     from importlib.metadata import version as _dist_version
 
     __version__ = _dist_version("rootcause-sdk")
-except Exception:
+except PackageNotFoundError:
     __version__ = "0.0.0-dev"
 
 _session: dict[str, Transport | None] = {"transport": None}
@@ -164,7 +170,7 @@ def test_endpoint(base_url: str, config: RestApiProbeConfig) -> ResponseSample:
         RootCauseApiError: Access, the origin policy or the upstream API refuses
             the probe. Requires connectors:write and sandbox confirmation.
 
-    Example:
+    Examples:
         >>> rc.test_endpoint("https://api.example.com", {"type": "REST API", "path": "/items"})
     """
     _validate_probe(config)
@@ -175,9 +181,10 @@ def test_endpoint(base_url: str, config: RestApiProbeConfig) -> ResponseSample:
 def usage(query: UsageQuery) -> UsageReport:
     """Read organisation usage, cost, security or reliability.
 
+    Requires organisation settings read access and an organisation credential.
+
     Args:
         query: Typed report selection and filters. windowDays is 1 to 90.
-        Requires organisation settings read access and an organisation credential.
 
     Returns:
         The selected report, discriminated by its mode field.
@@ -185,7 +192,7 @@ def usage(query: UsageQuery) -> UsageReport:
     Raises:
         RootCauseApiError: Access is refused or the service is unavailable.
 
-    Example:
+    Examples:
         >>> rc.usage({"mode": "totals", "windowDays": 7})
     """
     return cast(UsageReport, _transport().request("POST", "/api/v1/usage/query", json_body=query, max_attempts=1))
@@ -321,8 +328,6 @@ def render_widget(widget: dict[str, Any], theme: str = "light") -> str:
 
 
 __all__ = [
-    "test_endpoint",
-    "usage",
     "AnchorSqlError",
     "AnchorSqlResult",
     "AskDeclined",
@@ -374,6 +379,8 @@ __all__ = [
     "set",
     "set_ask_handler",
     "target",
+    "test_endpoint",
+    "usage",
     "whoami",
     "workspace",
     "workspaces",

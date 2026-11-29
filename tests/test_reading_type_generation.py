@@ -14,7 +14,7 @@ def test_reserved_fields_and_defaults_generate_valid_typed_dicts():
     result = module.generate(schema)
     ast.parse(result)
     namespace = {}
-    exec(result, namespace)
+    exec(result, namespace)  # noqa: S102 - runs the generated module
     assert namespace["Column"].__required_keys__ == {"from"}
     assert namespace["Column"].__optional_keys__ == {"trim"}
 
@@ -52,7 +52,7 @@ def test_public_request_body_omits_path_fields_without_changing_the_response():
     original = deepcopy(schema)
     result = module.generate(schema)
     namespace = {}
-    exec(result, namespace)
+    exec(result, namespace)  # noqa: S102 - runs the generated module
     assert namespace["ExtractionRequestBody"].__required_keys__ == {"datasetIds"}
     assert namespace["ExtractionRequestBody"].__optional_keys__ == {"preview"}
     assert namespace["ExtractionRequest"].__required_keys__ == {"wsId", "datasetIds"}
