@@ -71,6 +71,11 @@ EXCLUDED = {
         f"{cls}.summary": "the existing summary endpoint has no published operation"
         for cls in ("SimulationResult", "ForecastResult", "PredictionResult")
     },
+    # No published operation serves these (30 Nov 2026): the app graph went with the tool agent, and the
+    # connector copies' operations were removed until their server half exists.
+    "Workspace.describe_system": "no published operation",
+    "Connector.copy": "no published operation",
+    "Connector.copy_state": "no published operation",
 }
 
 # Each admitted write names its published operation; confirmation belongs to the host.
