@@ -766,59 +766,6 @@
           "long_running": false,
           "sandbox_return": "value"
         },
-        "copy": {
-          "params": [
-            {
-              "name": "table_id",
-              "type": "str",
-              "default": null,
-              "kind": "positional_or_keyword",
-              "asset_id": true,
-              "egress": false
-            },
-            {
-              "name": "command_id",
-              "type": "str",
-              "default": null,
-              "kind": "keyword_only",
-              "asset_id": true,
-              "egress": false
-            }
-          ],
-          "returns": "MountedFileCopy",
-          "routes": [
-            [
-              "POST",
-              "/connectors/{connector_id}/copies"
-            ]
-          ],
-          "mutates": true,
-          "long_running": false,
-          "sandbox_return": "value",
-          "permission": "heavy"
-        },
-        "copy_state": {
-          "params": [
-            {
-              "name": "table_id",
-              "type": "str",
-              "default": null,
-              "kind": "positional_or_keyword",
-              "asset_id": true,
-              "egress": false
-            }
-          ],
-          "returns": "MountedFileCopy",
-          "routes": [
-            [
-              "GET",
-              "/connectors/{connector_id}/copies/{table_path}"
-            ]
-          ],
-          "mutates": false,
-          "long_running": false,
-          "sandbox_return": "value"
-        },
         "credential_flow": {
           "params": [],
           "returns": "ConnectorCredentialFlow",
@@ -6901,19 +6848,6 @@
           "long_running": false,
           "sandbox_return": "handle"
         },
-        "describe_system": {
-          "params": [],
-          "returns": "WorkspaceSystem",
-          "routes": [
-            [
-              "GET",
-              "/workspaces/{workspace_id}/system"
-            ]
-          ],
-          "mutates": false,
-          "long_running": false,
-          "sandbox_return": "value"
-        },
         "detect_document_tables": {
           "params": [
             {
@@ -7727,6 +7661,8 @@
   "excluded": {
     "Concept.override": "writes are excluded unless named with a published operation and a confirmation reason",
     "Concept.revert": "writes are excluded unless named with a published operation and a confirmation reason",
+    "Connector.copy": "no published operation",
+    "Connector.copy_state": "no published operation",
     "Connector.create_direct_query_source": "writes are excluded unless named with a published operation and a confirmation reason",
     "Connector.direct_query_table": "writes are excluded unless named with a published operation and a confirmation reason",
     "Connector.import_query": "writes are excluded unless named with a published operation and a confirmation reason",
@@ -7758,6 +7694,7 @@
     "Twin.studio": "a notebook view",
     "Twin.update": "writes are excluded unless named with a published operation and a confirmation reason",
     "Workspace.add_connector": "connector credentials belong in the secure credential flow; scripts use register_connector or an existing connector",
+    "Workspace.describe_system": "no published operation",
     "Workspace.upload": "takes a DataFrame, which a script cannot build",
     "_Collection.__iter__": "lists every asset of its kind; a script names the assets it uses",
     "_Collection.__len__": "lists every asset of its kind; a script names the assets it uses",
@@ -7780,7 +7717,6 @@
     "Connector.unmount": "ConnectorOperations.unmount removes the workspace's mount, deleting unused relation sources, after confirmation",
     "Connector.sync": "ConnectorOperations.sync starts a resync of a connector table after confirmation",
     "Connector.materialise": "ConnectorOperations.materialise stores or updates a selection as a table after confirmation",
-    "Connector.copy": "ConnectorOperations.copy copies a mounted file into RootCause after confirmation",
     "Connector.credential_flow": "ConnectorSetupOperations.credentialFlow opens the secure sign-in form after confirmation; it carries no secret",
     "Workspace.register_connector": "ConnectorSetupOperations.register registers a REST API connector without credentials after confirmation",
     "Workspace.move_source": "SourceCommandOperations.move moves a link, creates or renames a folder, or renames a source after confirmation",

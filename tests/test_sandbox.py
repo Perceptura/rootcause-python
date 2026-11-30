@@ -143,7 +143,7 @@ def test_heavy_and_destructive_writes_are_the_code_mode_spec_table(surface):
                 classed[method["permission"]].add(f"{class_name}.{name}")
     assert classed["heavy"] == {
         "Twin.train", "Graph.train", "Twin.retrain", "Twin.discover", "Dataset.build",
-        "Connector.materialise", "Connector.copy", "Connector.sync", "Twin.score", "Twin.score_prediction",
+        "Connector.materialise", "Connector.sync", "Twin.score", "Twin.score_prediction",
         "Workspace.documents_to_dataset", "Workspace.append_documents_to_extraction", "Ontology.enrich_location",
     }
     assert classed["destructive"] == {"Twin.delete", "Group.delete", "Connector.unmount"}

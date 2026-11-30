@@ -21,7 +21,7 @@ def test_discovery_surface_has_real_routes_and_write_gates():
     for name in ("usage",):
         assert surface["functions"][name]["routes"]
         assert surface["functions"][name]["mutates"] is False
-    for name in ("search_datasets", "recommended_views", "describe_system", "search_conversations", "conversation", "search_docs", "documentation_page"):
+    for name in ("search_datasets", "recommended_views", "search_conversations", "conversation", "search_docs", "documentation_page"):
         assert surface["classes"]["Workspace"]["methods"][name]["routes"]
     for name in ("test_endpoint", "propose_request_binding", "verify_request_binding"):
         assert surface["classes"]["Connector"]["methods"][name]["mutates"] is True

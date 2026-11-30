@@ -64,10 +64,10 @@ def test_move_supports_every_published_source_action(api, transport, command):
 def test_sandbox_exposes_connector_writes_for_confirmation_and_reads_as_values():
     surface = json.loads(files("rootcause.sandbox").joinpath("surface.json").read_text())
     methods = surface["classes"]["Connector"]["methods"]
-    for name in ["mount", "unmount", "sync", "materialise", "copy"]:
+    for name in ["mount", "unmount", "sync", "materialise"]:
         assert methods[name]["mutates"] is True
         assert methods[name]["routes"]
-    for name in ["browse", "estimate", "describe", "copy_state"]:
+    for name in ["browse", "estimate", "describe"]:
         assert methods[name]["mutates"] is False
         assert methods[name]["sandbox_return"] == "value"
 
