@@ -2,7 +2,7 @@
 real garbage the platform has produced, verbatim."""
 
 
-from rootcause.errors import JobFailedError, RootCauseApiError
+from rootcause.errors import JobFailedError, RateLimitedError, RootCauseApiError
 
 
 def test_html_404_becomes_a_deployment_hint_not_a_page_dump():
@@ -53,8 +53,9 @@ def test_403_points_at_scopes_and_whoami():
 
 
 def test_429_explains_the_retry_behaviour():
-    error = RootCauseApiError.from_response({"title": "Too Many Requests", "detail": "slow down"}, 429)
-    assert "retries these automatically" in str(error)
+    error = RootCauseApiError.from_response({"title": "Too Many Requests", "detail": "slow down"}, 429, 60.0)
+    assert isinstance(error, RateLimitedError) and error.retry_after == 60.0
+    assert "RateLimitedError" in str(error)
 
 
 def test_ordinary_api_errors_stay_verbatim():

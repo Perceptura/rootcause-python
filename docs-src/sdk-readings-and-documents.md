@@ -111,5 +111,7 @@ read and preview the latest state before applying again; for missing access, upd
 Document suggestions report `query_timeout` with status 422 when their request limit expires; the transport
 does not retry that response. Failed jobs preserve their classified registry code and HTTP status. A rejected
 request or missing document is not retried; an unclassified failure is `internal_error` (500), also not retried.
-The transport's existing retry policy still applies to retryable statuses such as 503. Completed job failures carry no
+The transport retries 429, 502, 503 and 504, waiting at most 15 seconds in all for one request; a `Retry-After` that
+would take it longer is not waited out, and a 429 then raises `rootcause.errors.RateLimitedError`, whose `retry_after`
+is the seconds the platform asked for. Completed job failures carry no
 `Retry-After` advice. Internal error text and cancellation details are not exposed.

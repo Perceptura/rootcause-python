@@ -30,6 +30,10 @@ from rootcause.errors import (
 DEFAULT_BASE_URL = "https://platform.rootcause.ai"
 CREDENTIALS_PATH = Path.home() / ".rootcause" / "credentials.json"
 RETRYABLE_STATUSES = {429, 502, 503, 504}
+# The most one request waits in all between its attempts. A caller that bounds the silence between requests (the
+# code-mode host stops a call after 30 s with nothing sent) is never kept waiting past it: a Retry-After that would
+# take the wait over is raised at once (a 429 as RateLimitedError, carrying it).
+MAX_RETRY_WAIT = 15.0
 TERMINAL_STATES = {"completed", "failed", "cancelled"}
 # A freshly dispatched job answers 404 for a beat while its document
 # materialises; treat that as pending for this long before believing it.
@@ -338,6 +342,7 @@ class Transport:
             content = json.dumps(jsonable(json_body)).encode()
             headers = {"Content-Type": "application/json", **(headers or {})}
         attempt = 0
+        waited = 0.0
         while True:
             attempt += 1
             all_headers = {"Authorization": f"Bearer {self._access_token()}", **(headers or {})}
@@ -346,21 +351,26 @@ class Transport:
                     method, path, content=content, headers=all_headers, params=params
                 )
             except httpx.TransportError as error:
-                if method == "GET" and attempt < max_attempts and not _is_permanent(error):
-                    time.sleep(min(2.0 ** attempt, 20.0))
+                pause = 2.0 ** attempt
+                if method == "GET" and attempt < max_attempts and not _is_permanent(error) and waited + pause <= MAX_RETRY_WAIT:
+                    waited += pause
+                    time.sleep(pause)
                     continue
                 raise _connection_failed(error, self.base_url) from error
+            header = response.headers.get("Retry-After")
+            retry_after = float(header) if header and header.isdigit() else None
             if response.status_code in RETRYABLE_STATUSES and attempt < max_attempts:
-                retry_after = response.headers.get("Retry-After")
-                delay = float(retry_after) if retry_after and retry_after.isdigit() else min(2.0 ** attempt, 20.0)
-                time.sleep(delay)
-                continue
+                delay = 2.0 ** attempt if retry_after is None else retry_after
+                if waited + delay <= MAX_RETRY_WAIT:
+                    waited += delay
+                    time.sleep(delay)
+                    continue
             if response.status_code >= 400:
                 try:
                     body = response.json()
                 except (json.JSONDecodeError, ValueError):
                     body = {"detail": response.text}
-                raise RootCauseApiError.from_response(body, response.status_code)
+                raise RootCauseApiError.from_response(body, response.status_code, retry_after)
             return response
 
     def _access_token(self) -> str:

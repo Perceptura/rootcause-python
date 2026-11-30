@@ -47,6 +47,7 @@ from rootcause.errors import (
     MalformedResponseError,
     MissingDependencyError,
     NotFoundInWorkspaceError,
+    RateLimitedError,
     RootCauseApiError,
     RootCauseError,
 )
@@ -347,6 +348,7 @@ __all__ = [
     "NotFoundInWorkspaceError",
     "Ontology",
     "PredictionResult",
+    "RateLimitedError",
     "RootCauseApiError",
     "RootCauseError",
     "SampleDraws",

@@ -41,7 +41,7 @@ _STATUS_HINTS = {
     404: "The object may have been deleted, or it lives in another workspace.",
     409: "The request conflicts with what is already there — the message above says what blocks it.",
     413: "The payload is too large for one request — upload in batches with source.extend().",
-    429: "Rate limited. The SDK retries these automatically; sustained 429s mean the key's per-minute limit is too low for this workload.",
+    429: "Rate limited. The SDK waits out up to 15 seconds of Retry-After itself; a longer one is raised as RateLimitedError, whose retry_after says how long to wait. Sustained 429s mean the key's per-minute limit is too low for this workload.",
     500: "A platform-side fault. Retrying rarely helps; quote the traceId to support.",
 }
 
@@ -107,14 +107,28 @@ class RootCauseApiError(RootCauseError):
         super().__init__(message)
 
     @classmethod
-    def from_response(cls, body: Any, status: int) -> "RootCauseApiError":
+    def from_response(cls, body: Any, status: int, retry_after: float | None = None) -> "RootCauseApiError":
         if isinstance(body, dict):
             title = str(body.get("title") or body.get("error") or "Error")
             detail = str(body.get("detail") or body.get("error") or body)
         else:
             title, detail = "Error", str(body)
         condensed, keep_hint = _condense_detail(detail, status)
+        if status == 429:
+            return RateLimitedError(title, condensed, body, retry_after, status_hint=keep_hint)
         return cls(status, title, condensed, body, status_hint=keep_hint)
+
+
+class RateLimitedError(RootCauseApiError):
+    """The platform answered 429 and asked for a wait longer than the SDK waits out itself.
+
+    Attributes:
+        retry_after (float | None): Seconds the platform asked to wait (its `Retry-After`), when it said.
+    """
+
+    def __init__(self, title: str, detail: str, body: Any = None, retry_after: float | None = None, status_hint: bool = True) -> None:
+        self.retry_after = retry_after
+        super().__init__(429, title, detail, body, status_hint=status_hint)
 
 
 def _format_job_error(error: "str | dict | None") -> str:
