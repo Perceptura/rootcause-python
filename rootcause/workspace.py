@@ -1870,8 +1870,13 @@ class Workspace:
     def source(self, needle: str) -> Source:
         return self.sources[needle]
 
-    def twin(self, needle: str) -> Twin:
-        return self.twins[needle]
+    def twin(self, needle: str, version_id: str | None = None) -> Twin:
+        """Find the workspace's twin by name or id, at one of its versions when `version_id` names it.
+
+        Without `version_id` the twin reads its current version.
+        """
+        twin = self.twins[needle]
+        return twin.at_version(version_id) if version_id else twin
 
     def list_twins(self) -> list[Twin]:
         """List every digital twin in this workspace, following public API pages.
