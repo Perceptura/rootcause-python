@@ -7540,6 +7540,14 @@
               "kind": "positional_or_keyword",
               "asset_id": true,
               "egress": false
+            },
+            {
+              "name": "version_id",
+              "type": "str | None",
+              "default": "None",
+              "kind": "positional_or_keyword",
+              "asset_id": true,
+              "egress": false
             }
           ],
           "returns": "Twin",

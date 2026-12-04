@@ -27,6 +27,16 @@ def test_list_twins_walks_every_page(api, transport):
     assert workspace.twin("B").id == "b"
 
 
+def test_twin_at_a_version_reads_that_version_and_without_one_the_current(api, transport):
+    api.on("GET", "/api/v1/workspaces/ws/digital-twins", {"data": [{"id": "a", "name": "A"}], "pagination": {"hasMore": False}})
+    api.on("GET", "/api/v1/workspaces/ws/digital-twins/a/versions/v1", {"data": {"id": "v1"}})
+    workspace = Workspace(transport, {"id": "ws"})
+    assert workspace.twin("A", version_id="v1").version_id == "v1"
+    assert not any(request.url.path.endswith("/versions/v1") for request in api.requests[:1])
+    assert workspace.twin("A").doc["id"] == "a"
+    assert sum(request.url.path.endswith("/versions/v1") for request in api.requests) == 1
+
+
 def test_score_prediction_keeps_selection_and_returns_score_handle(api, transport):
     api.on("POST", "/api/v1/workspaces/ws/digital-twins/twin/versions/version/score", {"data": {"runId": "score"}}, status=202)
     api.on("GET", "/api/v1/workspaces/ws/simulations/score", {"data": {"status": "completed"}})
